@@ -29,6 +29,17 @@ EXPORTED: tuple[type[BaseModel], ...] = (
     schemas.FillPlan,
     schemas.FillPlanRequest,
     schemas.FormFillRequest,
+    schemas.OfficerProfile,
+    schemas.OfficerConfig,
+    schemas.QueueUpdate,
+    schemas.ProcedureDraft,
+    schemas.ProcedureApprovalRequest,
+    schemas.VisitFeedback,
+    schemas.InsightsSummary,
+    schemas.TranscribeResponse,
+    schemas.TtsRequest,
+    schemas.LiveTokenResponse,
+    schemas.VoiceCapabilities,
 )
 
 

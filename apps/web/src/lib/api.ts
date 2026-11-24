@@ -55,6 +55,11 @@ function baseUrl(): string {
   return process.env.NEXT_PUBLIC_AGENT_API_URL ?? "http://localhost:8787";
 }
 
+/** Absolute URL of an agent-service path (browser or server). */
+export function agentUrl(path: string): string {
+  return `${baseUrl()}${path}`;
+}
+
 async function request<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), init?.timeoutMs ?? 30_000);

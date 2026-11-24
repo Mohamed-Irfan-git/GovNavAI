@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -270,6 +270,9 @@ class Office(StrictModel):
     admin_area: AdminArea = Field(alias="adminArea")
     place_id: str | None = Field(default=None, alias="placeId")
     queue_status: QueueStatus = Field(default=QueueStatus.NORMAL, alias="queueStatus")
+    queue_updated_at: dt.datetime | None = Field(
+        default=None, alias="queueUpdatedAt", description="When an officer last set the queue status."
+    )
     sources: list[SourceRef] = Field(min_length=1)
     verification: Verification
 
@@ -646,6 +649,10 @@ class AskRequest(StrictModel):
     procedure_context: str | None = Field(
         default=None, alias="procedureContext", description="Procedure the user is currently viewing."
     )
+    near: GeoPoint | None = Field(
+        default=None,
+        description="Approximate location for office_agent. Used for this turn only, never logged.",
+    )
 
     @field_validator("message")
     @classmethod
@@ -686,6 +693,42 @@ class Candidate(StrictModel):
     score: float
 
 
+class ChecklistItem(StrictModel):
+    """One document to bring, copied from the record. checklist_agent may add a grounded tip."""
+
+    id: str
+    name: str
+    note: str | None = None
+    conditional: str | None = None
+    ai_can_prefill: bool = Field(default=False, alias="aiCanPrefill")
+    tip: str | None = Field(default=None, max_length=200)
+
+
+class OfficeChip(StrictModel):
+    """An office that handles the procedure (office_agent). Fields come from the record."""
+
+    id: str
+    name: str
+    type: OfficeType
+    address: str
+    phone: str | None = None
+    location: GeoPoint
+    hours: list[OpeningHours] = Field(default_factory=list)
+    distance_km: float | None = Field(default=None, alias="distanceKm")
+    queue_status: QueueStatus = Field(default=QueueStatus.NORMAL, alias="queueStatus")
+
+
+class FormChip(StrictModel):
+    """The official form for the procedure (form_locator_agent)."""
+
+    form_id: str = Field(alias="formId")
+    code: str
+    name: str
+    page_count: int = Field(alias="pageCount")
+    verified_year: int | None = Field(default=None, alias="verifiedYear")
+    demo_data: bool = Field(alias="demoData")
+
+
 class AnswerCard(StrictModel):
     kind: Literal["answer"] = "answer"
     procedure_id: str = Field(alias="procedureId")
@@ -696,6 +739,9 @@ class AnswerCard(StrictModel):
     document_count: int = Field(alias="documentCount")
     has_form: bool = Field(alias="hasForm")
     grounded: bool = Field(description="True if the grounding guard accepted the model text.")
+    checklist: list[ChecklistItem] = Field(default_factory=list)
+    offices: list[OfficeChip] = Field(default_factory=list)
+    form: FormChip | None = None
 
 
 class DeclineCard(StrictModel):
@@ -720,3 +766,180 @@ class AskResponse(StrictModel):
     trace: list[TraceStep]
     mode: Literal["gemini", "offline"]
     latency_ms: int = Field(alias="latencyMs")
+
+
+# ---------------------------------------------------------------------------
+# M3: officer console (auth, counter, procedure editor, insights) and voice
+# ---------------------------------------------------------------------------
+
+
+class OfficerAuthMethod(StrEnum):
+    GOOGLE = "google"
+    ACCESS_CODE = "access_code"
+
+
+class OfficerProfile(StrictModel):
+    """The signed-in officer. ``name`` is what approvals record as ``verifiedBy``."""
+
+    name: str
+    email: str | None = None
+    method: OfficerAuthMethod
+
+
+class OfficerConfig(StrictModel):
+    """Which officer sign-in methods this deployment accepts (public)."""
+
+    google_sign_in: bool = Field(alias="googleSignIn")
+    access_code: bool = Field(alias="accessCode")
+
+
+class QueueUpdate(StrictModel):
+    status: QueueStatus
+
+
+class FieldCitation(StrictModel):
+    """Where in the uploaded circular a drafted field came from."""
+
+    field: str = Field(
+        max_length=120, description="Record path, e.g. 'fee.amountLkr' or 'requiredDocuments[2]'"
+    )
+    source_id: str = Field(alias="sourceId")
+    page: int | None = Field(default=None, ge=1)
+    quote: str = Field(max_length=500, description="Exact words from the source that support the field")
+    confidence: float = Field(default=1.0, ge=0, le=1)
+
+
+class DraftStatus(StrEnum):
+    DRAFT = "draft"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class ProcedureDraft(StrictModel):
+    """A procedure record drafted from a circular, waiting for a named officer's decision."""
+
+    id: Slug
+    procedure_id: Slug = Field(alias="procedureId")
+    base_version: int | None = Field(
+        default=None, alias="baseVersion", description="Version of the live record it revises; null if new."
+    )
+    record: dict[str, Any] = Field(description="Partial Procedure JSON (camelCase), edited by the officer.")
+    citations: list[FieldCitation] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source: SourceRef
+    source_sha256: str = Field(alias="sourceSha256", pattern=r"^[0-9a-f]{64}$")
+    model: str = Field(description="Drafting model id, or 'offline-heuristic'.")
+    status: DraftStatus = DraftStatus.DRAFT
+    created_at: dt.datetime = Field(alias="createdAt")
+    created_by: str = Field(alias="createdBy")
+    decided_at: dt.datetime | None = Field(default=None, alias="decidedAt")
+    decided_by: str | None = Field(default=None, alias="decidedBy")
+    note: str | None = Field(default=None, max_length=500)
+
+
+class ProcedureApprovalRequest(StrictModel):
+    """The officer's final record. The server stamps verifiedBy/verifiedAt from the signed-in officer."""
+
+    record: dict[str, Any]
+    demo_data: bool = Field(default=False, alias="demoData")
+    note: str | None = Field(default=None, max_length=500)
+
+
+class FirstVisitReason(StrEnum):
+    MISSING_DOCUMENT = "missing_document"
+    WRONG_OFFICE = "wrong_office"
+    WRONG_FORM = "wrong_form"
+    OFFICE_CLOSED = "office_closed"
+    OTHER = "other"
+
+
+class VisitFeedback(StrictModel):
+    """Anonymous first-visit outcome, from the citizen (My requests) or the officer (Counter view)."""
+
+    procedure_id: Slug = Field(alias="procedureId")
+    success: bool
+    reason: FirstVisitReason | None = None
+    language: Lang
+    office_id: Slug | None = Field(default=None, alias="officeId")
+
+
+class CountRow(StrictModel):
+    key: str
+    count: int = Field(ge=0)
+
+
+class DeclineRow(StrictModel):
+    reason: str
+    count: int = Field(ge=0)
+    examples: list[str] = Field(default_factory=list, description="Redacted questions, newest first")
+
+
+class FirstVisitStats(StrictModel):
+    reports: int = Field(ge=0)
+    successes: int = Field(ge=0)
+    rate: float | None = Field(default=None, ge=0, le=1)
+    by_reporter: list[CountRow] = Field(default_factory=list, alias="byReporter")
+    reasons: list[CountRow] = Field(default_factory=list)
+
+
+class DailyRow(StrictModel):
+    date: dt.date
+    questions: int = Field(ge=0)
+    declines: int = Field(ge=0)
+
+
+class InsightsSummary(StrictModel):
+    since: dt.date
+    until: dt.date
+    total_questions: int = Field(alias="totalQuestions", ge=0)
+    answered: int = Field(ge=0)
+    declined: int = Field(ge=0)
+    top_procedures: list[CountRow] = Field(default_factory=list, alias="topProcedures")
+    declines: list[DeclineRow] = Field(default_factory=list)
+    languages: list[CountRow] = Field(default_factory=list)
+    varieties: list[CountRow] = Field(default_factory=list)
+    first_visit: FirstVisitStats = Field(alias="firstVisit")
+    daily: list[DailyRow] = Field(default_factory=list)
+    sample_data: bool = Field(
+        default=False, alias="sampleData", description="True if seeded demo events are included"
+    )
+
+
+class TranscribeResponse(StrictModel):
+    """A recorded voice clip turned into text for the ask bar. The audio is never stored."""
+
+    text: str = Field(max_length=1000)
+    language: Lang
+    input_variety: InputVariety = Field(alias="inputVariety")
+    model: str
+    audio_retained: Literal[False] = Field(default=False, alias="audioRetained")
+
+
+class TtsRequest(StrictModel):
+    text: str = Field(min_length=1, max_length=1500)
+    language: Lang
+
+
+class LiveTokenResponse(StrictModel):
+    """Short-lived, single-use Gemini Live token for browser voice input."""
+
+    token: str
+    model: str
+    expires_at: dt.datetime = Field(alias="expiresAt")
+    language: Lang
+
+
+class VoiceEngine(StrEnum):
+    GEMINI_LIVE = "gemini-live"
+    GEMINI_AUDIO = "gemini-audio"
+    GEMINI_TTS = "gemini-tts"
+    CLOUD_TTS = "cloud-tts"
+    BROWSER = "browser"
+    NONE = "none"
+
+
+class VoiceCapabilities(StrictModel):
+    """Best available engine per language, decided server-side (see docs/DECISIONS.md)."""
+
+    stt: dict[Lang, VoiceEngine]
+    tts: dict[Lang, VoiceEngine]

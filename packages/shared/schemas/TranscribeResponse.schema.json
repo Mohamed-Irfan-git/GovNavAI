@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "InputVariety": {
+      "description": "How the citizen wrote the query (for per-variety evaluation).",
+      "enum": [
+        "si",
+        "ta",
+        "en",
+        "singlish",
+        "tanglish"
+      ],
+      "title": "InputVariety",
+      "type": "string"
+    },
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A recorded voice clip turned into text for the ask bar. The audio is never stored.",
+  "properties": {
+    "text": {
+      "maxLength": 1000,
+      "title": "Text",
+      "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/Lang"
+    },
+    "inputVariety": {
+      "$ref": "#/$defs/InputVariety"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "audioRetained": {
+      "const": false,
+      "default": false,
+      "title": "Audioretained",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "text",
+    "language",
+    "inputVariety",
+    "model"
+  ],
+  "title": "TranscribeResponse",
+  "type": "object"
+}

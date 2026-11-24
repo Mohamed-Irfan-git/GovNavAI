@@ -1,0 +1,56 @@
+{
+  "$defs": {
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    },
+    "VoiceEngine": {
+      "enum": [
+        "gemini-live",
+        "gemini-audio",
+        "gemini-tts",
+        "cloud-tts",
+        "browser",
+        "none"
+      ],
+      "title": "VoiceEngine",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Best available engine per language, decided server-side (see docs/DECISIONS.md).",
+  "properties": {
+    "stt": {
+      "additionalProperties": {
+        "$ref": "#/$defs/VoiceEngine"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Lang"
+      },
+      "title": "Stt",
+      "type": "object"
+    },
+    "tts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/VoiceEngine"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Lang"
+      },
+      "title": "Tts",
+      "type": "object"
+    }
+  },
+  "required": [
+    "stt",
+    "tts"
+  ],
+  "title": "VoiceCapabilities",
+  "type": "object"
+}

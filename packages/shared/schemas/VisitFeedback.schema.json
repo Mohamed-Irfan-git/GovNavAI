@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "FirstVisitReason": {
+      "enum": [
+        "missing_document",
+        "wrong_office",
+        "wrong_form",
+        "office_closed",
+        "other"
+      ],
+      "title": "FirstVisitReason",
+      "type": "string"
+    },
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Anonymous first-visit outcome, from the citizen (My requests) or the officer (Counter view).",
+  "properties": {
+    "procedureId": {
+      "maxLength": 64,
+      "minLength": 2,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Procedureid",
+      "type": "string"
+    },
+    "success": {
+      "title": "Success",
+      "type": "boolean"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FirstVisitReason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "language": {
+      "$ref": "#/$defs/Lang"
+    },
+    "officeId": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Officeid"
+    }
+  },
+  "required": [
+    "procedureId",
+    "success",
+    "language"
+  ],
+  "title": "VisitFeedback",
+  "type": "object"
+}
