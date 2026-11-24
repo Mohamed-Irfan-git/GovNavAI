@@ -1,0 +1,271 @@
+{
+  "$defs": {
+    "DraftStatus": {
+      "enum": [
+        "draft",
+        "approved",
+        "rejected"
+      ],
+      "title": "DraftStatus",
+      "type": "string"
+    },
+    "FieldCitation": {
+      "additionalProperties": false,
+      "description": "Where in the uploaded circular a drafted field came from.",
+      "properties": {
+        "field": {
+          "description": "Record path, e.g. 'fee.amountLkr' or 'requiredDocuments[2]'",
+          "maxLength": 120,
+          "title": "Field",
+          "type": "string"
+        },
+        "sourceId": {
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "description": "Exact words from the source that support the field",
+          "maxLength": 500,
+          "title": "Quote",
+          "type": "string"
+        },
+        "confidence": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field",
+        "sourceId",
+        "quote"
+      ],
+      "title": "FieldCitation",
+      "type": "object"
+    },
+    "SourceKind": {
+      "enum": [
+        "circular",
+        "gazette",
+        "act",
+        "website",
+        "form",
+        "office_notice",
+        "field_visit"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "description": "An authorising or informing source for one or more facts.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publisher"
+        },
+        "retrievedAt": {
+          "format": "date",
+          "title": "Retrievedat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "retrievedAt"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A procedure record drafted from a circular, waiting for a named officer's decision.",
+  "properties": {
+    "id": {
+      "maxLength": 64,
+      "minLength": 2,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "procedureId": {
+      "maxLength": 64,
+      "minLength": 2,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Procedureid",
+      "type": "string"
+    },
+    "baseVersion": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version of the live record it revises; null if new.",
+      "title": "Baseversion"
+    },
+    "record": {
+      "additionalProperties": true,
+      "description": "Partial Procedure JSON (camelCase), edited by the officer.",
+      "title": "Record",
+      "type": "object"
+    },
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/FieldCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceRef"
+    },
+    "sourceSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sourcesha256",
+      "type": "string"
+    },
+    "model": {
+      "description": "Drafting model id, or 'offline-heuristic'.",
+      "title": "Model",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/DraftStatus",
+      "default": "draft"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+    },
+    "createdBy": {
+      "title": "Createdby",
+      "type": "string"
+    },
+    "decidedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decidedat"
+    },
+    "decidedBy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decidedby"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    }
+  },
+  "required": [
+    "id",
+    "procedureId",
+    "record",
+    "source",
+    "sourceSha256",
+    "model",
+    "createdAt",
+    "createdBy"
+  ],
+  "title": "ProcedureDraft",
+  "type": "object"
+}

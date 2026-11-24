@@ -1,0 +1,210 @@
+{
+  "$defs": {
+    "CountRow": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "count"
+      ],
+      "title": "CountRow",
+      "type": "object"
+    },
+    "DailyRow": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "questions": {
+          "minimum": 0,
+          "title": "Questions",
+          "type": "integer"
+        },
+        "declines": {
+          "minimum": 0,
+          "title": "Declines",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date",
+        "questions",
+        "declines"
+      ],
+      "title": "DailyRow",
+      "type": "object"
+    },
+    "DeclineRow": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "examples": {
+          "description": "Redacted questions, newest first",
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason",
+        "count"
+      ],
+      "title": "DeclineRow",
+      "type": "object"
+    },
+    "FirstVisitStats": {
+      "additionalProperties": false,
+      "properties": {
+        "reports": {
+          "minimum": 0,
+          "title": "Reports",
+          "type": "integer"
+        },
+        "successes": {
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "byReporter": {
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          },
+          "title": "Byreporter",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reports",
+        "successes"
+      ],
+      "title": "FirstVisitStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "since": {
+      "format": "date",
+      "title": "Since",
+      "type": "string"
+    },
+    "until": {
+      "format": "date",
+      "title": "Until",
+      "type": "string"
+    },
+    "totalQuestions": {
+      "minimum": 0,
+      "title": "Totalquestions",
+      "type": "integer"
+    },
+    "answered": {
+      "minimum": 0,
+      "title": "Answered",
+      "type": "integer"
+    },
+    "declined": {
+      "minimum": 0,
+      "title": "Declined",
+      "type": "integer"
+    },
+    "topProcedures": {
+      "items": {
+        "$ref": "#/$defs/CountRow"
+      },
+      "title": "Topprocedures",
+      "type": "array"
+    },
+    "declines": {
+      "items": {
+        "$ref": "#/$defs/DeclineRow"
+      },
+      "title": "Declines",
+      "type": "array"
+    },
+    "languages": {
+      "items": {
+        "$ref": "#/$defs/CountRow"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "varieties": {
+      "items": {
+        "$ref": "#/$defs/CountRow"
+      },
+      "title": "Varieties",
+      "type": "array"
+    },
+    "firstVisit": {
+      "$ref": "#/$defs/FirstVisitStats"
+    },
+    "daily": {
+      "items": {
+        "$ref": "#/$defs/DailyRow"
+      },
+      "title": "Daily",
+      "type": "array"
+    },
+    "sampleData": {
+      "default": false,
+      "description": "True if seeded demo events are included",
+      "title": "Sampledata",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "since",
+    "until",
+    "totalQuestions",
+    "answered",
+    "declined",
+    "firstVisit"
+  ],
+  "title": "InsightsSummary",
+  "type": "object"
+}

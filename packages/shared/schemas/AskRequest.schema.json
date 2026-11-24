@@ -1,5 +1,30 @@
 {
   "$defs": {
+    "GeoPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "description": "Sri Lanka latitude range",
+          "maximum": 10.0,
+          "minimum": 5.5,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "description": "Sri Lanka longitude range",
+          "maximum": 82.0,
+          "minimum": 79.4,
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "title": "GeoPoint",
+      "type": "object"
+    },
     "Lang": {
       "description": "UI / answer language.",
       "enum": [
@@ -48,6 +73,18 @@
       "default": null,
       "description": "Procedure the user is currently viewing.",
       "title": "Procedurecontext"
+    },
+    "near": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GeoPoint"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Approximate location for office_agent. Used for this turn only, never logged."
     }
   },
   "required": [

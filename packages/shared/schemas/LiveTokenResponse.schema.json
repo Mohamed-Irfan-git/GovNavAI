@@ -1,0 +1,42 @@
+{
+  "$defs": {
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Short-lived, single-use Gemini Live token for browser voice input.",
+  "properties": {
+    "token": {
+      "title": "Token",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "expiresAt": {
+      "format": "date-time",
+      "title": "Expiresat",
+      "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/Lang"
+    }
+  },
+  "required": [
+    "token",
+    "model",
+    "expiresAt",
+    "language"
+  ],
+  "title": "LiveTokenResponse",
+  "type": "object"
+}

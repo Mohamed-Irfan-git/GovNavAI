@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "description": "The officer's final record. The server stamps verifiedBy/verifiedAt from the signed-in officer.",
+  "properties": {
+    "record": {
+      "additionalProperties": true,
+      "title": "Record",
+      "type": "object"
+    },
+    "demoData": {
+      "default": false,
+      "title": "Demodata",
+      "type": "boolean"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    }
+  },
+  "required": [
+    "record"
+  ],
+  "title": "ProcedureApprovalRequest",
+  "type": "object"
+}

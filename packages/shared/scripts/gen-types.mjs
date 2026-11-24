@@ -15,11 +15,12 @@ const chunks = [
 ];
 // Pydantic gives every property a `title`, which json-schema-to-typescript turns into
 // a named alias (e.g. `type Office = string`) that collides with real interfaces.
-// Keep titles only on object definitions.
+// Keep titles only on object definitions. Free-form maps (`dict[str, Any]`) also lose
+// theirs, or a field called `record` would become an interface shadowing TS's `Record`.
 function stripPropertyTitles(node, isDefinition = false) {
   if (Array.isArray(node)) return node.forEach((n) => stripPropertyTitles(n));
   if (!node || typeof node !== "object") return;
-  if (!isDefinition && node.type !== "object") delete node.title;
+  if (!isDefinition && (node.type !== "object" || !node.properties)) delete node.title;
   for (const [key, value] of Object.entries(node)) {
     if (key === "$defs") Object.values(value).forEach((d) => stripPropertyTitles(d, true));
     // `properties` is a name → schema map: a property may itself be called "title".

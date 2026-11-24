@@ -1,0 +1,32 @@
+{
+  "$defs": {
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "maxLength": 1500,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/Lang"
+    }
+  },
+  "required": [
+    "text",
+    "language"
+  ],
+  "title": "TtsRequest",
+  "type": "object"
+}

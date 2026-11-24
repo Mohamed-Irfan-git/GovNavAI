@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "Which officer sign-in methods this deployment accepts (public).",
+  "properties": {
+    "googleSignIn": {
+      "title": "Googlesignin",
+      "type": "boolean"
+    },
+    "accessCode": {
+      "title": "Accesscode",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "googleSignIn",
+    "accessCode"
+  ],
+  "title": "OfficerConfig",
+  "type": "object"
+}

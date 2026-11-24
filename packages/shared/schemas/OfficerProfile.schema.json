@@ -1,0 +1,41 @@
+{
+  "$defs": {
+    "OfficerAuthMethod": {
+      "enum": [
+        "google",
+        "access_code"
+      ],
+      "title": "OfficerAuthMethod",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The signed-in officer. ``name`` is what approvals record as ``verifiedBy``.",
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "email": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Email"
+    },
+    "method": {
+      "$ref": "#/$defs/OfficerAuthMethod"
+    }
+  },
+  "required": [
+    "name",
+    "method"
+  ],
+  "title": "OfficerProfile",
+  "type": "object"
+}

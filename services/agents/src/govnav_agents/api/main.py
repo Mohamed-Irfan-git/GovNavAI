@@ -17,6 +17,7 @@ from govnav_agents import __version__
 from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.agents.labels import office_label
 from govnav_agents.agents.service import AskService
+from govnav_agents.api.officer import router as officer_router
 from govnav_agents.api.security import (
     BodySizeLimitMiddleware,
     RateLimiter,
@@ -24,10 +25,13 @@ from govnav_agents.api.security import (
     client_key,
     configure_logging,
 )
+from govnav_agents.editor import api as editor_api
 from govnav_agents.forms.agent import FormFillAgent
 from govnav_agents.forms.api import router as forms_router
 from govnav_agents.forms.studio import gemini_detector
+from govnav_agents.insights import api as insights_api
 from govnav_agents.llm.models import MODELS
+from govnav_agents.offices import api as offices_api
 from govnav_agents.profile.extract import (
     MAX_IMAGE_BYTES,
     InvalidImageError,
@@ -43,6 +47,9 @@ from govnav_agents.schemas import (
     ProfileExtractResponse,
 )
 from govnav_agents.settings import get_settings
+from govnav_agents.voice import api as voice_api
+
+FEATURES = (offices_api, editor_api, insights_api, voice_api)
 
 log = logging.getLogger("govnav.api")
 
@@ -89,6 +96,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             if d.mode == "gemini" and d.settings.gemini_api_key
             else None
         )
+        for feature in FEATURES:
+            feature.setup(app.state, d)
         log.info("GovNavAI agent service %s ready (mode=%s)", __version__, d.mode)
         yield
 
@@ -104,7 +113,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
         allow_headers=["content-type", "authorization", "x-firebase-appcheck", "x-officer-token"],
         expose_headers=["content-disposition"],
         max_age=600,
@@ -122,6 +131,9 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         return JSONResponse({"detail": "internal error"}, status_code=500)
 
     app.include_router(forms_router)
+    app.include_router(officer_router)
+    for feature in FEATURES:
+        app.include_router(feature.router)
 
     @app.get("/healthz")
     async def healthz(d: DepsDep) -> dict[str, Any]:
