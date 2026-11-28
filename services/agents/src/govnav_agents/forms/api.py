@@ -2,22 +2,30 @@
 
 from __future__ import annotations
 
-import hmac
+import datetime as dt
 import logging
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import ValidationError
 
 from govnav_agents.agents.deps import Deps
+from govnav_agents.api.officer import OfficerDep
 from govnav_agents.forms.agent import FormFillAgent
 from govnav_agents.forms.overlay import FormFillError, render_filled_pdf
 from govnav_agents.forms.planner import plan_fill
 from govnav_agents.forms.studio import MAX_FORM_BYTES, Detector, FormDetection, detect_form, pdf_page_count
 from govnav_agents.kb.repository import KnowledgeBaseError
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import FillPlan, FillPlanRequest, FormFillRequest, FormMap
+from govnav_agents.schemas import (
+    FillPlan,
+    FillPlanRequest,
+    FormFillRequest,
+    FormMap,
+    OfficerAuthMethod,
+    RecordStatus,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -122,22 +130,14 @@ async def fill(form_id: str, body: FormFillRequest, d: DepsDep) -> Response:
 # ---------------------------------------------------------------------------
 
 
-def require_officer(request: Request, x_officer_token: Annotated[str | None, Header()] = None) -> None:
-    """Interim officer gate (shared secret). M3 replaces it with Firebase Google sign-in."""
-    expected = request.app.state.deps.settings.officer_token
-    if not expected:
-        raise HTTPException(status_code=403, detail="officer console is not enabled")
-    if not x_officer_token or not hmac.compare_digest(x_officer_token, expected):
-        raise HTTPException(status_code=401, detail="officer sign-in required")
-
-
-Officer = Annotated[None, Depends(require_officer)]
+# Sri Lanka has no DST, so "today" for verifiedAt is a fixed UTC+05:30 date.
+_SL_TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
 @router.post("/v1/officer/forms/detect", response_model=FormDetection, response_model_by_alias=True)
 async def detect(
     request: Request,
-    _: Officer,
+    _: OfficerDep,
     file: Annotated[UploadFile, File(description="Official form: PDF, JPEG or PNG")],
 ) -> FormDetection:
     data = await file.read(MAX_FORM_BYTES + 1)
@@ -153,13 +153,16 @@ async def detect(
 
 @router.post("/v1/officer/forms/publish")
 async def publish(
-    request: Request,
-    _: Officer,
+    officer: OfficerDep,
     d: DepsDep,
     form_map: Annotated[str, Form(description="Reviewed form map JSON")],
     file: Annotated[UploadFile | None, File(description="Official PDF (required for a new form)")] = None,
 ) -> dict[str, Any]:
-    """Publish an officer-reviewed form map. Nothing is live until an officer does this."""
+    """Publish an officer-reviewed form map. Nothing is live until an officer does this.
+
+    The signed-in officer is recorded as the approver (``verifiedBy``), never a name typed
+    into the request. Access-code sessions are demo officers, so their forms stay demo data.
+    """
     if d.settings.kb_backend != "local":
         raise HTTPException(status_code=501, detail="publishing to Firestore lands with the deploy milestone")
     try:
@@ -167,8 +170,19 @@ async def publish(
     except ValidationError as exc:
         errors = [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
         raise HTTPException(status_code=422, detail=errors) from None
-    if form.verification.status.value != "approved" or not form.verification.verified_by:
-        raise HTTPException(status_code=422, detail="a named officer must approve the form map")
+    demo = form.verification.demo_data or officer.method is OfficerAuthMethod.ACCESS_CODE
+    form = form.model_copy(
+        update={
+            "verification": form.verification.model_copy(
+                update={
+                    "status": RecordStatus.APPROVED,
+                    "verified_by": officer.name,
+                    "verified_at": dt.datetime.now(_SL_TZ).date(),
+                    "demo_data": demo,
+                }
+            )
+        }
+    )
     pdf: bytes | None = None
     if file is not None:
         pdf = await file.read(MAX_FORM_BYTES + 1)
@@ -181,12 +195,12 @@ async def publish(
         d.kb.publish_form(form, pdf)
     except KnowledgeBaseError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
-    log.info("form %s published by officer (%d fields)", form.id, len(form.fields))
+    log.info("form %s published by %s officer (%d fields)", form.id, officer.method.value, len(form.fields))
     return {"ok": True, "formId": form.id, "fields": len(form.fields)}
 
 
 @router.post("/v1/officer/forms/validate")
-async def validate_form_map(body: dict[str, Any], _: Officer, d: DepsDep) -> dict[str, Any]:
+async def validate_form_map(body: dict[str, Any], _: OfficerDep, d: DepsDep) -> dict[str, Any]:
     """Check an edited form map against the schema and the knowledge base before publishing."""
     try:
         form = FormMap.model_validate(body)
