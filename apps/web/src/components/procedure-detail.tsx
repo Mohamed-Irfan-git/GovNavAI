@@ -1,7 +1,7 @@
 "use client";
 
 import type { CitizenRequest } from "@govnav/shared";
-import { Building2, Check, Clock, FileText, MessageCircleQuestion, QrCode, Sparkles, Wallet } from "lucide-react";
+import { Building2, Check, Clock, FileText, MapPin, MessageCircleQuestion, QrCode, Sparkles, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SourceChip } from "@/components/chat/answer-cards";
@@ -244,6 +244,13 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
         >
           <QrCode aria-hidden className="size-5" />
           {t("visitPack.open")}
+        </Link>
+        <Link
+          href={`/offices?procedure=${encodeURIComponent(p.id)}`}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-surface font-semibold ring-1 ring-line hover:ring-primary/40"
+        >
+          <MapPin aria-hidden className="size-4" />
+          {t("offices.findOffice")}
         </Link>
         <Link
           href="/ask"

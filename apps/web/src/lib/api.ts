@@ -36,7 +36,8 @@ export interface ProcedureDetail {
   officeIds: string[];
 }
 
-export type OfficeRow = Office & { distanceKm: number | null };
+/** One office from GET /v1/offices (distances are computed in the browser, see lib/offices). */
+export type OfficeRow = Office;
 
 export class ApiError extends Error {
   constructor(
@@ -119,7 +120,8 @@ export const api = {
     body.append("photo", photo, "document");
     return request<ProfileExtractResponse>("/v1/uploads/profile-extract", { method: "POST", body, timeoutMs: 60_000 });
   },
-  offices: (params: { procedureId?: string; type?: string; lat?: number; lng?: number } = {}) => {
+  /** Never sends the citizen's position: distances are worked out on the device. */
+  offices: (params: { procedureId?: string; type?: string } = {}) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v));
     return request<{ items: OfficeRow[]; count: number }>(`/v1/offices?${q.toString()}`);
