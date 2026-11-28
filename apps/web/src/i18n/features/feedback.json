@@ -1,5 +1,89 @@
 {
-  "en": {},
-  "si": {},
-  "ta": {}
+  "en": {
+    "title": "How did your visit go?",
+    "success": "Done on the first visit",
+    "needReturn": "I had to go back",
+    "whyTitle": "What went wrong?",
+    "reason": {
+      "missing_document": "A document was missing",
+      "wrong_office": "I went to the wrong office",
+      "wrong_form": "It was the wrong form",
+      "office_closed": "The office was closed",
+      "other": "Something else"
+    },
+    "send": "Send",
+    "notYet": "Not yet",
+    "anonymous": "Your answer is anonymous. No name, number or ID is sent with it.",
+    "thanks": "Thank you! This helps others get it done on their first visit too.",
+    "error": "Couldn't send that right now. Please try again.",
+    "status": {
+      "exploring": "Looking it up",
+      "checklist": "Getting documents ready",
+      "form_ready": "Form ready",
+      "visited": "Visited the office"
+    },
+    "updated": "Last updated {date}",
+    "documents": "{done} of {total} documents ready",
+    "outcomeSuccess": "Done on the first visit",
+    "outcomeReturn": "Needed another visit",
+    "openRequest": "Open {name}"
+  },
+  "si": {
+    "title": "ඔබේ කාර්යාල ගමන කොහොමද ගියේ?",
+    "success": "පළමු වතාවෙම වැඩේ හරි ගියා",
+    "needReturn": "ආයෙත් යන්න වුණා",
+    "whyTitle": "මොකක්ද වැරදුණේ?",
+    "reason": {
+      "missing_document": "ලියවිල්ලක් අඩු වුණා",
+      "wrong_office": "වැරදි කාර්යාලයකට ගියා",
+      "wrong_form": "අයදුම්පත වැරදියි",
+      "office_closed": "කාර්යාලය වහලා තිබුණා",
+      "other": "වෙනත් හේතුවක්"
+    },
+    "send": "යවන්න",
+    "notYet": "තාම නැහැ",
+    "anonymous": "ඔබේ පිළිතුර නිර්නාමිකයි. නමක්, අංකයක් හෝ හැඳුනුම්පත් විස්තරයක් එක්ක යවන්නේ නැහැ.",
+    "thanks": "ස්තූතියි! මේකෙන් අනිත් අයටත් පළමු වතාවෙම වැඩේ කරගන්න උදව් වෙනවා.",
+    "error": "දැන් යවන්න බැරි වුණා. ආයෙත් උත්සාහ කරන්න.",
+    "status": {
+      "exploring": "හොයලා බලනවා",
+      "checklist": "ලියවිලි සූදානම් කරනවා",
+      "form_ready": "අයදුම්පත සූදානම්",
+      "visited": "කාර්යාලයට ගියා"
+    },
+    "updated": "අන්තිමට වෙනස් කළේ {date}",
+    "documents": "ලියවිලි {total}න් {done}ක් සූදානම්",
+    "outcomeSuccess": "පළමු වතාවෙම හරි ගියා",
+    "outcomeReturn": "ආයෙත් යන්න වුණා",
+    "openRequest": "{name} විවෘත කරන්න"
+  },
+  "ta": {
+    "title": "அலுவலகம் போனது எப்படி இருந்தது?",
+    "success": "முதல் தடவையிலேயே முடிந்தது",
+    "needReturn": "மீண்டும் போக வேண்டியிருந்தது",
+    "whyTitle": "என்ன தவறு நடந்தது?",
+    "reason": {
+      "missing_document": "ஒரு ஆவணம் குறைவாக இருந்தது",
+      "wrong_office": "தவறான அலுவலகத்துக்குப் போனேன்",
+      "wrong_form": "படிவம் தவறாக இருந்தது",
+      "office_closed": "அலுவலகம் மூடியிருந்தது",
+      "other": "வேறு காரணம்"
+    },
+    "send": "அனுப்பு",
+    "notYet": "இன்னும் இல்லை",
+    "anonymous": "உங்கள் பதில் அநாமதேயமானது. பெயர், இலக்கம், அடையாள அட்டை விவரம் எதுவும் அதனுடன் அனுப்பப்படாது.",
+    "thanks": "நன்றி! இது மற்றவர்களும் முதல் தடவையிலேயே வேலையை முடிக்க உதவும்.",
+    "error": "இப்போது அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    "status": {
+      "exploring": "தேடிப் பார்க்கிறீர்கள்",
+      "checklist": "ஆவணங்களைத் தயார் செய்கிறீர்கள்",
+      "form_ready": "படிவம் தயார்",
+      "visited": "அலுவலகம் சென்றீர்கள்"
+    },
+    "updated": "கடைசியாக மாற்றியது {date}",
+    "documents": "{total} ஆவணங்களில் {done} தயார்",
+    "outcomeSuccess": "முதல் தடவையிலேயே முடிந்தது",
+    "outcomeReturn": "மீண்டும் போக வேண்டியிருந்தது",
+    "openRequest": "{name} திறக்கவும்"
+  }
 }
