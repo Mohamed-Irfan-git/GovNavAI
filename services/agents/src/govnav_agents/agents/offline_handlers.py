@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from govnav_agents.llm.offline import extract_payload
+from govnav_agents.llm.offline import OfflineTurn, ToolCall, extract_payload
 from govnav_agents.sl.language import detect_language
 
 _INTENT_CUES: dict[str, tuple[str, ...]] = {
@@ -121,3 +121,52 @@ def offline_info(system: str, user: str) -> dict[str, Any]:
     if facts.get("sample_data"):
         text += _SAMPLE_NOTE[lang]
     return {"text": text, "followUp": _FOLLOW_UP[lang] if facts.get("form_codes") else None}
+
+
+# A conditional document is shown with its condition right above the tip, so the tip
+# only adds the practical advice: when in doubt, bring it (a missing paper costs a trip).
+_CONDITION_TIP = {
+    "en": "Only needed in that case. If you are not sure, take it with you anyway.",
+    "si": "ඒ අවස්ථාවට විතරයි මේක ඕනේ. විශ්වාස නැත්නම්, කොහොමත් අරන් යන්න.",
+    "ta": "அந்த நிலையில் மட்டுமே இது தேவை. உறுதியில்லையென்றால், எப்படியும் கொண்டு செல்லுங்கள்.",
+}
+_TIP_MAX = 200
+
+
+def _clip(text: str) -> str:
+    """Shorten to the tip limit at a word boundary, so no number is cut in half."""
+    text = " ".join(text.split())
+    if len(text) <= _TIP_MAX:
+        return text
+    cut = text[: _TIP_MAX - 1]
+    if " " in cut:
+        cut = cut[: cut.rindex(" ")]
+    return cut.rstrip(" ,;:") + "…"
+
+
+def offline_checklist(system: str, user: str) -> dict[str, Any]:
+    """Tips copied from the record: a document's note, else advice on its condition."""
+    payload = extract_payload(system)
+    lang = payload.get("lang", "en")
+    tips: list[dict[str, str]] = []
+    for doc in payload.get("documents", []):
+        if doc.get("note"):
+            tips.append({"documentId": doc["id"], "tip": _clip(doc["note"])})
+        elif doc.get("conditional"):
+            tips.append({"documentId": doc["id"], "tip": _CONDITION_TIP.get(lang, _CONDITION_TIP["en"])})
+    return {"tips": tips}
+
+
+def offline_office(turn: OfflineTurn) -> ToolCall | dict[str, Any]:
+    """Call find_offices once, then pick its top three (it already ranks them)."""
+    payload = extract_payload(turn.system)
+    result = turn.last("find_offices")
+    if result is None:
+        return ToolCall("find_offices", {"procedure_id": payload.get("procedure_id", "")})
+    offices: list[dict[str, Any]] = result.get("offices") or []
+    chosen = [o["id"] for o in offices[:3]]
+    how = result.get("sorted_by", "office_type")
+    return {
+        "officeIds": chosen,
+        "reason": f"top {len(chosen)} of {len(offices)} by {how}" if chosen else "no office found",
+    }
