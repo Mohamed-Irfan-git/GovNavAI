@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 import uvicorn
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -42,7 +42,6 @@ from govnav_agents.schemas import (
     AskRequest,
     AskResponse,
     Lang,
-    OfficeType,
     Procedure,
     ProfileExtractResponse,
 )
@@ -194,30 +193,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             "officeIds": offices,
         }
 
-    @app.get("/v1/offices")
-    async def list_offices(
-        d: DepsDep,
-        procedure_id: Annotated[str | None, Query(alias="procedureId", max_length=64)] = None,
-        office_type: Annotated[OfficeType | None, Query(alias="type")] = None,
-        lat: Annotated[float | None, Query(ge=5.5, le=10.0)] = None,
-        lng: Annotated[float | None, Query(ge=79.4, le=82.0)] = None,
-    ) -> dict[str, Any]:
-        near = (lat, lng) if lat is not None and lng is not None else None
-        rows = d.kb.offices_for(procedure_id, office_type=office_type, near=near)
-        return {
-            "items": [
-                {**o.model_dump(by_alias=True, mode="json"), "distanceKm": round(km, 1) if km else None}
-                for o, km in rows
-            ],
-            "count": len(rows),
-        }
-
-    @app.get("/v1/offices/{office_id}")
-    async def get_office(office_id: str, d: DepsDep) -> dict[str, Any]:
-        o = d.kb.get_office(office_id)
-        if o is None:
-            raise HTTPException(status_code=404, detail="office not found")
-        return o.model_dump(by_alias=True, mode="json")
+    # /v1/offices and /v1/offices/{id} live in govnav_agents.offices.api (FEATURES).
 
     @app.get("/v1/geo")
     async def geo(d: DepsDep) -> dict[str, Any]:

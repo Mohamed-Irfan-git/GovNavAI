@@ -12,6 +12,7 @@ Only records whose ``verification.status`` is ``approved`` are served to citizen
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import logging
 import math
@@ -164,11 +165,16 @@ class LocalKnowledgeBase:
         out.sort(key=lambda t: (t[1] if t[1] is not None else 0.0, t[0].type.value))
         return out
 
-    def set_queue_status(self, office_id: str, status: str) -> Office:
+    def set_queue_status(
+        self, office_id: str, status: str | QueueStatus, updated_at: dt.datetime | None = None
+    ) -> Office:
+        """Apply a counter-set queue status (runtime state, see ``offices.queue``) to the office."""
         office = self._offices.get(office_id)
         if office is None:
             raise KeyError(office_id)
-        updated = office.model_copy(update={"queue_status": QueueStatus(status)})
+        updated = office.model_copy(
+            update={"queue_status": QueueStatus(status), "queue_updated_at": updated_at}
+        )
         self._offices[office_id] = updated
         return updated
 
