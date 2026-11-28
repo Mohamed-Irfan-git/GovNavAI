@@ -1,15 +1,16 @@
 "use client";
 
 import type { FieldType, FillMode, FormField, FormMap, ProfileKey } from "@govnav/shared";
-import { CheckCircle2, ChevronLeft, ChevronRight, FilePlus2, KeyRound, LoaderCircle, Plus, Sparkles, Trash2, Upload } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { CheckCircle2, ChevronLeft, ChevronRight, FilePlus2, LoaderCircle, Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { PdfPage } from "@/components/form/pdf-page";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MessageKey } from "@/i18n/dictionaries";
 import { api, ApiError, type ProcedureSummary } from "@/lib/api";
 import { moveBox, newBox, resizeBox, slugify, type Box } from "@/lib/bbox";
 import { cn } from "@/lib/cn";
-import { officerApi, officerToken, type FormListItem } from "@/lib/officer-api";
+import { officerApi, type FormListItem } from "@/lib/officer-api";
+import { useOfficer } from "@/lib/officer-session";
 
 const TYPES: FieldType[] = ["text", "multiline", "date", "nic", "phone", "checkbox", "signature"];
 const MODES: { value: FillMode; label: MessageKey }[] = [
@@ -56,10 +57,9 @@ function blankForm(): FormMap {
 
 export function FormStudio() {
   const { t } = useI18n();
-  const uid = useId();
-  const [token, setToken] = useState<string | null>(null);
-  const [tokenInput, setTokenInput] = useState("");
-  const [tokenError, setTokenError] = useState(false);
+  // The /officer layout has already signed the officer in (Google or access code).
+  const session = useOfficer();
+  const approver = session.officer?.name ?? "";
   const [form, setForm] = useState<FormMap | null>(null);
   const [source, setSource] = useState<Source | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -73,18 +73,9 @@ export function FormStudio() {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const saved = officerToken.get();
-    if (saved) queueMicrotask(() => setToken(saved));
     void officerApi.list().then(setExisting);
     void api.procedures().then((r) => setProcedures(r.items)).catch(() => undefined);
   }, []);
-
-  const signIn = async () => {
-    const ok = await officerApi.check(tokenInput);
-    if (!ok) return setTokenError(true);
-    officerToken.set(tokenInput);
-    setToken(tokenInput);
-  };
 
   const updateField = useCallback((id: string, patch: Partial<FormField>) => {
     setForm((f) => (f ? { ...f, fields: f.fields.map((x) => (x.id === id ? { ...x, ...patch } : x)) } : f));
@@ -119,7 +110,7 @@ export function FormStudio() {
 
   // ---- loading a form -------------------------------------------------------------
   const onUpload = async (f: File | undefined) => {
-    if (!f || !token) return;
+    if (!f) return;
     setFile(f);
     setNotice(null);
     setSelected(null);
@@ -129,7 +120,7 @@ export function FormStudio() {
     const draft = blankForm();
     setBusy("studio.detecting");
     try {
-      const det = await officerApi.detect(f, token);
+      const det = await officerApi.detect(session, f);
       setForm({
         ...draft,
         name: det.title,
@@ -172,8 +163,8 @@ export function FormStudio() {
   };
 
   const check = async (): Promise<boolean> => {
-    if (!form || !token) return false;
-    const res = await officerApi.validate(form, token);
+    if (!form) return false;
+    const res = await officerApi.validate(session, form);
     setNotice(
       res.ok
         ? { tone: "ok", text: t("studio.valid") }
@@ -183,15 +174,22 @@ export function FormStudio() {
   };
 
   const publish = async () => {
-    if (!form || !token) return;
+    if (!form || !approver) return;
     setBusy("studio.publish");
     try {
+      // The server stamps verifiedBy/verifiedAt from the signed-in officer; this keeps the
+      // local copy consistent with what gets published.
       const stamped = {
         ...form,
-        verification: { ...form.verification, status: "approved" as const, verifiedAt: new Date().toISOString().slice(0, 10) },
+        verification: {
+          ...form.verification,
+          status: "approved" as const,
+          verifiedBy: approver,
+          verifiedAt: new Date().toISOString().slice(0, 10),
+        },
       };
       if (!(await check())) return;
-      await officerApi.publish(stamped, file, token);
+      await officerApi.publish(session, stamped, file);
       setNotice({ tone: "ok", text: t("studio.published") });
       setExisting(await officerApi.list());
     } catch (e) {
@@ -203,42 +201,6 @@ export function FormStudio() {
   };
 
   // ---- render ---------------------------------------------------------------------
-  if (!token) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-10">
-        <h1 className="text-2xl font-extrabold">{t("studio.title")}</h1>
-        <p className="mt-1 text-muted">{t("studio.subtitle")}</p>
-        <form
-          className="mt-6 rounded-2xl bg-surface p-5 ring-1 ring-line"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void signIn();
-          }}
-        >
-          <label htmlFor={`${uid}-tok`} className="flex items-center gap-2 font-bold">
-            <KeyRound aria-hidden className="size-4" />
-            {t("studio.token")}
-          </label>
-          <input
-            id={`${uid}-tok`}
-            type="password"
-            value={tokenInput}
-            onChange={(e) => {
-              setTokenInput(e.target.value);
-              setTokenError(false);
-            }}
-            className="mt-2 min-h-12 w-full rounded-lg bg-surface-2 px-3 focus:outline-none focus:ring-2 focus:ring-gold"
-          />
-          <p className="mt-1 text-xs text-muted">{t("studio.tokenHint")}</p>
-          {tokenError && <p role="alert" className="mt-2 text-sm font-semibold text-primary">{t("studio.unauthorized")}</p>}
-          <button type="submit" className="mt-4 min-h-12 w-full rounded-xl bg-primary font-semibold text-white">
-            {t("studio.signIn")}
-          </button>
-        </form>
-      </div>
-    );
-  }
-
   const sel = form?.fields.find((f) => f.id === selected) ?? null;
   const input = "mt-1 min-h-10 w-full rounded-lg bg-surface-2 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold";
 
@@ -445,11 +407,8 @@ export function FormStudio() {
                 </label>
                 <label>
                   {t("studio.officer")}
-                  <input
-                    className={input}
-                    value={form.verification.verifiedBy ?? ""}
-                    onChange={(e) => setForm({ ...form, verification: { ...form.verification, verifiedBy: e.target.value } })}
-                  />
+                  <input className={cn(input, "font-semibold")} value={approver} readOnly />
+                  <span className="mt-1 block text-xs text-muted">{t("studio.approverNote")}</span>
                 </label>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -458,7 +417,7 @@ export function FormStudio() {
                 </button>
                 <button
                   type="button"
-                  disabled={!form.verification.verifiedBy || busy !== null}
+                  disabled={!approver || busy !== null}
                   onClick={() => void publish()}
                   className="min-h-12 rounded-xl bg-green font-semibold text-white disabled:opacity-50"
                 >
