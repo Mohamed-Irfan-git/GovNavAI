@@ -1,6 +1,12 @@
 "use client";
 
-import type { AnswerCard as AnswerCardT, AskResponse, DeclineCard as DeclineCardT } from "@govnav/shared";
+import type {
+  AnswerCard as AnswerCardT,
+  AskResponse,
+  ChecklistItem,
+  DeclineCard as DeclineCardT,
+  OfficeChip,
+} from "@govnav/shared";
 import {
   ArrowRight,
   BadgeCheck,
@@ -8,17 +14,25 @@ import {
   CircleAlert,
   Clock,
   ExternalLink,
+  FileCheck2,
+  Lightbulb,
   MapPin,
+  Navigation,
   Phone,
   ShieldCheck,
+  Sparkles,
+  Users,
   Volume2,
   VolumeX,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
+import { useId, useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
-import type { Lang } from "@/i18n/dictionaries";
+import type { Lang, MessageKey } from "@/i18n/dictionaries";
+import { checklistPreview, directionsUrl, extraTip, formatKm, telHref } from "@/lib/answer";
 import { cn } from "@/lib/cn";
+import { isOpenNow } from "@/lib/hours";
 
 function formatDate(iso: string | null | undefined, lang: Lang): string | null {
   if (!iso) return null;
@@ -88,6 +102,155 @@ function Fact({
       </p>
       <p className={cn("mt-1 leading-snug font-bold break-words", accent && "text-green")}>{value}</p>
     </div>
+  );
+}
+
+function ChecklistRow({ item }: { item: ChecklistItem }) {
+  const { t } = useI18n();
+  const tip = extraTip(item);
+  return (
+    <li className="flex gap-2 py-2 first:pt-0 last:pb-0">
+      <FileCheck2 aria-hidden className="mt-0.5 size-4 shrink-0 text-green" />
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="leading-snug font-semibold break-words">
+          {item.name}
+          {item.aiCanPrefill && (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-md bg-gold/25 px-1.5 py-0.5 align-middle text-[0.7rem] font-bold text-primary-deep">
+              <Sparkles aria-hidden className="size-3" />
+              {t("answer.aiCanPrefill")}
+            </span>
+          )}
+        </p>
+        {item.conditional && (
+          <p className="mt-0.5 text-xs leading-snug font-semibold text-saffron-ink">
+            <span className="sr-only">{t("answer.whenNeeded")}: </span>
+            {item.conditional}
+          </p>
+        )}
+        {item.note && <p className="mt-0.5 text-xs leading-snug text-muted">{item.note}</p>}
+        {tip && (
+          <p className="mt-1 flex gap-1 text-xs leading-snug">
+            <Lightbulb aria-hidden className="mt-px size-3.5 shrink-0 text-saffron" />
+            <span>
+              <span className="sr-only">{t("answer.tip")}: </span>
+              {tip}
+            </span>
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** The record's documents, compact; the full, tickable list lives on the procedure page. */
+function ChecklistSummary({ card, answerLang }: { card: AnswerCardT; answerLang: Lang }) {
+  const { t } = useI18n();
+  const items = card.checklist ?? [];
+  const { shown, hidden } = checklistPreview(items);
+  const titleId = useId();
+  return (
+    <section className="mt-3 rounded-xl bg-surface-2 p-3" aria-labelledby={titleId}>
+      <h4 id={titleId} className="flex items-baseline justify-between gap-2 text-sm font-extrabold">
+        {t("answer.checklistTitle")}
+        <span className="text-xs font-semibold text-muted">{t("answer.checklistCount", { count: items.length })}</span>
+      </h4>
+      <ul className="mt-2 divide-y divide-line" lang={answerLang}>
+        {shown.map((item) => (
+          <ChecklistRow key={item.id} item={item} />
+        ))}
+      </ul>
+      {hidden > 0 && <p className="mt-2 text-xs font-semibold text-muted">{t("answer.more", { count: hidden })}</p>}
+      <Link
+        href={`/procedures/${card.procedureId}`}
+        className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white hover:bg-primary-strong"
+      >
+        {t("answer.seeFullChecklist")}
+        <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </section>
+  );
+}
+
+function OfficeChipCard({ office, now, answerLang }: { office: OfficeChip; now: Date; answerLang: Lang }) {
+  const { t, lang } = useI18n();
+  const hours = office.hours ?? [];
+  const open = hours.length > 0 ? isOpenNow(hours, now) : null;
+  const tel = telHref(office.phone);
+  const typeKey = `answer.officeType.${office.type}` as MessageKey;
+  return (
+    <li className="rounded-xl bg-surface p-3 ring-1 ring-line">
+      <p className="leading-snug font-bold break-words" lang={answerLang}>
+        {office.name}
+      </p>
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <span>{t(typeKey)}</span>
+        {office.distanceKm != null && (
+          <span className="flex items-center gap-0.5">
+            <MapPin aria-hidden className="size-3" />
+            {t("answer.distance", { km: formatKm(office.distanceKm, lang) })}
+          </span>
+        )}
+        {open !== null && (
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 font-bold",
+              open ? "bg-green/12 text-green" : "bg-surface-2 text-muted ring-1 ring-line",
+            )}
+          >
+            {open ? t("answer.openNow") : t("answer.closedNow")}
+          </span>
+        )}
+        {office.queueStatus === "busy" && (
+          <span className="flex items-center gap-1 rounded-full bg-saffron/15 px-2 py-0.5 font-bold text-saffron-ink">
+            <Users aria-hidden className="size-3" />
+            {t("answer.busy")}
+          </span>
+        )}
+      </p>
+      <div className={cn("mt-2 grid gap-2", tel ? "grid-cols-2" : "grid-cols-1")}>
+        <a
+          href={directionsUrl(office.location)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("answer.directionsLabel", { name: office.name })}
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary/8 px-3 text-sm font-semibold text-primary ring-1 ring-primary/20 hover:bg-primary/12"
+        >
+          <Navigation aria-hidden className="size-4" />
+          {t("answer.directions")}
+        </a>
+        {tel && (
+          <a
+            href={tel}
+            aria-label={t("answer.callLabel", { name: office.name })}
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary/40"
+          >
+            <Phone aria-hidden className="size-4" />
+            {t("answer.call")}
+          </a>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function OfficeChips({ card, answerLang }: { card: AnswerCardT; answerLang: Lang }) {
+  const { t } = useI18n();
+  // Open/closed is worked out once, when the answer arrives (in Sri Lanka time).
+  const [now] = useState(() => new Date());
+  const offices = card.offices ?? [];
+  const titleId = useId();
+  return (
+    <section className="mt-3" aria-labelledby={titleId}>
+      <h4 id={titleId} className="text-sm font-extrabold">
+        {t("answer.officesTitle")}
+      </h4>
+      <ul className="mt-2 space-y-2">
+        {offices.map((o) => (
+          <OfficeChipCard key={o.id} office={o} now={now} answerLang={answerLang} />
+        ))}
+      </ul>
+      <p className="mt-1.5 text-[0.7rem] leading-snug text-muted">{t("answer.hoursHint")}</p>
+    </section>
   );
 }
 
@@ -165,6 +328,9 @@ export function AnswerCard({
 }) {
   const { t, lang } = useI18n();
   const answerLang = response.language as Lang;
+  const hasChecklist = (card.checklist?.length ?? 0) > 0;
+  const hasOffices = (card.offices?.length ?? 0) > 0;
+  const officesFirst = response.intent === "office";
   return (
     <article className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line" aria-label={card.procedureName}>
       <h3 className="text-lg font-extrabold text-primary" lang={answerLang}>
@@ -181,16 +347,22 @@ export function AnswerCard({
         <Fact icon={Wallet} label={t("chat.fee")} value={card.facts.fee} accent={card.facts.isFree} />
         <Fact icon={Clock} label={t("chat.time")} value={card.facts.time} />
       </div>
+      {/* What they asked about comes first: offices for "where?", documents otherwise. */}
+      {officesFirst && hasOffices && <OfficeChips card={card} answerLang={answerLang} />}
+      {hasChecklist && <ChecklistSummary card={card} answerLang={answerLang} />}
+      {!officesFirst && hasOffices && <OfficeChips card={card} answerLang={answerLang} />}
       <div className="mt-3">
         <SourceChip source={card.source} />
       </div>
-      <Link
-        href={`/procedures/${card.procedureId}`}
-        className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white hover:bg-primary-strong"
-      >
-        {t("chat.seeChecklist")}
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
+      {!hasChecklist && (
+        <Link
+          href={`/procedures/${card.procedureId}`}
+          className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white hover:bg-primary-strong"
+        >
+          {t("chat.seeChecklist")}
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      )}
       <p className="mt-2 text-center text-xs text-muted">
         {t("chat.documents", { count: card.documentCount })}
         {card.hasForm && ` · ${t("chat.formAvailable")}`}
