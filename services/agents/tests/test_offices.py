@@ -195,6 +195,30 @@ def test_reload_skips_bad_and_unknown_records(office_data: Path, tmp_path: Path)
     assert ds.queue_status is QueueStatus.NORMAL
 
 
+def test_reload_skips_corrupt_files_and_keeps_the_rest(office_data: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "queue"
+    store = JsonDocStore(folder)
+    store.put(
+        "rgd-ratnapura",
+        {"officeId": "rgd-ratnapura", "status": "busy", "updatedAt": "2026-11-25T03:00:00Z", "by": "x"},
+    )
+    # Sorted before the good record, so a crash here would also hide it.
+    (folder / "ds-kuruwita.json").write_text('{"officeId": "ds-kur', encoding="utf-8")
+    (folder / "bad-bytes.json").write_bytes(b"\xff\xfe\x00not utf-8")
+    (folder / "Not A Slug.json").write_text("{}", encoding="utf-8")
+    kb = LocalKnowledgeBase(office_data)
+    book = QueueBook(kb, store, clock=lambda: dt.datetime(2026, 11, 25, 6, 0, tzinfo=dt.UTC))
+    assert book.load() == 1
+    rgd = kb.get_office("rgd-ratnapura")
+    assert rgd is not None
+    assert book.view(rgd).queue_status is QueueStatus.BUSY
+
+
+def test_reload_with_no_queue_folder_applies_nothing(office_data: Path, tmp_path: Path) -> None:
+    book = QueueBook(LocalKnowledgeBase(office_data), JsonDocStore(tmp_path / "missing"))
+    assert book.load() == 0
+
+
 # -- busy expiry at the end of the Sri Lanka day -------------------------------------
 
 

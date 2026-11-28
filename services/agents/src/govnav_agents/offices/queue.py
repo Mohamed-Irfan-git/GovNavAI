@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -67,10 +68,28 @@ class QueueBook:
         self.store = store
         self.clock = clock
 
+    def _records(self) -> Iterator[Any]:
+        """Each persisted document, read one by one so a corrupt file never hides the rest.
+
+        This runs during service start-up, so a truncated or hand-edited file must be
+        skipped (and logged) rather than abort the whole service.
+        """
+        folder = self.store.folder
+        try:
+            names = sorted(p.stem for p in folder.glob("*.json")) if folder.is_dir() else []
+        except OSError:
+            log.warning("skipping unreadable queue status records")
+            return
+        for name in names:
+            try:
+                yield self.store.get(name)
+            except (ValueError, OSError):  # JSONDecodeError and UnicodeDecodeError are ValueErrors
+                log.warning("skipping an unreadable queue status record")
+
     def load(self) -> int:
         """Re-apply persisted statuses to the knowledge base. Returns how many were applied."""
         applied = 0
-        for doc in self.store.all():
+        for doc in self._records():
             try:
                 rec = QueueRecord.model_validate(doc)
             except ValidationError:
