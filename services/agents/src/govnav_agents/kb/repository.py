@@ -203,3 +203,20 @@ class LocalKnowledgeBase:
             if form.id not in proc.form_ids:
                 self._procedures[pid] = proc.model_copy(update={"form_ids": [*proc.form_ids, form.id]})
         return path
+
+    def publish_procedure(self, proc: Procedure) -> Path:
+        """Officer-approved procedure record → data/procedures/<id>.json, live immediately.
+
+        The caller rebuilds retrieval afterwards so /v1/ask sees the new record.
+        """
+        if proc.verification.status is not RecordStatus.APPROVED or not proc.verification.verified_by:
+            raise KnowledgeBaseError("only officer-approved procedures can be published")
+        folder = self.data_dir / "procedures"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{proc.id}.json"  # id is a validated slug, so no path traversal
+        text = proc.model_dump_json(by_alias=True, indent=2, exclude_none=True)
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(text + chr(10), encoding="utf-8", newline=chr(10))
+        tmp.replace(path)  # atomic on POSIX and Windows
+        self._procedures[proc.id] = proc
+        return path
