@@ -24,7 +24,12 @@ export interface OfficesMapProps {
 /** Fit every visible office in view whenever the set changes; pan to the selected one. */
 function Camera({ points, selected, zoom }: { points: GeoPoint[]; selected: GeoPoint | null; zoom: number }) {
   const map = useMap();
-  const key = points.map((p) => `${p.lat},${p.lng}`).join("|");
+  // Sorted, so re-ordering the same offices (e.g. by a new distance reference point)
+  // does not re-fit the map and throw away the user's own pan and zoom.
+  const key = points
+    .map((p) => `${p.lat},${p.lng}`)
+    .sort()
+    .join("|");
   useEffect(() => {
     if (!map || points.length === 0) return;
     if (points.length === 1) {

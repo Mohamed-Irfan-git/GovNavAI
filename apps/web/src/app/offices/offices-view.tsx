@@ -4,7 +4,7 @@ import type { GeoPoint, OfficeType } from "@govnav/shared";
 import { Crosshair, Filter, Lock, Map as MapIcon, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
 import type { OfficeRow, ProcedureSummary } from "@/lib/api";
@@ -96,6 +96,16 @@ export function OfficesView({
     document.getElementById(`office-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, []);
 
+  /** List to map. On phones the map sits above the list, so bring it into view first. */
+  const mapRef = useRef<HTMLDivElement>(null);
+  const showOnMap = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      if (!isDesktop) mapRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    },
+    [isDesktop],
+  );
+
   const chip = (on: boolean) =>
     cn(
       "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-bold ring-1 transition",
@@ -149,7 +159,9 @@ export function OfficesView({
           <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           {t("offices.locationPrivate")}
         </p>
-        <p role="status" className="text-xs font-semibold text-saffron-ink empty:hidden">
+        {/* Always rendered (never display:none) so screen readers already track this live
+            region when the message is inserted; it takes no space while empty. */}
+        <p role="status" aria-live="polite" className="text-xs font-semibold text-saffron-ink">
           {loc === "denied" ? t("offices.locationDenied") : ""}
         </p>
       </div>
@@ -181,7 +193,7 @@ export function OfficesView({
 
       <div className={cn("mt-4", hasMapKey && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6")}>
         {showMap && (
-          <div className="mb-4 h-72 lg:sticky lg:top-4 lg:order-2 lg:mb-0 lg:h-[calc(100dvh-8rem)]">
+          <div ref={mapRef} className="mb-4 h-72 scroll-mt-4 lg:sticky lg:top-4 lg:order-2 lg:mb-0 lg:h-[calc(100dvh-8rem)]">
             <OfficesMap
               offices={rows.map((r) => r.office)}
               selectedId={selectedId}
@@ -207,7 +219,7 @@ export function OfficesView({
                   now={now}
                   procedureNames={procedureNames}
                   selected={office.id === selectedId}
-                  onShowOnMap={showMap ? () => setSelectedId(office.id) : undefined}
+                  onShowOnMap={showMap ? () => showOnMap(office.id) : undefined}
                 />
               </li>
             ))}
