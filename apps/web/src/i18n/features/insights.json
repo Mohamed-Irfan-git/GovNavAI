@@ -1,5 +1,245 @@
 {
-  "en": {},
-  "si": {},
-  "ta": {}
+  "en": {
+    "intro": "What citizens ask, where the knowledge base falls short, and whether people get it done on their first visit.",
+    "privacy": "All counts are anonymous. No names, NIC numbers, phone numbers or session ids are stored.",
+    "window": "Time window",
+    "days": "Last {n} days",
+    "range": "{since} to {until}, Sri Lanka dates",
+    "sample": "Includes sample data. Some of these numbers were generated for the demo and are not real questions or visits.",
+    "loading": "Loading insights…",
+    "error": "Couldn't load insights. Check that the agent service is running.",
+    "retry": "Try again",
+    "kpi": {
+      "questions": "Questions",
+      "questionsHint": "{answered} answered, {declined} declined",
+      "answered": "Answered",
+      "answeredHint": "from verified records",
+      "declines": "Declined",
+      "declinesHint": "honest \"can't confirm\" answers",
+      "firstVisit": "First-visit success",
+      "firstVisitHint": "from {n} reports",
+      "noReports": "No reports yet",
+      "noReportsHint": "citizens and counter staff can report"
+    },
+    "top": {
+      "title": "Top procedures asked about",
+      "empty": "No answered questions in this window yet."
+    },
+    "lang": {
+      "title": "Language of the answer",
+      "empty": "No questions in this window yet."
+    },
+    "variety": {
+      "title": "How people typed",
+      "si": "Sinhala script",
+      "ta": "Tamil script",
+      "en": "English",
+      "singlish": "Singlish (Sinhala in English letters)",
+      "tanglish": "Tanglish (Tamil in English letters)"
+    },
+    "gaps": {
+      "title": "Knowledge-base gaps",
+      "intro": "Questions GovNavAI declined because no verified record answered them. Personal numbers are removed before anything is saved.",
+      "reason": "Reason",
+      "count": "Count",
+      "examples": "Example questions",
+      "action": "Next step",
+      "draft": "Draft a procedure",
+      "noExamples": "Question text is not kept for this reason.",
+      "empty": "No declined questions in this window. Nice."
+    },
+    "reason": {
+      "low_confidence": "No matching verified record",
+      "out_of_scope": "Not a government service",
+      "unsafe": "Unsafe request",
+      "error": "System error"
+    },
+    "visit": {
+      "title": "First-visit outcomes",
+      "success": "Done on the first visit",
+      "return": "Had to go back",
+      "reasonsTitle": "Why people had to go back",
+      "byReporter": "Reported by",
+      "citizen": "Citizens, in My requests",
+      "officer": "Officers, at the counter",
+      "empty": "No visit reports in this window yet.",
+      "reason": {
+        "missing_document": "A document was missing",
+        "wrong_office": "Went to the wrong office",
+        "wrong_form": "Wrong form",
+        "office_closed": "Office was closed",
+        "other": "Something else"
+      }
+    },
+    "daily": {
+      "title": "Questions per day",
+      "questions": "Questions",
+      "declines": "Declined",
+      "date": "Date",
+      "caption": "Questions and declined questions for each day in the window",
+      "peak": "Busiest day: {date}, with {n} questions"
+    }
+  },
+  "si": {
+    "intro": "පුරවැසියන් අහන දේ, දැනුම් පදනමේ අඩුපාඩු, සහ පළමු වතාවෙම වැඩේ හරි යනවද කියන එක මෙතනින් බලන්න.",
+    "privacy": "සියලු ගණන් නිර්නාමිකයි. නම්, හැඳුනුම්පත් අංක, දුරකථන අංක හෝ සැසි හැඳුනුම් ගබඩා කරන්නේ නැහැ.",
+    "window": "කාල පරාසය",
+    "days": "පසුගිය දින {n}",
+    "range": "{since} සිට {until} දක්වා, ශ්‍රී ලංකා දින",
+    "sample": "නියැදි දත්තත් ඇතුළත්. මේ ගණන් වලින් සමහරක් ප්‍රදර්ශනය සඳහා හැදූ ඒවා, ඇත්ත ප්‍රශ්න හෝ ගමන් නෙවෙයි.",
+    "loading": "විස්තර ගේනවා…",
+    "error": "විස්තර ගේන්න බැරි වුණා. ඒජන්ට් සේවාව ක්‍රියාත්මකද කියලා බලන්න.",
+    "retry": "ආයෙත් උත්සාහ කරන්න",
+    "kpi": {
+      "questions": "ප්‍රශ්න",
+      "questionsHint": "{answered}කට පිළිතුරු දුන්නා, {declined}ක් ප්‍රතික්ෂේප කළා",
+      "answered": "පිළිතුරු දුන්",
+      "answeredHint": "තහවුරු කළ වාර්තා වලින්",
+      "declines": "ප්‍රතික්ෂේප කළ",
+      "declinesHint": "\"තහවුරු කරන්න බැහැ\" කියලා අවංකව කිව්වා",
+      "firstVisit": "පළමු ගමනේම සාර්ථකයි",
+      "firstVisitHint": "වාර්තා {n}ක් අනුව",
+      "noReports": "තාම වාර්තා නැහැ",
+      "noReportsHint": "පුරවැසියන්ට සහ කවුළුවේ නිලධාරීන්ට වාර්තා කරන්න පුළුවන්"
+    },
+    "top": {
+      "title": "වැඩියෙන්ම අහපු සේවා",
+      "empty": "මේ කාලයේ තාම පිළිතුරු දුන් ප්‍රශ්න නැහැ."
+    },
+    "lang": {
+      "title": "පිළිතුරේ භාෂාව",
+      "empty": "මේ කාලයේ තාම ප්‍රශ්න නැහැ."
+    },
+    "variety": {
+      "title": "මිනිස්සු ලියපු විදිහ",
+      "si": "සිංහල අකුරෙන්",
+      "ta": "දෙමළ අකුරෙන්",
+      "en": "ඉංග්‍රීසියෙන්",
+      "singlish": "සිංග්ලිෂ් (ඉංග්‍රීසි අකුරෙන් සිංහල)",
+      "tanglish": "ටැංග්ලිෂ් (ඉංග්‍රීසි අකුරෙන් දෙමළ)"
+    },
+    "gaps": {
+      "title": "දැනුම් පදනමේ අඩුපාඩු",
+      "intro": "තහවුරු කළ වාර්තාවක් නැති නිසා GovNavAI පිළිතුරු නොදුන් ප්‍රශ්න. ගබඩා කරන්න කලින් පුද්ගලික අංක ඉවත් කරනවා.",
+      "reason": "හේතුව",
+      "count": "ගණන",
+      "examples": "උදාහරණ ප්‍රශ්න",
+      "action": "ඊළඟ පියවර",
+      "draft": "ක්‍රියාපටිපාටියක් කෙටුම්පත් කරන්න",
+      "noExamples": "මේ හේතුවට ප්‍රශ්නයේ වචන තියාගන්නේ නැහැ.",
+      "empty": "මේ කාලයේ ප්‍රතික්ෂේප කළ ප්‍රශ්න නැහැ. නියමයි."
+    },
+    "reason": {
+      "low_confidence": "ගැළපෙන තහවුරු කළ වාර්තාවක් නැහැ",
+      "out_of_scope": "රජයේ සේවාවක් නෙවෙයි",
+      "unsafe": "අනාරක්ෂිත ඉල්ලීමක්",
+      "error": "පද්ධති දෝෂයක්"
+    },
+    "visit": {
+      "title": "පළමු ගමනේ ප්‍රතිඵල",
+      "success": "පළමු වතාවෙම හරි ගියා",
+      "return": "ආයෙත් යන්න වුණා",
+      "reasonsTitle": "ආයෙත් යන්න වුණේ ඇයි",
+      "byReporter": "වාර්තා කළේ",
+      "citizen": "පුරවැසියන්, මගේ ඉල්ලීම් තුළින්",
+      "officer": "නිලධාරීන්, කවුළුවේදී",
+      "empty": "මේ කාලයේ තාම ගමන් වාර්තා නැහැ.",
+      "reason": {
+        "missing_document": "ලියවිල්ලක් අඩු වුණා",
+        "wrong_office": "වැරදි කාර්යාලයකට ගියා",
+        "wrong_form": "අයදුම්පත වැරදියි",
+        "office_closed": "කාර්යාලය වහලා තිබුණා",
+        "other": "වෙනත් හේතුවක්"
+      }
+    },
+    "daily": {
+      "title": "දවසකට ප්‍රශ්න",
+      "questions": "ප්‍රශ්න",
+      "declines": "ප්‍රතික්ෂේප කළ",
+      "date": "දිනය",
+      "caption": "මේ කාලයේ හැම දවසකම ප්‍රශ්න සහ ප්‍රතික්ෂේප කළ ප්‍රශ්න",
+      "peak": "වැඩිම දවස: {date}, ප්‍රශ්න {n}ක්"
+    }
+  },
+  "ta": {
+    "intro": "மக்கள் என்ன கேட்கிறார்கள், அறிவுத் தளத்தில் எங்கே குறை இருக்கிறது, முதல் தடவையிலேயே வேலை முடிகிறதா என்பதை இங்கே பாருங்கள்.",
+    "privacy": "எல்லா எண்ணிக்கைகளும் அநாமதேயமானவை. பெயர், அடையாள அட்டை இலக்கம், தொலைபேசி இலக்கம், அமர்வு அடையாளம் எதுவும் சேமிக்கப்படுவதில்லை.",
+    "window": "கால அளவு",
+    "days": "கடந்த {n} நாட்கள்",
+    "range": "{since} முதல் {until} வரை, இலங்கை தேதிகள்",
+    "sample": "மாதிரித் தரவும் சேர்ந்துள்ளது. இவற்றில் சில எண்ணிக்கைகள் காட்சிக்காக உருவாக்கப்பட்டவை, உண்மையான கேள்விகளோ வருகைகளோ அல்ல.",
+    "loading": "விவரங்களை ஏற்றுகிறது…",
+    "error": "விவரங்களை ஏற்ற முடியவில்லை. ஏஜென்ட் சேவை இயங்குகிறதா எனப் பாருங்கள்.",
+    "retry": "மீண்டும் முயற்சிக்கவும்",
+    "kpi": {
+      "questions": "கேள்விகள்",
+      "questionsHint": "{answered} பதிலளிக்கப்பட்டன, {declined} மறுக்கப்பட்டன",
+      "answered": "பதிலளிக்கப்பட்டவை",
+      "answeredHint": "சரிபார்க்கப்பட்ட பதிவுகளிலிருந்து",
+      "declines": "மறுக்கப்பட்டவை",
+      "declinesHint": "\"உறுதிப்படுத்த முடியாது\" என்று நேர்மையாகச் சொன்னவை",
+      "firstVisit": "முதல் வருகையிலேயே வெற்றி",
+      "firstVisitHint": "{n} அறிக்கைகளின்படி",
+      "noReports": "இன்னும் அறிக்கைகள் இல்லை",
+      "noReportsHint": "மக்களும் கவுண்டர் அலுவலர்களும் தெரிவிக்கலாம்"
+    },
+    "top": {
+      "title": "அதிகம் கேட்கப்பட்ட சேவைகள்",
+      "empty": "இந்தக் காலத்தில் இன்னும் பதிலளித்த கேள்விகள் இல்லை."
+    },
+    "lang": {
+      "title": "பதிலின் மொழி",
+      "empty": "இந்தக் காலத்தில் இன்னும் கேள்விகள் இல்லை."
+    },
+    "variety": {
+      "title": "மக்கள் எழுதிய விதம்",
+      "si": "சிங்கள எழுத்தில்",
+      "ta": "தமிழ் எழுத்தில்",
+      "en": "ஆங்கிலத்தில்",
+      "singlish": "சிங்லிஷ் (ஆங்கில எழுத்தில் சிங்களம்)",
+      "tanglish": "தங்லிஷ் (ஆங்கில எழுத்தில் தமிழ்)"
+    },
+    "gaps": {
+      "title": "அறிவுத் தளத்தின் குறைகள்",
+      "intro": "சரிபார்க்கப்பட்ட பதிவு இல்லாததால் GovNavAI பதில் சொல்லாத கேள்விகள். சேமிக்கும் முன் தனிப்பட்ட இலக்கங்கள் நீக்கப்படுகின்றன.",
+      "reason": "காரணம்",
+      "count": "எண்ணிக்கை",
+      "examples": "உதாரணக் கேள்விகள்",
+      "action": "அடுத்த படி",
+      "draft": "ஒரு நடைமுறையை வரைவு செய்யுங்கள்",
+      "noExamples": "இந்தக் காரணத்துக்கு கேள்வியின் சொற்கள் வைக்கப்படுவதில்லை.",
+      "empty": "இந்தக் காலத்தில் மறுக்கப்பட்ட கேள்விகள் இல்லை. அருமை."
+    },
+    "reason": {
+      "low_confidence": "பொருந்தும் சரிபார்க்கப்பட்ட பதிவு இல்லை",
+      "out_of_scope": "அரச சேவை அல்ல",
+      "unsafe": "பாதுகாப்பற்ற கோரிக்கை",
+      "error": "கணினிப் பிழை"
+    },
+    "visit": {
+      "title": "முதல் வருகையின் முடிவுகள்",
+      "success": "முதல் தடவையிலேயே முடிந்தது",
+      "return": "மீண்டும் போக வேண்டியிருந்தது",
+      "reasonsTitle": "ஏன் மீண்டும் போக வேண்டியிருந்தது",
+      "byReporter": "தெரிவித்தவர்கள்",
+      "citizen": "மக்கள், எனது கோரிக்கைகள் மூலம்",
+      "officer": "அலுவலர்கள், கவுண்டரில்",
+      "empty": "இந்தக் காலத்தில் இன்னும் வருகை அறிக்கைகள் இல்லை.",
+      "reason": {
+        "missing_document": "ஒரு ஆவணம் குறைவாக இருந்தது",
+        "wrong_office": "தவறான அலுவலகத்துக்குப் போனார்கள்",
+        "wrong_form": "தவறான படிவம்",
+        "office_closed": "அலுவலகம் மூடியிருந்தது",
+        "other": "வேறு காரணம்"
+      }
+    },
+    "daily": {
+      "title": "நாளொன்றுக்கான கேள்விகள்",
+      "questions": "கேள்விகள்",
+      "declines": "மறுக்கப்பட்டவை",
+      "date": "தேதி",
+      "caption": "இந்தக் காலத்தின் ஒவ்வொரு நாளுக்குமான கேள்விகளும் மறுக்கப்பட்ட கேள்விகளும்",
+      "peak": "அதிகம் கேட்ட நாள்: {date}, {n} கேள்விகள்"
+    }
+  }
 }
