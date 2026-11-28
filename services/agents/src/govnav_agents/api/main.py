@@ -151,7 +151,9 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         if not request.app.state.ask_limiter.allow(client_key(request)):
             raise HTTPException(status_code=429, detail="too many requests, please wait a moment")
         service: AskService = request.app.state.ask
-        return await service.ask(body)
+        response = await service.ask(body)
+        insights_api.record_ask(request.app.state, body, response)  # anonymous; never raises
+        return response
 
     @app.post(
         "/v1/uploads/profile-extract",
