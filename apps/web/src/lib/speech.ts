@@ -1,95 +1,395 @@
 "use client";
 
+/**
+ * Voice hooks used across the citizen app.
+ *
+ * - useVoiceInput(lang, onText): speak a question. The engine is the best one both the
+ *   server (/v1/voice/capabilities) and this browser support: Gemini Live streaming,
+ *   a recorded clip transcribed by Gemini, or the browser's own recogniser.
+ * - useReadAloud(): read an answer aloud with Gemini TTS, or the browser's voice for
+ *   that language if one is installed. Never reads Sinhala with an English voice.
+ *
+ * An engine that fails falls back to the next one for the rest of the page visit.
+ * Audio is kept in memory for one question or one answer and never stored.
+ */
+import type { VoiceCapabilities } from "@govnav/shared";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
+import { ApiError } from "@/lib/api";
+import { capabilitiesSnapshot, loadCapabilities, subscribeCapabilities, voiceApi } from "@/lib/voice-api";
+import {
+  BCP47,
+  browserVoiceFor,
+  clipForSpeech,
+  pickSttEngine,
+  pickTtsEngine,
+  synthesisLangsOf,
+  type BrowserVoiceEnv,
+  type SttEngine,
+  type TtsEngine,
+} from "@/lib/voice-engine";
+import { recognitionCtor, STT_STARTERS, VoiceStartError, type SttSession, type VoiceErrorCode } from "@/lib/voice-input";
 
-const noopSubscribe = () => () => {};
+export type { VoiceErrorCode } from "@/lib/voice-input";
 
-const BCP47: Record<Lang, string> = { si: "si-LK", ta: "ta-LK", en: "en-LK" };
+// ---- shared voice state (module memory) ---------------------------------------------
 
-/** Read-aloud with the browser's speech engine (Gemini TTS replaces this in M3). */
-export function useReadAloud() {
+interface VoiceState {
+  caps: VoiceCapabilities | null;
+  env: BrowserVoiceEnv;
+  failedStt: ReadonlySet<SttEngine>;
+  failedTts: ReadonlySet<TtsEngine>;
+}
+
+const NO_ENV: BrowserVoiceEnv = {
+  getUserMedia: false,
+  audioWorklet: false,
+  mediaRecorder: false,
+  webSpeech: false,
+  audioPlayback: false,
+  synthesisLangs: new Set(),
+};
+const SERVER_STATE: VoiceState = { caps: null, env: NO_ENV, failedStt: new Set(), failedTts: new Set() };
+
+function synthesisVoices(): SpeechSynthesisVoice[] {
+  try {
+    return "speechSynthesis" in window ? window.speechSynthesis.getVoices() : [];
+  } catch {
+    return [];
+  }
+}
+
+function detectEnv(): BrowserVoiceEnv {
+  let audioPlayback = false;
+  try {
+    audioPlayback = typeof Audio !== "undefined" && new Audio().canPlayType("audio/wav") !== "";
+  } catch {
+    audioPlayback = false;
+  }
+  return {
+    getUserMedia: window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === "function",
+    audioWorklet: typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined",
+    mediaRecorder: typeof MediaRecorder !== "undefined",
+    webSpeech: Boolean(recognitionCtor()),
+    audioPlayback,
+    synthesisLangs: synthesisLangsOf(synthesisVoices()),
+  };
+}
+
+let state: VoiceState | null = null;
+const listeners = new Set<() => void>();
+let wired = false;
+
+function current(): VoiceState {
+  state ??= { caps: capabilitiesSnapshot(), env: detectEnv(), failedStt: new Set(), failedTts: new Set() };
+  return state;
+}
+
+function update(patch: Partial<VoiceState>): void {
+  state = { ...current(), ...patch };
+  for (const fn of listeners) fn();
+}
+
+function wire(): void {
+  if (wired) return;
+  wired = true;
+  subscribeCapabilities(() => update({ caps: capabilitiesSnapshot() }));
+  void loadCapabilities();
+  if ("speechSynthesis" in window) {
+    // Voices load asynchronously in most browsers.
+    window.speechSynthesis.addEventListener("voiceschanged", () => {
+      update({ env: { ...current().env, synthesisLangs: synthesisLangsOf(synthesisVoices()) } });
+    });
+  }
+}
+
+function subscribe(fn: () => void): () => void {
+  wire();
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function useVoiceState(): VoiceState {
+  return useSyncExternalStore(subscribe, current, () => SERVER_STATE);
+}
+
+function markSttFailed(engine: SttEngine): void {
+  update({ failedStt: new Set([...current().failedStt, engine]) });
+}
+
+function markTtsFailed(engine: TtsEngine): void {
+  update({ failedTts: new Set([...current().failedTts, engine]) });
+}
+
+// ---- read aloud --------------------------------------------------------------------
+
+/**
+ * Read-aloud. `supported` is for the app's language (or `lang` if given); use
+ * `supportedFor(lang)` when an answer is in another language.
+ */
+export function useReadAloud(lang?: Lang) {
+  const { lang: uiLang } = useI18n();
+  const voice = useVoiceState();
   const [speakingId, setSpeakingId] = useState<string | null>(null);
-  const supported = useSyncExternalStore(
-    noopSubscribe,
-    () => "speechSynthesis" in window,
-    () => false,
-  );
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const activeId = useRef<string | null>(null);
+  const playback = useRef<{ stop(): void } | null>(null);
 
-  useEffect(() => () => {
-    if (supported) window.speechSynthesis.cancel();
-  }, [supported]);
+  const supportedFor = useCallback(
+    (l: Lang) => pickTtsEngine(voice.caps, l, voice.env, voice.failedTts) !== "none",
+    [voice],
+  );
+  const supported = supportedFor(lang ?? uiLang);
+
+  const stopPlayback = useCallback(() => {
+    playback.current?.stop();
+    playback.current = null;
+  }, []);
+
+  const finished = useCallback((id: string) => {
+    if (activeId.current !== id) return;
+    activeId.current = null;
+    playback.current = null;
+    setSpeakingId(null);
+    setLoadingId(null);
+  }, []);
+
+  useEffect(() => stopPlayback, [stopPlayback]);
 
   const speak = useCallback(
-    (id: string, text: string, lang: Lang) => {
-      if (!supported) return;
-      window.speechSynthesis.cancel();
-      if (speakingId === id) {
+    (id: string, text: string, l: Lang) => {
+      const same = activeId.current === id;
+      stopPlayback();
+      activeId.current = null;
+      setLoadingId(null);
+      if (same) {
         setSpeakingId(null);
         return;
       }
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = BCP47[lang];
-      const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith(lang));
-      if (voice) u.voice = voice;
-      u.rate = 0.92;
-      u.onend = () => setSpeakingId(null);
-      u.onerror = () => setSpeakingId(null);
+      const words = clipForSpeech(text);
+      if (!words) return;
+
+      const viaBrowser = () => {
+        const synth = window.speechSynthesis;
+        const v = browserVoiceFor(synth.getVoices(), l);
+        if (!v) return finished(id);
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(words);
+        u.lang = BCP47[l];
+        u.voice = v;
+        u.rate = 0.92;
+        u.onend = () => finished(id);
+        u.onerror = () => finished(id);
+        playback.current = { stop: () => synth.cancel() };
+        synth.speak(u);
+      };
+
+      const viaServer = (engine: TtsEngine) => {
+        const abort = new AbortController();
+        let audio: HTMLAudioElement | null = null;
+        let url: string | null = null;
+        const release = () => {
+          abort.abort();
+          if (audio) {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.pause();
+          }
+          if (url) URL.revokeObjectURL(url);
+          audio = null;
+          url = null;
+        };
+        const fallBack = (markFailed: boolean) => {
+          if (activeId.current !== id) return;
+          release();
+          setLoadingId(null);
+          if (markFailed) markTtsFailed(engine);
+          const s = current();
+          const next = pickTtsEngine(s.caps, l, s.env, new Set([...s.failedTts, engine]));
+          if (next === "browser") viaBrowser();
+          else finished(id);
+        };
+        playback.current = { stop: release };
+        setLoadingId(id);
+        voiceApi
+          .tts(words, l, abort.signal)
+          .then((blob) => {
+            if (abort.signal.aborted || activeId.current !== id) return;
+            url = URL.createObjectURL(blob);
+            audio = new Audio(url);
+            audio.onended = () => {
+              release();
+              finished(id);
+            };
+            audio.onerror = () => fallBack(true);
+            setLoadingId(null);
+            return audio.play();
+          })
+          .catch((err: unknown) => {
+            if (abort.signal.aborted) return;
+            // Server errors skip Gemini TTS for this visit; a busy server or a blocked
+            // autoplay only falls back for this one answer.
+            fallBack(err instanceof ApiError && err.kind !== "rate_limited");
+          });
+      };
+
+      const s = current();
+      const engine = pickTtsEngine(s.caps, l, s.env, s.failedTts);
+      if (engine === "none") return;
+      activeId.current = id;
       setSpeakingId(id);
-      window.speechSynthesis.speak(u);
+      if (engine === "browser") viaBrowser();
+      else viaServer(engine);
     },
-    [speakingId, supported],
+    [finished, stopPlayback],
   );
 
-  return { speak, speakingId, supported };
+  return { speak, speakingId, supported, supportedFor, loadingId };
 }
 
-type RecognitionCtor = new () => {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
+// ---- voice input -------------------------------------------------------------------
 
-/** Voice input via the browser where available (Gemini Live API replaces this in M3). */
+export type VoiceStatus = "idle" | "starting" | "listening" | "transcribing" | "error";
+
+/**
+ * Voice input. `onText` receives the final transcript (for the citizen to check; the
+ * caller decides what to do with it). `toggle` starts, or stops while listening.
+ */
 export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
-  const [listening, setListening] = useState(false);
-  const recRef = useRef<InstanceType<RecognitionCtor> | null>(null);
-  const supported = useSyncExternalStore(
-    noopSubscribe,
-    () => {
-      const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
-      return Boolean(w.SpeechRecognition ?? w.webkitSpeechRecognition);
-    },
-    () => false,
-  );
+  const voice = useVoiceState();
+  const [status, setStatus] = useState<VoiceStatus>("idle");
+  const [interim, setInterim] = useState("");
+  const [level, setLevel] = useState(0);
+  const [error, setError] = useState<VoiceErrorCode | null>(null);
+  const [engine, setEngine] = useState<SttEngine | null>(null);
+  const session = useRef<SttSession | null>(null);
+  const run = useRef(0);
+  const onTextRef = useRef(onText);
+
+  useEffect(() => {
+    onTextRef.current = onText;
+  }, [onText]);
+
+  const nextEngine = pickSttEngine(voice.caps, lang, voice.env, voice.failedStt);
+  const supported = nextEngine !== "none";
+  const maxSeconds = voice.caps?.maxClipSeconds ?? 30;
+
+  const cancel = useCallback(() => {
+    run.current += 1;
+    session.current?.cancel();
+    session.current = null;
+    setStatus("idle");
+    setInterim("");
+    setLevel(0);
+  }, []);
+
+  // A new language or leaving the screen ends any listening session.
+  useEffect(() => cancel, [cancel, lang]);
+
+  const start = useCallback(async () => {
+    const id = ++run.current;
+    const live = () => run.current === id;
+    setError(null);
+    setInterim("");
+    setLevel(0);
+    setStatus("starting");
+    const s = current();
+    const skip = new Set(s.failedStt);
+    const clipSeconds = s.caps?.maxClipSeconds ?? 30;
+    let choice = pickSttEngine(s.caps, lang, s.env, skip);
+    while (choice !== "none") {
+      const using: Exclude<SttEngine, "none"> = choice;
+      try {
+        const handle = await STT_STARTERS[using]({
+          lang,
+          maxSeconds: clipSeconds,
+          handlers: {
+            onListening: () => {
+              if (live()) setStatus("listening");
+            },
+            onTranscribing: () => {
+              if (!live()) return;
+              setLevel(0);
+              setStatus("transcribing");
+            },
+            onInterim: (text) => {
+              if (live()) setInterim(text);
+            },
+            onLevel: (value) => {
+              if (live()) setLevel(value);
+            },
+            onFinal: (text) => {
+              if (!live()) return;
+              session.current = null;
+              setStatus("idle");
+              setInterim("");
+              setLevel(0);
+              onTextRef.current(text);
+            },
+            onError: (code, engineFailed) => {
+              if (!live()) return;
+              session.current = null;
+              if (engineFailed) markSttFailed(using);
+              setLevel(0);
+              setInterim("");
+              setError(code);
+              setStatus("error");
+            },
+          },
+        });
+        if (!live()) {
+          handle.cancel();
+          return;
+        }
+        session.current = handle;
+        setEngine(using);
+        return;
+      } catch (err) {
+        if (!live()) return;
+        const e = err instanceof VoiceStartError ? err : new VoiceStartError("failed", true);
+        if (!e.tryNext) {
+          setError(e.code);
+          setStatus("error");
+          return;
+        }
+        markSttFailed(using);
+        skip.add(using);
+        choice = pickSttEngine(s.caps, lang, s.env, skip);
+      }
+    }
+    setError("unsupported");
+    setStatus("error");
+  }, [lang]);
+
+  const stop = useCallback(() => {
+    if (status === "starting") cancel();
+    else session.current?.stop();
+  }, [cancel, status]);
 
   const toggle = useCallback(() => {
-    const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
-    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!Ctor) return;
-    if (listening) {
-      recRef.current?.stop();
-      return;
-    }
-    const rec = new Ctor();
-    rec.lang = BCP47[lang];
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      const text = e.results[0]?.[0]?.transcript;
-      if (text) onText(text);
-    };
-    rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
-    recRef.current = rec;
-    setListening(true);
-    rec.start();
-  }, [lang, listening, onText]);
+    if (status === "listening" || status === "starting") stop();
+    else if (status === "transcribing") cancel();
+    else void start();
+  }, [cancel, start, status, stop]);
 
-  return { listening, supported, toggle };
+  const dismissError = useCallback(() => {
+    setError(null);
+    setStatus((s) => (s === "error" ? "idle" : s));
+  }, []);
+
+  return {
+    listening: status === "listening",
+    supported,
+    toggle,
+    status,
+    interim,
+    level,
+    error,
+    engine: engine ?? nextEngine,
+    maxSeconds,
+    stop,
+    cancel,
+    dismissError,
+  };
 }
