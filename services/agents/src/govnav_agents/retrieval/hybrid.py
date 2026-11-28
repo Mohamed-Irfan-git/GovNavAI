@@ -52,7 +52,7 @@ class Calibration:
         return float(min(1.0, max(0.0, (sim - self.low) / (self.high - self.low))))
 
 
-# Tuned on evals/queries.jsonl (see evals/REPORT.md); revisit when the model changes.
+# Tuned on evals/cases.jsonl (see evals/REPORT.md); revisit when the model changes.
 CALIBRATIONS: dict[str, Calibration] = {
     "ngram": Calibration(low=0.15, high=0.80),
     "gemini": Calibration(low=0.52, high=0.78),
