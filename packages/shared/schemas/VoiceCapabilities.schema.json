@@ -45,6 +45,23 @@
       },
       "title": "Tts",
       "type": "object"
+    },
+    "mode": {
+      "default": "offline",
+      "enum": [
+        "gemini",
+        "offline"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "maxClipSeconds": {
+      "default": 30,
+      "description": "Longest recorded clip accepted",
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Maxclipseconds",
+      "type": "integer"
     }
   },
   "required": [
