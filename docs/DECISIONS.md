@@ -4,6 +4,12 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-022 · M3 features are packaged so they can be built in parallel (2026-11-24)
+Each M3 feature owns a backend package with its own router (`offices/`, `editor/`, `insights/`, `voice/`, each with `api.py` and a `setup()` hook wired once in `api/main.py`). It also owns its own i18n file, `apps/web/src/i18n/features/<namespace>.json`, which holds all three languages side by side, so parity is reviewed in one place. Mutable runtime state (queue status, procedure drafts, insights events) goes through `runtime.py` stores under a gitignored `.runtime/` folder locally, and moves to Firestore with the deploy milestone. The reviewed knowledge base in `data/` stays separate from runtime state.
+
+### D-021 · Officer sign-in: Google via Firebase, plus an allow-list (2026-11-24)
+Officers sign in with Google through Firebase Authentication. The API verifies the Firebase ID token itself: signature against Google's certificates (cached for their max-age), audience and issuer for `FIREBASE_PROJECT_ID`, a verified e-mail, the `google.com` provider, and membership of `GOVNAV_OFFICER_EMAILS`. The officer's Google display name is what approvals record as `verifiedBy`. The interim access code from D-020 remains as a dev/demo fallback, but anyone using it is recorded as "Demo officer (access code)", so a demo approval can never pass for a named officer's. The Firebase SDK loads only on `/officer` pages, so citizens never download it.
+
 ### D-020 · Form Studio uses an interim officer access code (2026-11-24)
 Officer endpoints (`/v1/officer/forms/*`) need `X-Officer-Token` to match `GOVNAV_OFFICER_TOKEN`. They are disabled when it is unset, and the check is constant-time. This lets the Form Studio be built and demoed now. M3 replaces it with Firebase Google sign-in plus an allow-list of officer emails. Publishing requires a named approving officer, and nothing is live before that.
 

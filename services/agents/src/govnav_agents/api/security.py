@@ -24,6 +24,14 @@ SECURITY_HEADERS = {
 }
 
 
+# Routes that accept files. Each route also enforces its own, usually smaller, limit.
+UPLOAD_PREFIXES = (
+    "/v1/officer/forms/",
+    "/v1/officer/procedures/drafts",
+    "/v1/voice/transcribe",
+)
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
@@ -42,7 +50,7 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         path = request.url.path
-        is_upload = "/uploads/" in path or path.startswith("/v1/officer/forms/")
+        is_upload = "/uploads/" in path or path.startswith(UPLOAD_PREFIXES)
         limit = self.upload_max_bytes if is_upload else self.max_bytes
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > limit:

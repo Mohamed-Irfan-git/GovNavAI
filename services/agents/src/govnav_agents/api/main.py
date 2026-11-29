@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 import uvicorn
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -17,6 +17,7 @@ from govnav_agents import __version__
 from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.agents.labels import office_label
 from govnav_agents.agents.service import AskService
+from govnav_agents.api.officer import router as officer_router
 from govnav_agents.api.security import (
     BodySizeLimitMiddleware,
     RateLimiter,
@@ -24,10 +25,13 @@ from govnav_agents.api.security import (
     client_key,
     configure_logging,
 )
+from govnav_agents.editor import api as editor_api
 from govnav_agents.forms.agent import FormFillAgent
 from govnav_agents.forms.api import router as forms_router
 from govnav_agents.forms.studio import gemini_detector
+from govnav_agents.insights import api as insights_api
 from govnav_agents.llm.models import MODELS
+from govnav_agents.offices import api as offices_api
 from govnav_agents.profile.extract import (
     MAX_IMAGE_BYTES,
     InvalidImageError,
@@ -38,11 +42,13 @@ from govnav_agents.schemas import (
     AskRequest,
     AskResponse,
     Lang,
-    OfficeType,
     Procedure,
     ProfileExtractResponse,
 )
 from govnav_agents.settings import get_settings
+from govnav_agents.voice import api as voice_api
+
+FEATURES = (offices_api, editor_api, insights_api, voice_api)
 
 log = logging.getLogger("govnav.api")
 
@@ -89,6 +95,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             if d.mode == "gemini" and d.settings.gemini_api_key
             else None
         )
+        for feature in FEATURES:
+            feature.setup(app.state, d)
         log.info("GovNavAI agent service %s ready (mode=%s)", __version__, d.mode)
         yield
 
@@ -104,7 +112,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
         allow_headers=["content-type", "authorization", "x-firebase-appcheck", "x-officer-token"],
         expose_headers=["content-disposition"],
         max_age=600,
@@ -122,6 +130,9 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         return JSONResponse({"detail": "internal error"}, status_code=500)
 
     app.include_router(forms_router)
+    app.include_router(officer_router)
+    for feature in FEATURES:
+        app.include_router(feature.router)
 
     @app.get("/healthz")
     async def healthz(d: DepsDep) -> dict[str, Any]:
@@ -182,30 +193,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             "officeIds": offices,
         }
 
-    @app.get("/v1/offices")
-    async def list_offices(
-        d: DepsDep,
-        procedure_id: Annotated[str | None, Query(alias="procedureId", max_length=64)] = None,
-        office_type: Annotated[OfficeType | None, Query(alias="type")] = None,
-        lat: Annotated[float | None, Query(ge=5.5, le=10.0)] = None,
-        lng: Annotated[float | None, Query(ge=79.4, le=82.0)] = None,
-    ) -> dict[str, Any]:
-        near = (lat, lng) if lat is not None and lng is not None else None
-        rows = d.kb.offices_for(procedure_id, office_type=office_type, near=near)
-        return {
-            "items": [
-                {**o.model_dump(by_alias=True, mode="json"), "distanceKm": round(km, 1) if km else None}
-                for o, km in rows
-            ],
-            "count": len(rows),
-        }
-
-    @app.get("/v1/offices/{office_id}")
-    async def get_office(office_id: str, d: DepsDep) -> dict[str, Any]:
-        o = d.kb.get_office(office_id)
-        if o is None:
-            raise HTTPException(status_code=404, detail="office not found")
-        return o.model_dump(by_alias=True, mode="json")
+    # /v1/offices and /v1/offices/{id} live in govnav_agents.offices.api (FEATURES).
 
     @app.get("/v1/geo")
     async def geo(d: DepsDep) -> dict[str, Any]:

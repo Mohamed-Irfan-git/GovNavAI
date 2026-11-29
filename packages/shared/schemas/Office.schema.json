@@ -394,6 +394,20 @@
       "$ref": "#/$defs/QueueStatus",
       "default": "normal"
     },
+    "queueUpdatedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "When an officer last set the queue status.",
+      "title": "Queueupdatedat"
+    },
     "sources": {
       "items": {
         "$ref": "#/$defs/SourceRef"

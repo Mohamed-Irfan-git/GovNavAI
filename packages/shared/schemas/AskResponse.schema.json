@@ -39,6 +39,31 @@
           "description": "True if the grounding guard accepted the model text.",
           "title": "Grounded",
           "type": "boolean"
+        },
+        "checklist": {
+          "items": {
+            "$ref": "#/$defs/ChecklistItem"
+          },
+          "title": "Checklist",
+          "type": "array"
+        },
+        "offices": {
+          "items": {
+            "$ref": "#/$defs/OfficeChip"
+          },
+          "title": "Offices",
+          "type": "array"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FormChip"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -76,6 +101,68 @@
         "score"
       ],
       "title": "Candidate",
+      "type": "object"
+    },
+    "ChecklistItem": {
+      "additionalProperties": false,
+      "description": "One document to bring, copied from the record. checklist_agent may add a grounded tip.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "conditional": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conditional"
+        },
+        "aiCanPrefill": {
+          "default": false,
+          "title": "Aicanprefill",
+          "type": "boolean"
+        },
+        "tip": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tip"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ChecklistItem",
       "type": "object"
     },
     "DeclineCard": {
@@ -151,6 +238,78 @@
       "title": "FactCard",
       "type": "object"
     },
+    "FormChip": {
+      "additionalProperties": false,
+      "description": "The official form for the procedure (form_locator_agent).",
+      "properties": {
+        "formId": {
+          "title": "Formid",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pageCount": {
+          "title": "Pagecount",
+          "type": "integer"
+        },
+        "verifiedYear": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verifiedyear"
+        },
+        "demoData": {
+          "title": "Demodata",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formId",
+        "code",
+        "name",
+        "pageCount",
+        "demoData"
+      ],
+      "title": "FormChip",
+      "type": "object"
+    },
+    "GeoPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "description": "Sri Lanka latitude range",
+          "maximum": 10.0,
+          "minimum": 5.5,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "description": "Sri Lanka longitude range",
+          "maximum": 82.0,
+          "minimum": 79.4,
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "title": "GeoPoint",
+      "type": "object"
+    },
     "GreetingCard": {
       "additionalProperties": false,
       "properties": {
@@ -203,6 +362,128 @@
         "en"
       ],
       "title": "Lang",
+      "type": "string"
+    },
+    "OfficeChip": {
+      "additionalProperties": false,
+      "description": "An office that handles the procedure (office_agent). Fields come from the record.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/OfficeType"
+        },
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "location": {
+          "$ref": "#/$defs/GeoPoint"
+        },
+        "hours": {
+          "items": {
+            "$ref": "#/$defs/OpeningHours"
+          },
+          "title": "Hours",
+          "type": "array"
+        },
+        "distanceKm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distancekm"
+        },
+        "queueStatus": {
+          "$ref": "#/$defs/QueueStatus",
+          "default": "normal"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "address",
+        "location"
+      ],
+      "title": "OfficeChip",
+      "type": "object"
+    },
+    "OfficeType": {
+      "enum": [
+        "GN",
+        "DS",
+        "DISTRICT",
+        "RGD",
+        "DRP",
+        "LAND_REGISTRY",
+        "OTHER"
+      ],
+      "title": "OfficeType",
+      "type": "string"
+    },
+    "OpeningHours": {
+      "additionalProperties": false,
+      "properties": {
+        "days": {
+          "description": "0=Monday … 6=Sunday",
+          "items": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Days",
+          "type": "array"
+        },
+        "open": {
+          "pattern": "^\\d{2}:\\d{2}$",
+          "title": "Open",
+          "type": "string"
+        },
+        "close": {
+          "pattern": "^\\d{2}:\\d{2}$",
+          "title": "Close",
+          "type": "string"
+        }
+      },
+      "required": [
+        "days",
+        "open",
+        "close"
+      ],
+      "title": "OpeningHours",
+      "type": "object"
+    },
+    "QueueStatus": {
+      "enum": [
+        "normal",
+        "busy"
+      ],
+      "title": "QueueStatus",
       "type": "string"
     },
     "SourceChip": {

@@ -15,6 +15,20 @@ export interface AskRequest {
    * Procedure the user is currently viewing.
    */
   procedureContext?: string | null;
+  /**
+   * Approximate location for office_agent. Used for this turn only, never logged.
+   */
+  near?: GeoPoint | null;
+}
+export interface GeoPoint {
+  /**
+   * Sri Lanka latitude range
+   */
+  lat: number;
+  /**
+   * Sri Lanka longitude range
+   */
+  lng: number;
 }
 
 // ---- AskResponse.schema.json ----
@@ -23,6 +37,8 @@ export interface AskRequest {
  */
 export type InputVariety = "si" | "ta" | "en" | "singlish" | "tanglish";
 export type Intent = "procedure_info" | "checklist" | "form" | "office" | "greeting" | "out_of_scope";
+export type OfficeType = "GN" | "DS" | "DISTRICT" | "RGD" | "DRP" | "LAND_REGISTRY" | "OTHER";
+export type QueueStatus = "normal" | "busy";
 
 export interface AskResponse {
   sessionId: string;
@@ -47,6 +63,9 @@ export interface AnswerCard {
    * True if the grounding guard accepted the model text.
    */
   grounded: boolean;
+  checklist?: ChecklistItem[];
+  offices?: OfficeChip[];
+  form?: FormChip | null;
 }
 /**
  * The Office · Fee · Time triple. Values come from the record, never the model.
@@ -62,6 +81,52 @@ export interface SourceChip {
   url?: string | null;
   verifiedAt?: string | null;
   verifiedBy?: string | null;
+  demoData: boolean;
+}
+/**
+ * One document to bring, copied from the record. checklist_agent may add a grounded tip.
+ */
+export interface ChecklistItem {
+  id: string;
+  name: string;
+  note?: string | null;
+  conditional?: string | null;
+  aiCanPrefill?: boolean;
+  tip?: string | null;
+}
+/**
+ * An office that handles the procedure (office_agent). Fields come from the record.
+ */
+export interface OfficeChip {
+  id: string;
+  name: string;
+  type: OfficeType;
+  address: string;
+  phone?: string | null;
+  location: GeoPoint;
+  hours?: OpeningHours[];
+  distanceKm?: number | null;
+  queueStatus?: QueueStatus;
+}
+export interface OpeningHours {
+  /**
+   * 0=Monday … 6=Sunday
+   *
+   * @minItems 1
+   */
+  days: [number, ...number[]];
+  open: string;
+  close: string;
+}
+/**
+ * The official form for the procedure (form_locator_agent).
+ */
+export interface FormChip {
+  formId: string;
+  code: string;
+  name: string;
+  pageCount: number;
+  verifiedYear?: number | null;
   demoData: boolean;
 }
 export interface DeclineCard {
@@ -104,10 +169,14 @@ export interface CitizenRequest {
   createdAt: string;
   updatedAt: string;
   status?: RequestStatus;
-  checklist?: Checklist;
+  checklist?: {
+    [k: string]: boolean | undefined;
+  };
   formId?: string | null;
   purpose?: string | null;
-  filledValues?: Filledvalues;
+  filledValues?: {
+    [k: string]: string | undefined;
+  };
   formFilledPct?: number | null;
   /**
    * e.g. 'Sign field 06 in front of the GN'
@@ -115,12 +184,6 @@ export interface CitizenRequest {
   manualSteps?: LocalizedText[];
   visitPackCode?: string | null;
   outcome?: VisitOutcome;
-}
-export interface Checklist {
-  [k: string]: boolean | undefined;
-}
-export interface Filledvalues {
-  [k: string]: string | undefined;
 }
 /**
  * A user-facing string in all three official languages.
@@ -226,7 +289,12 @@ export interface FillPlanRequest {
   profile: Profile;
   language?: Lang1;
   purposeHint?: string | null;
-  inputs?: Inputs;
+  /**
+   * Values the citizen typed for input fields
+   */
+  inputs?: {
+    [k: string]: string | undefined;
+  };
 }
 export interface Profile {
   fullNameEn?: string | null;
@@ -256,22 +324,15 @@ export interface Address {
   si?: string | null;
   ta?: string | null;
 }
-/**
- * Values the citizen typed for input fields
- */
-export interface Inputs {
-  [k: string]: string | undefined;
-}
 
 // ---- FormFillRequest.schema.json ----
 /**
  * The citizen-confirmed values to print. Processed in memory, never stored.
  */
 export interface FormFillRequest {
-  values: Values;
-}
-export interface Values {
-  [k: string]: string | undefined;
+  values: {
+    [k: string]: string | undefined;
+  };
 }
 
 // ---- FormMap.schema.json ----
@@ -372,9 +433,61 @@ export interface Verification {
   demoData?: boolean;
 }
 
+// ---- InsightsSummary.schema.json ----
+export interface InsightsSummary {
+  since: string;
+  until: string;
+  totalQuestions: number;
+  answered: number;
+  declined: number;
+  topProcedures?: CountRow[];
+  declines?: DeclineRow[];
+  languages?: CountRow[];
+  varieties?: CountRow[];
+  firstVisit: FirstVisitStats;
+  daily?: DailyRow[];
+  /**
+   * True if seeded demo events are included
+   */
+  sampleData?: boolean;
+}
+export interface CountRow {
+  key: string;
+  count: number;
+}
+export interface DeclineRow {
+  reason: string;
+  count: number;
+  /**
+   * Redacted questions, newest first
+   */
+  examples?: string[];
+}
+export interface FirstVisitStats {
+  reports: number;
+  successes: number;
+  rate?: number | null;
+  byReporter?: CountRow[];
+  reasons?: CountRow[];
+}
+export interface DailyRow {
+  date: string;
+  questions: number;
+  declines: number;
+}
+
+// ---- LiveTokenResponse.schema.json ----
+/**
+ * UI / answer language.
+ */
+export interface LiveTokenResponse {
+  token: string;
+  model: string;
+  expiresAt: string;
+  language: Lang;
+}
+
 // ---- Office.schema.json ----
-export type OfficeType = "GN" | "DS" | "DISTRICT" | "RGD" | "DRP" | "LAND_REGISTRY" | "OTHER";
-export type QueueStatus = "normal" | "busy";
 export interface Office {
   id: string;
   type: OfficeType;
@@ -394,6 +507,10 @@ export interface Office {
   placeId?: string | null;
   queueStatus?: QueueStatus;
   /**
+   * When an officer last set the queue status.
+   */
+  queueUpdatedAt?: string | null;
+  /**
    * @minItems 1
    */
   sources: [SourceRef, ...SourceRef[]];
@@ -402,26 +519,6 @@ export interface Office {
 /**
  * A user-facing string in all three official languages.
  */
-export interface GeoPoint {
-  /**
-   * Sri Lanka latitude range
-   */
-  lat: number;
-  /**
-   * Sri Lanka longitude range
-   */
-  lng: number;
-}
-export interface OpeningHours {
-  /**
-   * 0=Monday … 6=Sunday
-   *
-   * @minItems 1
-   */
-  days: [number, ...number[]];
-  open: string;
-  close: string;
-}
 export interface AdminArea {
   province: string;
   district: string;
@@ -431,6 +528,27 @@ export interface AdminArea {
 /**
  * An authorising or informing source for one or more facts.
  */
+
+// ---- OfficerConfig.schema.json ----
+/**
+ * Which officer sign-in methods this deployment accepts (public).
+ */
+export interface OfficerConfig {
+  googleSignIn: boolean;
+  accessCode: boolean;
+}
+
+// ---- OfficerProfile.schema.json ----
+export type OfficerAuthMethod = "google" | "access_code";
+
+/**
+ * The signed-in officer. ``name`` is what approvals record as ``verifiedBy``.
+ */
+export interface OfficerProfile {
+  name: string;
+  email?: string | null;
+  method: OfficerAuthMethod;
+}
 
 // ---- Procedure.schema.json ----
 export type ProcedureCategory =
@@ -458,7 +576,12 @@ export interface Procedure {
    * @minItems 1
    */
   sources: [SourceRef, ...SourceRef[]];
-  fieldSources?: Fieldsources;
+  /**
+   * Per-field citations: field name -> SourceRef ids.
+   */
+  fieldSources?: {
+    [k: string]: string[] | undefined;
+  };
   verification: Verification;
 }
 /**
@@ -500,11 +623,71 @@ export interface RequiredDocument {
 /**
  * An authorising or informing source for one or more facts.
  */
-export interface Fieldsources {
-  [k: string]: string[] | undefined;
+
+// ---- ProcedureApprovalRequest.schema.json ----
+/**
+ * The officer's final record. The server stamps verifiedBy/verifiedAt from the signed-in officer.
+ */
+export interface ProcedureApprovalRequest {
+  record: {
+    [k: string]: unknown | undefined;
+  };
+  demoData?: boolean;
+  note?: string | null;
+}
+
+// ---- ProcedureDraft.schema.json ----
+export type DraftStatus = "draft" | "approved" | "rejected";
+
+/**
+ * A procedure record drafted from a circular, waiting for a named officer's decision.
+ */
+export interface ProcedureDraft {
+  id: string;
+  procedureId: string;
+  /**
+   * Version of the live record it revises; null if new.
+   */
+  baseVersion?: number | null;
+  /**
+   * Partial Procedure JSON (camelCase), edited by the officer.
+   */
+  record: {
+    [k: string]: unknown | undefined;
+  };
+  citations?: FieldCitation[];
+  warnings?: string[];
+  source: SourceRef;
+  sourceSha256: string;
+  /**
+   * Drafting model id, or 'offline-heuristic'.
+   */
+  model: string;
+  status?: DraftStatus;
+  createdAt: string;
+  createdBy: string;
+  decidedAt?: string | null;
+  decidedBy?: string | null;
+  note?: string | null;
 }
 /**
- * Human-in-the-loop provenance kept on every record.
+ * Where in the uploaded circular a drafted field came from.
+ */
+export interface FieldCitation {
+  /**
+   * Record path, e.g. 'fee.amountLkr' or 'requiredDocuments[2]'
+   */
+  field: string;
+  sourceId: string;
+  page?: number | null;
+  /**
+   * Exact words from the source that support the field
+   */
+  quote: string;
+  confidence?: number;
+}
+/**
+ * An authorising or informing source for one or more facts.
  */
 
 // ---- Profile.schema.json ----
@@ -529,6 +712,11 @@ export interface ExtractedField {
   warning?: string | null;
 }
 
+// ---- QueueUpdate.schema.json ----
+export interface QueueUpdate {
+  status: QueueStatus;
+}
+
 // ---- RouteDecision.schema.json ----
 export interface RouteDecision {
   intent: Intent;
@@ -547,4 +735,54 @@ export interface RouteDecision {
    * Short justification, for the trace.
    */
   reason: string;
+}
+
+// ---- TranscribeResponse.schema.json ----
+/**
+ * UI / answer language.
+ */
+export interface TranscribeResponse {
+  text: string;
+  language: Lang;
+  inputVariety: InputVariety;
+  model: string;
+  audioRetained?: false;
+}
+
+// ---- TtsRequest.schema.json ----
+/**
+ * UI / answer language.
+ */
+export interface TtsRequest {
+  text: string;
+  language: Lang;
+}
+
+// ---- VisitFeedback.schema.json ----
+export type FirstVisitReason = "missing_document" | "wrong_office" | "wrong_form" | "office_closed" | "other";
+/**
+ * UI / answer language.
+ */
+export interface VisitFeedback {
+  procedureId: string;
+  success: boolean;
+  reason?: FirstVisitReason | null;
+  language: Lang;
+  officeId?: string | null;
+}
+
+// ---- VoiceCapabilities.schema.json ----
+export type VoiceEngine =
+  ("gemini-live" | "gemini-audio" | "gemini-tts" | "cloud-tts" | "browser" | "none") | undefined;
+
+/**
+ * Best available engine per language, decided server-side (see docs/DECISIONS.md).
+ */
+export interface VoiceCapabilities {
+  stt: {
+    [k: string]: VoiceEngine | undefined;
+  };
+  tts: {
+    [k: string]: VoiceEngine | undefined;
+  };
 }

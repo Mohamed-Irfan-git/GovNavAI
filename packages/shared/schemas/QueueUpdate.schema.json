@@ -1,0 +1,23 @@
+{
+  "$defs": {
+    "QueueStatus": {
+      "enum": [
+        "normal",
+        "busy"
+      ],
+      "title": "QueueStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "$ref": "#/$defs/QueueStatus"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "QueueUpdate",
+  "type": "object"
+}

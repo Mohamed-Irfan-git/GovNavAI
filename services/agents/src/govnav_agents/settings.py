@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     google_cloud_location: str = Field(default="asia-south1", alias="GOOGLE_CLOUD_LOCATION")
     officer_emails: str = Field(default="", alias="GOVNAV_OFFICER_EMAILS")
     officer_token: str | None = Field(default=None, alias="GOVNAV_OFFICER_TOKEN")
+    firebase_project_id: str | None = Field(default=None, alias="FIREBASE_PROJECT_ID")
+    google_maps_api_key: str | None = Field(default=None, alias="GOOGLE_MAPS_API_KEY")
     port: int = Field(default=8080, alias="PORT")
 
     @property
@@ -32,6 +34,10 @@ class Settings(BaseSettings):
         if self.llm_mode == "auto":
             return "gemini" if self.gemini_api_key else "offline"
         return self.llm_mode
+
+    @property
+    def officer_email_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.officer_emails.split(",") if e.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:
