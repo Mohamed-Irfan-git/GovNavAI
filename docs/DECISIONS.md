@@ -4,6 +4,14 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-031 · Offline and 3G: a hand-written service worker, one language per page (2026-11-29)
+The brief asks for fast loading on 3G and a checklist and Visit pack that open offline.
+- **One language per page.** Client code imports `i18n/config` (no data). The root layout sends the current language's citizen messages; the officer layout adds its four namespaces with `I18nExtend`; switching language fetches `/i18n/<lang>` (static, precached). This took ~41 KB gzip of three-language dictionaries out of every route's first-load JS. jsQR, the QR encoder and the voice recorders load on first use. Home streams the procedure cards, so the hero never waits on the agent service.
+- **Service worker** (`apps/web/public/sw.js`, no plugin). Static assets: stale-while-revalidate. Pages: network first with a 4 s timeout, then the saved copy, then `/offline` (three languages, lists what is saved). Pages carry the language and text-size cookies, so a saved copy is used only when the network is slow or gone; the provider also follows the cookies on mount. Client-side navigations fetch no HTML, so the page asks the worker to save the checklist, Visit pack, requests, profile and Home pages and the scripts their HTML names.
+- **Never cached:** non-GET, other origins (the agent API, `/v1/*`), `/officer`, RSC payloads, requests with credentials headers. Personal data stays in IndexedDB; server-rendered pages hold only public procedure and office facts.
+- **Deploys:** bump `VERSION` in `sw.js`; the new worker deletes the old caches when it activates.
+- Checked by Playwright (`apps/web/e2e`): axe and tap targets on every route at 375/1280 px, and `context.setOffline(true)` after one visit.
+
 ### D-030 · A message must name a procedure before it can switch to one (2026-11-29)
 Found by the evaluation suite. "how much does it cost?" after a death-certificate answer was answered as the NIC, and "I need a certificate" was answered as the character certificate. Both messages use only words that many records share, and retrieval scores alone picked one. The retriever now marks a procedure as *anchored* when the message has a distinctive word for it: a content word (not a function or follow-up word, not a number) used by at most a third of the procedures. Words match across Sinhala/Tamil case endings and small Latin typos. A content word used by no record ("passport") is *unknown*.
 - A *generic* message (no anchors, no unknown words) cannot move the conversation to another procedure. With a procedure in view it is a follow-up; with none, it gets a "please say which one" decline.
