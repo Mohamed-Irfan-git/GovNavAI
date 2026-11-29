@@ -139,3 +139,12 @@ def kb(data_dir: Path) -> LocalKnowledgeBase:
 def deps(kb: LocalKnowledgeBase) -> Deps:
     settings = Settings(GOVNAV_LLM_MODE="offline", GEMINI_API_KEY=None, GOVNAV_RETRIEVAL_THRESHOLD=0.45)
     return build_deps(settings, kb)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_runtime_dir(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """State the app writes while tests run (e.g. insights events) goes to a temp folder,
+    never the developer's ``.runtime/``."""
+    folder = tmp_path_factory.mktemp("runtime")
+    monkeypatch.setattr("govnav_agents.paths.RUNTIME_DIR", folder)
+    return folder

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { OfficerComingSoon } from "@/components/officer/officer-shell";
+import { InsightsView } from "./insights-view";
 
 export const metadata: Metadata = { title: "Insights" };
 
 export default function Page() {
-  return <OfficerComingSoon title="officer.insights" />;
+  return <InsightsView />;
 }

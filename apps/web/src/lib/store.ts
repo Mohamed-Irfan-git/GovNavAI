@@ -113,6 +113,31 @@ export async function touchRequest(
   }
 }
 
+/**
+ * Remember the citizen's answer to "How did your visit go?" so it is asked only once.
+ * A first-visit success also closes the request (status "visited"); a needed return keeps it open.
+ */
+export async function setRequestOutcome(
+  id: string,
+  outcome: Exclude<NonNullable<CitizenRequest["outcome"]>, "unknown">,
+): Promise<CitizenRequest | null> {
+  try {
+    const d = await db();
+    const existing = await d.get("requests", id);
+    if (!existing) return null;
+    const next: CitizenRequest = {
+      ...existing,
+      outcome,
+      status: outcome === "first_visit_success" ? "visited" : existing.status,
+      updatedAt: nowIso(),
+    };
+    await d.put("requests", next);
+    return next;
+  } catch {
+    return null;
+  }
+}
+
 export async function getProfile(): Promise<Profile | undefined> {
   try {
     return await (await db()).get("profile", "me");
