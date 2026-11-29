@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": "infra/firebase/hosting",
+    "ignore": ["**/.*", "**/README.md"],
+    "cleanUrls": false,
+    "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "govnav-web",
+          "region": "asia-south1"
+        }
+      }
+    ]
+  }
+}
