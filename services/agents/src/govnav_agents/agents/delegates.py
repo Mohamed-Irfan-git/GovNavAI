@@ -38,8 +38,10 @@ in session history. It is also never logged and never put in a prompt."""
 S_CHECKLIST = "turn:checklist"
 S_TIPS = "turn:tips"
 S_OFFICE_CTX = "turn:office_ctx"
-S_OFFICE_TOOL = "turn:office_tool"
-"""Office ids that find_offices actually returned this turn (the allowed set)."""
+S_OFFICE_TOOL = "temp:turn:office_tool"
+"""Office ids that find_offices actually returned this turn (the allowed set). With a
+shared location they are the nearest offices, so this is ``temp:`` state too: never
+stored in session history."""
 S_OFFICE_CHOICE = "turn:office_choice"
 S_OFFICE_CALLS = "turn:office_calls"
 
@@ -153,20 +155,27 @@ def office_chip(o: Office, km: float | None, lang: Lang) -> OfficeChip:
 
 
 def without_distances(card: dict[str, Any]) -> dict[str, Any]:
-    """The card as kept in session state: office distances removed.
+    """The card as kept in session state: office distances and distance order removed.
 
     Distances to three known offices would place the citizen within a few hundred
-    metres, so they never enter session state or history. :func:`with_distances`
-    puts them back on the response for this turn only.
+    metres, so they never enter session state or history, and a distance-ranked card
+    is stored in id order instead. :func:`with_distances` puts the distances and the
+    nearest-first order back on this turn's response only. (Which offices are listed
+    still hints at the area; see the D-024 note on in-memory sessions.)
     """
     offices = card.get("offices")
     if not offices:
         return card
-    return {**card, "offices": [{**o, "distanceKm": None} for o in offices]}
+    ranked_by_distance = any(o.get("distanceKm") is not None for o in offices)
+    stripped = [{**o, "distanceKm": None} for o in offices]
+    if ranked_by_distance:
+        stripped.sort(key=lambda o: str(o.get("id", "")))
+    return {**card, "offices": stripped}
 
 
 def with_distances(card: dict[str, Any], near: GeoPoint | None) -> dict[str, Any]:
-    """Add each office chip's distance from ``near`` (the request's own location)."""
+    """Add each office chip's distance from ``near`` (the request's own location),
+    nearest first."""
     offices = card.get("offices")
     if near is None or not offices:
         return card
@@ -179,6 +188,8 @@ def with_distances(card: dict[str, Any], near: GeoPoint | None) -> dict[str, Any
             out.append(o)
             continue
         out.append({**o, "distanceKm": round(km, 1)})
+    # Nearest first (stable; any chip without a location goes last).
+    out.sort(key=lambda o: o["distanceKm"] if o.get("distanceKm") is not None else float("inf"))
     return {**card, "offices": out}
 
 

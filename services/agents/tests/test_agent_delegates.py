@@ -210,12 +210,13 @@ async def test_checklist_intent_adds_grounded_tips(service: AskService) -> None:
     assert resp.intent.value == "checklist"
     tips = {i.id: i.tip for i in resp.card.checklist}
     assert tips["nic-copy"] == "Bring the original card as well as the copy."
-    assert tips["salary-slip"] and "not sure" in tips["salary-slip"]
+    # Offline, a tip is only ever the record's own note: no fixed advice for conditions.
+    assert tips["salary-slip"] is None
     assert tips["application"] is None
     step = _step(resp, "CHECKLIST AGENT")
     assert step.agent == "checklist_agent"
     assert step.ms >= 0
-    assert step.detail == "2 grounded tip(s)"
+    assert step.detail == "1 grounded tip(s)"
     assert calls.counts.get("checklist_agent") == 1
     assert "office_agent" not in calls.counts
 
@@ -260,6 +261,26 @@ async def test_failing_checklist_agent_keeps_items(service: AskService) -> None:
     assert len(resp.card.checklist) == 3
     assert all(i.tip is None for i in resp.card.checklist)
     assert _step(resp, "CHECKLIST AGENT").detail == "failed; checklist shown without tips"
+
+
+def test_offline_checklist_copies_short_notes_only() -> None:
+    from govnav_agents.agents import prompts
+    from govnav_agents.agents.offline_handlers import offline_checklist
+
+    long_note = "Bring the receipt. " * 15  # longer than a tip: already shown in full
+    payload = {
+        "lang": "ta",
+        "procedure": "x",
+        "office_flow": "",
+        "steps": [],
+        "documents": [
+            {"id": "a", "name": "A", "note": "  Bring   the original. ", "conditional": None},
+            {"id": "b", "name": "B", "note": long_note, "conditional": None},
+            {"id": "c", "name": "C", "note": None, "conditional": "Only if you apply online"},
+        ],
+    }
+    out = offline_checklist(prompts.checklist_instruction(payload, "what do I bring?"), "")
+    assert out == {"tips": [{"documentId": "a", "tip": "Bring the original."}]}
 
 
 def test_check_tip_unit(delegate_kb: LocalKnowledgeBase) -> None:
@@ -436,6 +457,7 @@ async def test_near_sorts_by_distance_and_is_not_logged_or_kept(
     service: AskService, caplog: pytest.LogCaptureFixture, message: str
 ) -> None:
     caplog.set_level(logging.DEBUG)
+    calls = Calls(service)
     resp = await service.ask(AskRequest(message=message, near=NEAR))
     assert resp.card.kind == "answer"
     offices = resp.card.offices
@@ -444,9 +466,21 @@ async def test_near_sorts_by_distance_and_is_not_logged_or_kept(
     assert all(k is not None for k in kms)
     assert kms == sorted(k for k in kms if k is not None)
 
+    coords = ("6.6931", "80.3125", "6.693", "80.312", "6.69", "80.31")
     text = _all_log_text(caplog)
-    for coord in ("6.6931", "80.3125", "6.693", "80.312"):
+    for coord in coords:
         assert coord not in text
+
+    # office_agent ran with the location (sorted by distance) but never saw it: not in
+    # its system prompt, its user turn, or the tool call/response it got back.
+    if message == OFFICE_Q:
+        assert calls.office_turns
+        assert calls.office_turns[-1].last("find_offices") is not None
+        assert calls.office_turns[-1].last("find_offices")["sorted_by"] == "distance"  # type: ignore[index]
+        for turn in calls.office_turns:
+            seen = turn.system + turn.user + json.dumps([r.response for r in turn.results])
+            for coord in coords:
+                assert coord not in seen
 
     # Not in session history, and the next turn without near has no distances.
     session = await service.sessions.get_session(
@@ -462,6 +496,12 @@ async def test_near_sorts_by_distance_and_is_not_logged_or_kept(
     assert stored_cards
     assert all(o["distanceKm"] is None for c in stored_cards for o in c.get("offices", []))
     assert all(o["distanceKm"] is None for o in session.state["turn:card"]["offices"])
+    # ...nor the nearest-first order, nor the tool's allowed set (temp: state).
+    kept_ids = [o["id"] for o in session.state["turn:card"]["offices"]]
+    assert kept_ids == sorted(kept_ids)
+    assert sorted(kept_ids) == sorted(o.id for o in offices)
+    assert not any("office_tool" in k for k in session.state)
+    assert not any("office_tool" in k for e in session.events for k in _event_state(e))
     nxt = await service.ask(AskRequest(message=message, sessionId=resp.session_id))
     assert nxt.card.kind == "answer"
     assert all(o.distance_km is None for o in nxt.card.offices)
@@ -472,7 +512,7 @@ def _event_state(e: Event) -> dict[str, Any]:
     return dict(e.actions.state_delta) if e.actions and e.actions.state_delta else {}
 
 
-def test_office_prompt_never_contains_coordinates(service: AskService) -> None:
+def test_office_prompt_only_says_whether_location_was_shared(service: AskService) -> None:
     from govnav_agents.agents import prompts
 
     text = prompts.office_instruction(INCOME, "Income certificate", True)

@@ -123,37 +123,24 @@ def offline_info(system: str, user: str) -> dict[str, Any]:
     return {"text": text, "followUp": _FOLLOW_UP[lang] if facts.get("form_codes") else None}
 
 
-# A conditional document is shown with its condition right above the tip, so the tip
-# only adds the practical advice: when in doubt, bring it (a missing paper costs a trip).
-_CONDITION_TIP = {
-    "en": "Only needed in that case. If you are not sure, take it with you anyway.",
-    "si": "ඒ අවස්ථාවට විතරයි මේක ඕනේ. විශ්වාස නැත්නම්, කොහොමත් අරන් යන්න.",
-    "ta": "அந்த நிலையில் மட்டுமே இது தேவை. உறுதியில்லையென்றால், எப்படியும் கொண்டு செல்லுங்கள்.",
-}
 _TIP_MAX = 200
-
-
-def _clip(text: str) -> str:
-    """Shorten to the tip limit at a word boundary, so no number is cut in half."""
-    text = " ".join(text.split())
-    if len(text) <= _TIP_MAX:
-        return text
-    cut = text[: _TIP_MAX - 1]
-    if " " in cut:
-        cut = cut[: cut.rindex(" ")]
-    return cut.rstrip(" ,;:") + "…"
+"""Same limit as a checklist tip. A longer note is already shown in full on the card."""
 
 
 def offline_checklist(system: str, user: str) -> dict[str, Any]:
-    """Tips copied from the record: a document's note, else advice on its condition."""
+    """Offline tips are the record's own notes, word for word, and nothing else.
+
+    A conditional-only document gets no tip: its condition is already shown, and any
+    fixed advice ("take it anyway") would be wrong for some records (an online-only
+    paper, an optional one). A note longer than a tip is skipped, not cut, because the
+    card already shows the whole note and a shortened copy would only repeat it.
+    """
     payload = extract_payload(system)
-    lang = payload.get("lang", "en")
     tips: list[dict[str, str]] = []
     for doc in payload.get("documents", []):
-        if doc.get("note"):
-            tips.append({"documentId": doc["id"], "tip": _clip(doc["note"])})
-        elif doc.get("conditional"):
-            tips.append({"documentId": doc["id"], "tip": _CONDITION_TIP.get(lang, _CONDITION_TIP["en"])})
+        note = " ".join(str(doc.get("note") or "").split())
+        if note and len(note) <= _TIP_MAX:
+            tips.append({"documentId": doc["id"], "tip": note})
     return {"tips": tips}
 
 
