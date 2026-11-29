@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   format,
+  isLang,
+  isTextScale,
   LANG_COOKIE,
   lookup,
   messagesUrl,
@@ -99,6 +101,19 @@ export function I18nProvider({
     writeCookie(TEXT_SCALE_COOKIE, next);
     document.documentElement.dataset.textScale = next;
   }, []);
+
+  // A page from the offline cache (or the back/forward cache) may have been rendered with
+  // an older language or text size than the one the citizen picked since: follow the cookies.
+  useEffect(() => {
+    const cookie = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
+    const savedLang = cookie(LANG_COOKIE);
+    const savedScale = cookie(TEXT_SCALE_COOKIE);
+    const id = window.setTimeout(() => {
+      if (isLang(savedLang) && savedLang !== initialLang) setLang(savedLang);
+      if (isTextScale(savedScale) && savedScale !== initialTextScale) setTextScale(savedScale);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [initialLang, initialTextScale, setLang, setTextScale]);
 
   const messages = catalog[lang]?.messages ?? initialMessages;
   const value = useMemo<I18nValue>(

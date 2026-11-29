@@ -9,6 +9,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
 import { LanguageToggle } from "./language-toggle";
 import { NAV_ITEMS } from "./nav-items";
+import { ServiceWorker } from "./service-worker";
 import { TextSizeControl } from "./text-size-control";
 
 /**
@@ -116,7 +117,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="tricolour" aria-hidden />
         </header>
 
-        <main id="main" className="flex-1 pb-24 print:pb-0 lg:pb-0">
+        <ServiceWorker />
+        <main id="main" tabIndex={-1} className="flex-1 pb-24 focus:outline-none print:pb-0 lg:pb-0">
           {children}
         </main>
 
