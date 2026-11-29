@@ -1,11 +1,12 @@
 "use client";
 
-import type { AskResponse } from "@govnav/shared";
+import type { AskResponse, GeoPoint } from "@govnav/shared";
 import { ChevronLeft, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AskBar } from "@/components/chat/ask-bar";
 import { AnswerCard, DeclineCard } from "@/components/chat/answer-cards";
+import { NearToggle } from "@/components/chat/near-toggle";
 import { ProcedurePanel } from "@/components/procedure-panel";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang, MessageKey } from "@/i18n/dictionaries";
@@ -24,6 +25,8 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [activeProcedure, setActiveProcedure] = useState<string | null>(null);
+  // Only set when the citizen opts in with the "offices near me" toggle; memory only.
+  const [near, setNear] = useState<GeoPoint | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const { speak, speakingId, supported } = useReadAloud();
@@ -39,6 +42,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
           uiLanguage: lang,
           sessionId,
           procedureContext: activeProcedure,
+          ...(near ? { near } : {}),
         });
         setSessionId(res.sessionId);
         setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", response: res }]);
@@ -59,7 +63,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
         setPending(false);
       }
     },
-    [activeProcedure, lang, sessionId],
+    [activeProcedure, lang, near, sessionId],
   );
 
   useEffect(() => {
@@ -180,6 +184,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
         </div>
 
         <div className="sticky bottom-16 border-t border-line bg-bg/95 p-3 backdrop-blur lg:bottom-0">
+          <NearToggle onChange={setNear} />
           <AskBar variant="composer" onSubmit={(q) => void send(q)} disabled={pending} />
           <p className="mt-2 text-center text-[0.7rem] text-muted">{t("app.limits")}</p>
         </div>

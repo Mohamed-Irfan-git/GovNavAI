@@ -3,12 +3,19 @@
 ``govnav_root`` (custom BaseAgent) owns the control flow, so that every LLM step
 sits between deterministic gates::
 
-    retrieve ─▶ router_agent ─▶ GATE ─┬─▶ info_agent ─▶ grounding guard ─▶ answer card
+    retrieve ─▶ router_agent ─▶ GATE ─┬─▶ info_agent ─▶ grounding guard ──────────┐
+                                      │   checklist (record) + offices (KB rank) ───┤
+                                      │   intent=checklist: checklist_agent ─▶ tip guard
+                                      │   intent=office:    office_agent ⇄ find_offices ─▶ subset gate
+                                      │   intent=form:      form_locator_agent (extension point)
+                                      │                                             └─▶ answer card
                                       ├─▶ greeting
                                       └─▶ honest decline (logged as a knowledge-base gap)
 
-Later milestones add checklist_agent, form_locator_agent, form_fill_agent and
-office_agent as further delegates on the same pattern.
+The checklist and the office chips are always built deterministically from KB
+records. The LLM delegates run only for the intent that needs them, so a plain
+procedure question costs no extra model calls. form_fill_agent lives in the form
+pipeline (``govnav_agents.forms``), outside the chat turn.
 """
 
 from __future__ import annotations
@@ -23,25 +30,60 @@ from google.adk.agents.invocation_context import InvocationContext
 from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.events import Event, EventActions
 from google.adk.models.base_llm import BaseLlm
+from google.adk.tools.function_tool import FunctionTool
 from google.genai import types
 from pydantic import ConfigDict, ValidationError
 
 from govnav_agents.agents import prompts
+from govnav_agents.agents.delegates import (
+    S_CHECKLIST,
+    S_NEAR,
+    S_OFFICE_CALLS,
+    S_OFFICE_CHOICE,
+    S_OFFICE_CTX,
+    S_OFFICE_TOOL,
+    S_TIPS,
+    build_checklist,
+    checklist_payload,
+    chips_for_ids,
+    make_find_offices,
+    near_tuple,
+    office_call_budget,
+    office_chips,
+    without_distances,
+)
 from govnav_agents.agents.deps import Deps
-from govnav_agents.agents.facts import check_grounding, record_facts, template_answer
+from govnav_agents.agents.facts import (
+    check_grounding,
+    check_tip,
+    record_facts,
+    template_answer,
+    tip_vocabulary,
+)
+from govnav_agents.agents.handoffs import ChecklistTips, OfficeChoice
 from govnav_agents.agents.labels import DECLINE_TEXT, GREETING_TEXT, office_label
-from govnav_agents.agents.offline_handlers import offline_info, offline_route
+from govnav_agents.agents.offline_handlers import (
+    offline_checklist,
+    offline_info,
+    offline_office,
+    offline_route,
+)
 from govnav_agents.llm.models import MODELS
-from govnav_agents.llm.offline import OfflineLlm
+from govnav_agents.llm.offline import Handler, OfflineLlm, ToolHandler
 from govnav_agents.schemas import (
     AnswerCard,
     Candidate,
+    ChecklistItem,
     DeclineCard,
     FactCard,
+    FormChip,
     GreetingCard,
     InfoAnswer,
     InputVariety,
     Intent,
+    Lang,
+    OfficeChip,
+    Procedure,
     RouteDecision,
     SourceChip,
     TraceStep,
@@ -64,10 +106,30 @@ S_TRACE = "turn:trace"
 S_META = "turn:meta"
 
 
-def _model(deps: Deps, model_id: str, handler: Any) -> str | BaseLlm:
+def _model(deps: Deps, model_id: str, handler: Handler) -> str | BaseLlm:
     if deps.mode == "gemini":
         return model_id
-    return OfflineLlm(model=f"offline-{handler.__name__}", handler=handler)
+    return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'handler')}", handler=handler)
+
+
+def _tool_model(deps: Deps, model_id: str, handler: ToolHandler) -> str | BaseLlm:
+    """Like :func:`_model`, for an agent with tools (offline: ADK's real tool loop)."""
+    if deps.mode == "gemini":
+        return model_id
+    return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'tools')}", tool_handler=handler)
+
+
+def _checklist_instruction(ctx: ReadonlyContext) -> str:
+    return prompts.checklist_instruction(ctx.state.get(S_CHECKLIST) or {}, ctx.state.get(S_QUERY, ""))
+
+
+def _office_instruction(ctx: ReadonlyContext) -> str:
+    office_ctx = ctx.state.get(S_OFFICE_CTX) or {}
+    return prompts.office_instruction(
+        office_ctx.get("procedure_id", ""),
+        office_ctx.get("procedure", ""),
+        bool(office_ctx.get("location_shared")),
+    )
 
 
 def _router_instruction(ctx: ReadonlyContext) -> str:
@@ -113,25 +175,71 @@ def build_info_agent(deps: Deps) -> LlmAgent:
     )
 
 
+def build_checklist_agent(deps: Deps) -> LlmAgent:
+    return LlmAgent(
+        name="checklist_agent",
+        description="Adds short, grounded tips to the verified document checklist.",
+        model=_model(deps, MODELS.flash, offline_checklist),
+        instruction=_checklist_instruction,
+        include_contents="none",
+        output_schema=ChecklistTips,
+        output_key=S_TIPS,
+        generate_content_config=types.GenerateContentConfig(temperature=0.2),
+        disallow_transfer_to_parent=True,
+        disallow_transfer_to_peers=True,
+    )
+
+
+def build_office_agent(deps: Deps) -> LlmAgent:
+    return LlmAgent(
+        name="office_agent",
+        description="Finds the offices that handle one verified procedure, using the find_offices tool.",
+        model=_tool_model(deps, MODELS.flash, offline_office),
+        instruction=_office_instruction,
+        include_contents="none",
+        tools=[FunctionTool(make_find_offices(deps.kb))],
+        before_model_callback=office_call_budget,
+        output_schema=OfficeChoice,
+        output_key=S_OFFICE_CHOICE,
+        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        disallow_transfer_to_parent=True,
+        disallow_transfer_to_peers=True,
+    )
+
+
 class GovNavRoot(BaseAgent):
-    """Root orchestrator: retrieval → router → gates → specialist agent → guard."""
+    """Root orchestrator: retrieval → router → gates → specialist agents → guards.
+
+    Extension point for ``form_locator_agent`` (owned by the form pipeline): build it
+    in ``__init__`` next to the other delegates, add it to ``sub_agents``, and make
+    :meth:`_locate_form` an async step (like :meth:`_office_step`) that runs it for
+    ``Intent.FORM`` and returns a :class:`FormChip` rebuilt from the KB form map,
+    never from model text. Until then the card's ``form`` stays ``None`` and
+    ``hasForm`` tells the UI that a form exists.
+    """
 
     model_config: ClassVar[ConfigDict] = ConfigDict(arbitrary_types_allowed=True)
 
     deps: Deps
     router_agent: LlmAgent
     info_agent: LlmAgent
+    checklist_agent: LlmAgent
+    office_agent: LlmAgent
 
     def __init__(self, deps: Deps) -> None:
         router = build_router_agent(deps)
         info = build_info_agent(deps)
+        checklist = build_checklist_agent(deps)
+        office = build_office_agent(deps)
         super().__init__(  # type: ignore[call-arg]  # pydantic fields declared above
             name="govnav_root",
             description="GovNavAI root agent",
             deps=deps,
             router_agent=router,
             info_agent=info,
-            sub_agents=[router, info],
+            checklist_agent=checklist,
+            office_agent=office,
+            sub_agents=[router, info, checklist, office],
         )
 
     # -- helpers -----------------------------------------------------------------
@@ -142,6 +250,10 @@ class GovNavRoot(BaseAgent):
             branch=ctx.branch,
             actions=EventActions(state_delta=delta),
         )
+
+    @staticmethod
+    def _skipped(agent: str, label: str, why: str) -> dict[str, Any]:
+        return TraceStep(agent=agent, label=label, ms=0, detail=f"skipped: {why}").model_dump(by_alias=True)
 
     @staticmethod
     def _user_text(ctx: InvocationContext) -> str:
@@ -190,7 +302,20 @@ class GovNavRoot(BaseAgent):
         )
         # Reset per-turn outputs so a failed step can never reuse last turn's result.
         yield self._event(
-            ctx, {S_QUERY: query, S_CANDIDATES: candidates, S_ROUTE: None, S_INFO: None, S_FACTS: None}
+            ctx,
+            {
+                S_QUERY: query,
+                S_CANDIDATES: candidates,
+                S_ROUTE: None,
+                S_INFO: None,
+                S_FACTS: None,
+                S_CHECKLIST: None,
+                S_TIPS: None,
+                S_OFFICE_CTX: None,
+                S_OFFICE_TOOL: None,
+                S_OFFICE_CHOICE: None,
+                S_OFFICE_CALLS: None,
+            },
         )
 
         # 2. router_agent (LLM, structured output)
@@ -302,6 +427,19 @@ class GovNavRoot(BaseAgent):
                     detail="grounded" if grounded else "replaced by verified template",
                 ).model_dump(by_alias=True)
             )
+
+            # 5. Checklist and offices always come from the record; delegates only when asked.
+            checklist = build_checklist(procedure, lang)
+            near = near_tuple(state.get(S_NEAR))
+            offices = office_chips(deps.kb, procedure, near, lang)
+            if intent is Intent.CHECKLIST:
+                async for ev in self._checklist_step(ctx, procedure, lang, checklist, trace):
+                    yield ev
+            elif intent is Intent.OFFICE:
+                async for ev in self._office_step(ctx, procedure, lang, near, offices, trace):
+                    yield ev
+            form = self._locate_form(procedure, lang) if intent is Intent.FORM else None
+
             src = procedure.primary_source
             card = AnswerCard(
                 procedure_id=procedure.id,
@@ -323,6 +461,9 @@ class GovNavRoot(BaseAgent):
                 document_count=len(procedure.required_documents),
                 has_form=bool(procedure.form_ids),
                 grounded=grounded,
+                checklist=checklist,
+                offices=offices,
+                form=form,
             )
 
         meta = {
@@ -337,9 +478,12 @@ class GovNavRoot(BaseAgent):
         yield self._event(
             ctx,
             {
-                S_CARD: card.model_dump(by_alias=True, mode="json"),
+                # Distances would reveal where the citizen is: the service adds them
+                # back to this turn's response only (see delegates.with_distances).
+                S_CARD: without_distances(card.model_dump(by_alias=True, mode="json")),
                 S_TRACE: trace,
                 S_META: meta,
+                S_NEAR: None,  # the location is for this turn only
             },
         )
         log.info(
@@ -351,3 +495,124 @@ class GovNavRoot(BaseAgent):
             route.confidence,
             meta["latencyMs"],
         )
+
+    # -- delegates ---------------------------------------------------------------
+    async def _checklist_step(
+        self,
+        ctx: InvocationContext,
+        procedure: Procedure,
+        lang: Lang,
+        checklist: list[ChecklistItem],
+        trace: list[dict[str, Any]],
+    ) -> AsyncGenerator[Event, None]:
+        """checklist_agent adds tips; each must pass the tip guard or it is dropped."""
+        if not checklist:  # nothing to add tips to: no model call
+            trace.append(self._skipped("checklist_agent", "CHECKLIST AGENT", "no documents in the record"))
+            return
+        t0 = time.perf_counter()
+        yield self._event(ctx, {S_CHECKLIST: checklist_payload(procedure, lang)})
+        failed = False
+        try:
+            async for ev in self.checklist_agent.run_async(ctx):
+                yield ev
+        except Exception as exc:  # model/schema failure -> items stay, tips omitted
+            log.warning("checklist_agent failed: %s", type(exc).__name__)
+            failed = True
+        try:
+            tips = ChecklistTips.model_validate(ctx.session.state.get(S_TIPS) or {})
+        except ValidationError:
+            tips, failed = ChecklistTips(), True
+        vocab = tip_vocabulary(procedure, lang, self.deps.kb)
+        by_id = {item.id: item for item in checklist}
+        accepted: set[str] = set()
+        rejected = 0
+        for t in tips.tips:
+            text = " ".join(t.tip.split())
+            if t.document_id not in by_id or t.document_id in accepted or not text:
+                rejected += 1
+                continue
+            if not check_tip(text, vocab, lang).ok:
+                rejected += 1
+                continue
+            by_id[t.document_id] = by_id[t.document_id].model_copy(update={"tip": text})
+            accepted.add(t.document_id)
+        if rejected:
+            # Counts only: a rejected tip may echo text that should not reach the logs.
+            log.warning("tip guard dropped %d checklist tip(s)", rejected)
+        checklist[:] = [by_id[item.id] for item in checklist]
+        if failed and not accepted:
+            detail = "failed; checklist shown without tips"
+        else:
+            detail = f"{len(accepted)} grounded tip(s)"
+            if rejected:
+                detail += f", {rejected} dropped by the tip guard"
+        trace.append(
+            TraceStep(
+                agent="checklist_agent",
+                label="CHECKLIST AGENT",
+                ms=int((time.perf_counter() - t0) * 1000),
+                detail=detail,
+            ).model_dump(by_alias=True)
+        )
+
+    async def _office_step(
+        self,
+        ctx: InvocationContext,
+        procedure: Procedure,
+        lang: Lang,
+        near: tuple[float, float] | None,
+        offices: list[OfficeChip],
+        trace: list[dict[str, Any]],
+    ) -> AsyncGenerator[Event, None]:
+        """office_agent picks offices via find_offices; only ids the tool returned survive."""
+        if not offices:  # no verified office handles it: no model call
+            trace.append(self._skipped("office_agent", "OFFICE AGENT", "no office record handles this"))
+            return
+        t0 = time.perf_counter()
+        yield self._event(
+            ctx,
+            {
+                S_OFFICE_CTX: {
+                    "procedure_id": procedure.id,
+                    "procedure": procedure.name.get(lang),
+                    "lang": lang.value,
+                    "location_shared": near is not None,
+                },
+                S_OFFICE_TOOL: None,
+                S_OFFICE_CHOICE: None,
+                S_OFFICE_CALLS: 0,
+            },
+        )
+        try:
+            async for ev in self.office_agent.run_async(ctx):
+                yield ev
+        except Exception as exc:  # model/tool failure -> verified ranking stays
+            log.warning("office_agent failed: %s", type(exc).__name__)
+        try:
+            choice = OfficeChoice.model_validate(ctx.session.state.get(S_OFFICE_CHOICE) or {})
+        except ValidationError:
+            choice = OfficeChoice()
+        allowed = set(ctx.session.state.get(S_OFFICE_TOOL) or [])
+        chosen = chips_for_ids(self.deps.kb, procedure, choice.office_ids, allowed, near, lang)
+        dropped = len(set(choice.office_ids)) - len(chosen)
+        if chosen:
+            offices[:] = chosen
+            detail = f"{len(chosen)} of {len(allowed)} from find_offices"
+            if dropped:
+                detail += f", {dropped} not from the tool dropped"
+            if choice.reason:
+                detail += f" · {redact(choice.reason)[:120]}"
+        else:
+            detail = "no valid choice; showing the verified ranking"
+        trace.append(
+            TraceStep(
+                agent="office_agent",
+                label="OFFICE AGENT",
+                ms=int((time.perf_counter() - t0) * 1000),
+                detail=detail,
+            ).model_dump(by_alias=True)
+        )
+
+    def _locate_form(self, procedure: Procedure, lang: Lang) -> FormChip | None:
+        """Extension point for form_locator_agent (see the class docstring). Not built here."""
+        return None
