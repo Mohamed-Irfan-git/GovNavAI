@@ -22,7 +22,13 @@ from govnav_agents.voice.audio import (
     sniff_audio,
     wav_duration_seconds,
 )
-from govnav_agents.voice.gemini import LIVE_API_VERSION, LIVE_SYSTEM_INSTRUCTION, ClipTranscript
+from govnav_agents.voice.gemini import (
+    LIVE_API_VERSION,
+    LIVE_SYSTEM_INSTRUCTION,
+    TRANSCRIBE_MAX_OUTPUT_TOKENS,
+    ClipTranscript,
+    transcription_config,
+)
 from govnav_agents.voice.service import TtsCache, VoiceService
 
 WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 128
@@ -231,6 +237,76 @@ def test_transcribe_upstream_failure_is_502(client: TestClient) -> None:
     client.app.state.voice = _online(transcriber=FakeTranscriber(RuntimeError("quota")))  # type: ignore[attr-defined]
     res = client.post("/v1/voice/transcribe", files={"audio": ("c.webm", WEBM, "audio/webm")})
     assert res.status_code == 502 and res.json()["detail"] == "voice_failed"
+
+
+def test_transcribe_never_spools_the_clip_to_disk(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tempfile
+
+    rolled: list[int] = []
+    real_rollover = tempfile.SpooledTemporaryFile.rollover
+
+    def spy(self: Any) -> None:
+        rolled.append(1)
+        real_rollover(self)
+
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, "rollover", spy)
+    fake = FakeTranscriber(ClipTranscript(text="hello", language=Lang.EN, inputVariety=InputVariety.EN))
+    client.app.state.voice = _online(transcriber=fake)  # type: ignore[attr-defined]
+    # A 3 MB clip: over Starlette's 1 MB default spool size, under the 4 MB clip limit.
+    big = WEBM + b"\x00" * (3 * 1024 * 1024)
+    res = client.post(
+        "/v1/voice/transcribe", files={"audio": ("c.webm", big, "audio/webm")}, data={"language": "en"}
+    )
+    assert res.status_code == 200, res.text
+    assert rolled == []
+    assert fake.calls == [(len(big), "audio/webm", Lang.EN)]
+
+
+def test_transcribe_refuses_oversized_bodies_before_parsing(client: TestClient) -> None:
+    fake = FakeTranscriber(ClipTranscript(text="x", language=Lang.EN, inputVariety=InputVariety.EN))
+    client.app.state.voice = _online(transcriber=fake)  # type: ignore[attr-defined]
+    huge = WEBM + b"\x00" * (5 * 1024 * 1024)
+    res = client.post("/v1/voice/transcribe", files={"audio": ("c.webm", huge, "audio/webm")})
+    assert res.status_code == 413 and res.json()["detail"] == "audio_too_large"
+
+    # A chunked body (no Content-Length) is counted as it arrives.
+    def chunks() -> Iterator[bytes]:
+        for _ in range(6):
+            yield b"\x00" * (1024 * 1024)
+
+    chunked = client.post(
+        "/v1/voice/transcribe",
+        content=chunks(),
+        headers={"content-type": "multipart/form-data; boundary=x"},
+    )
+    assert chunked.status_code == 413
+    assert fake.calls == []
+
+
+def test_transcribe_validates_the_form(client: TestClient) -> None:
+    client.app.state.voice = _online()  # type: ignore[attr-defined]
+    no_file = client.post(
+        "/v1/voice/transcribe", data={"language": "si"}, files={"other": ("x", b"1", "text/plain")}
+    )
+    assert no_file.status_code == 422
+    bad_lang = client.post(
+        "/v1/voice/transcribe", files={"audio": ("c.webm", WEBM, "audio/webm")}, data={"language": "fr"}
+    )
+    assert bad_lang.status_code == 422
+    not_multipart = client.post("/v1/voice/transcribe", json={"language": "si"})
+    assert not_multipart.status_code == 415
+
+
+def test_transcription_config_keeps_thinking_out_of_the_output_budget() -> None:
+    gemini3 = transcription_config("gemini-3.8-flash")
+    assert gemini3.max_output_tokens == TRANSCRIBE_MAX_OUTPUT_TOKENS >= 2048
+    assert gemini3.thinking_config is not None
+    assert gemini3.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
+    assert gemini3.response_schema is ClipTranscript and gemini3.temperature == 0.0
+    gemini2 = transcription_config("gemini-2.5-flash")
+    assert gemini2.thinking_config is not None and gemini2.thinking_config.thinking_budget == 0
 
 
 def test_transcribe_is_rate_limited(client: TestClient) -> None:

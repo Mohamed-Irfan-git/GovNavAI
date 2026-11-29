@@ -148,21 +148,40 @@ def live_token_plan(
     return LiveTokenPlan(config, expires_at, new_session_expires_at)
 
 
+TRANSCRIBE_MAX_OUTPUT_TOKENS = 2048
+"""A 60 s Sinhala or Tamil clip as JSON is several hundred tokens; this leaves headroom."""
+
+
+def transcription_config(model_id: str) -> types.GenerateContentConfig:
+    """Generation config for clip transcription.
+
+    Thinking tokens count toward ``max_output_tokens`` on thinking models, and writing
+    down what was said needs no reasoning, so thinking is turned as low as the model
+    allows: ``thinking_budget=0`` on Gemini 2.x, the ``MINIMAL`` level on Gemini 3+."""
+    if model_id.startswith("gemini-2"):
+        thinking = types.ThinkingConfig(thinking_budget=0)
+    else:
+        thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)
+    return types.GenerateContentConfig(
+        temperature=0.0,
+        max_output_tokens=TRANSCRIBE_MAX_OUTPUT_TOKENS,
+        thinking_config=thinking,
+        response_mime_type="application/json",
+        response_schema=ClipTranscript,
+    )
+
+
 def gemini_transcriber(api_key: str, model_id: str) -> Transcriber:
     from google import genai
 
     client = genai.Client(api_key=api_key)
+    config = transcription_config(model_id)
 
     async def run(audio: bytes, mime: str, ui_language: Lang) -> ClipTranscript:
         resp = await client.aio.models.generate_content(
             model=model_id,
             contents=[types.Part.from_bytes(data=audio, mime_type=mime), transcription_prompt(ui_language)],
-            config=types.GenerateContentConfig(
-                temperature=0.0,
-                max_output_tokens=800,
-                response_mime_type="application/json",
-                response_schema=ClipTranscript,
-            ),
+            config=config,
         )
         return ClipTranscript.model_validate_json(resp.text or "{}")
 

@@ -6,14 +6,20 @@
 - ``POST /v1/voice/tts``           read-aloud as ``audio/wav``
 
 Audio is read into memory, passed to Gemini and dropped; it is never stored or logged.
+The clip upload is read with a hard cap and parsed in memory, so it never touches disk
+(Starlette's default form parser spools file parts over 1 MB to a temp file).
 """
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from collections.abc import AsyncGenerator
+from typing import Any
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
+from pydantic import ValidationError
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from govnav_agents.agents.deps import Deps
 from govnav_agents.api.security import RateLimiter, client_key
@@ -22,6 +28,7 @@ from govnav_agents.schemas import (
     Lang,
     LiveTokenRequest,
     LiveTokenResponse,
+    StrictModel,
     TranscribeResponse,
     TtsRequest,
     VoiceCapabilities,
@@ -87,21 +94,109 @@ async def capabilities(request: Request) -> VoiceCapabilities:
     return _service(request).capabilities()
 
 
-@router.post("/transcribe", response_model=TranscribeResponse, response_model_by_alias=True)
-async def transcribe(
-    request: Request,
-    audio: Annotated[UploadFile, File(description="One recorded clip: webm, ogg, wav, mp4 or mpeg")],
-    language: Annotated[Lang, Form(description="The app's language, used as a hint")] = Lang.SI,
-) -> TranscribeResponse:
+MAX_CLIP_FORM_BYTES = MAX_AUDIO_BYTES + 64 * 1024
+"""The whole multipart body: one clip plus the language field and multipart framing."""
+
+
+class _InMemoryMultiPartParser(MultiPartParser):
+    # A capped body always fits, so a file part never rolls over to a temp file on disk.
+    spool_max_size = MAX_CLIP_FORM_BYTES + 1
+
+
+def _too_large() -> HTTPException:
+    return HTTPException(status_code=413, detail="audio_too_large")
+
+
+async def read_capped_body(request: Request, cap: int = MAX_CLIP_FORM_BYTES) -> bytes:
+    """Read the request body into memory, refusing it as soon as it passes ``cap``.
+
+    Checks Content-Length first, then counts the bytes actually received, so a chunked
+    body without a Content-Length cannot get past the limit either."""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > cap:
+        raise _too_large()
+    buf = bytearray()
+    async for chunk in request.stream():
+        buf.extend(chunk)
+        if len(buf) > cap:
+            raise _too_large()
+    return bytes(buf)
+
+
+class TranscribeForm(StrictModel):
+    language: Lang = Lang.SI
+
+
+async def read_clip_form(request: Request) -> tuple[bytes, str | None, Lang]:
+    """Parse the ``audio`` file and ``language`` field of a clip upload, in memory only."""
+    if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+        raise HTTPException(status_code=415, detail="multipart_required")
+    body = await read_capped_body(request)
+
+    async def stream() -> AsyncGenerator[bytes, None]:
+        yield body
+
+    parser = _InMemoryMultiPartParser(request.headers, stream(), max_files=1, max_fields=2)
+    try:
+        form = await parser.parse()
+    except MultiPartException:
+        raise HTTPException(status_code=400, detail="bad_form") from None
+    try:
+        audio = form.get("audio")
+        if not isinstance(audio, UploadFile):
+            raise HTTPException(status_code=422, detail="audio_required")
+        raw_language = form.get("language", Lang.SI.value)
+        try:
+            language = TranscribeForm.model_validate({"language": raw_language}).language
+        except ValidationError:
+            raise HTTPException(status_code=422, detail="bad_language") from None
+        data = await audio.read(MAX_AUDIO_BYTES + 1)
+        return data, audio.content_type, language
+    finally:
+        await form.close()
+
+
+_CLIP_FORM_DOC: dict[str, Any] = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "multipart/form-data": {
+                "schema": {
+                    "type": "object",
+                    "required": ["audio"],
+                    "properties": {
+                        "audio": {
+                            "type": "string",
+                            "format": "binary",
+                            "description": "One recorded clip: webm, ogg, wav, mp4 or mpeg (at most 4 MB)",
+                        },
+                        "language": {
+                            "type": "string",
+                            "enum": [lang.value for lang in Lang],
+                            "default": Lang.SI.value,
+                            "description": "The app's language, used as a hint",
+                        },
+                    },
+                }
+            }
+        },
+    }
+}
+
+
+@router.post(
+    "/transcribe",
+    response_model=TranscribeResponse,
+    response_model_by_alias=True,
+    openapi_extra=_CLIP_FORM_DOC,
+)
+async def transcribe(request: Request) -> TranscribeResponse:
     """Turn one short clip into text for the citizen to check. The audio is never stored."""
     _limit(request, "voice_clip_limiter")
     svc = _service(request)
     if svc.mode != "gemini" or svc.transcriber is None:
-        await audio.close()
         raise _unavailable()
-    data = await audio.read(MAX_AUDIO_BYTES + 1)
-    content_type = audio.content_type
-    await audio.close()
+    data, content_type, language = await read_clip_form(request)
     try:
         return await svc.transcribe(data, content_type, language)
     except InvalidAudioError as exc:
