@@ -259,12 +259,19 @@ remove `allUsers` from the invoker role.
 docker build -f services/agents/Dockerfile -t govnav-agents:local .
 docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_AGENT_API_URL=http://localhost:18080 -t govnav-web:local .
 
-docker run --rm -d --name govnav-agents -p 18080:8080 -e GOVNAV_LLM_MODE=offline \
-  -e GOVNAV_CORS_ORIGINS=http://localhost:13000 govnav-agents:local
-docker run --rm -d --name govnav-web -p 13000:8080 \
-  -e AGENT_API_URL=http://host.docker.internal:18080 govnav-web:local
-# open http://localhost:13000, then: docker rm -f govnav-web govnav-agents
+docker network create govnav
+docker run --rm -d --name govnav-agents --network govnav -p 18080:8080 \
+  -e GOVNAV_LLM_MODE=offline -e GOVNAV_CORS_ORIGINS=http://localhost:13000 govnav-agents:local
+docker run --rm -d --name govnav-web --network govnav -p 13000:8080 \
+  -e AGENT_API_URL=http://govnav-agents:8080 govnav-web:local
+# open http://localhost:13000, then:
+docker rm -f govnav-web govnav-agents && docker network rm govnav
 ```
+
+The browser calls the agent on `http://localhost:18080` (the build arg). Server-rendered
+pages such as `/procedures/<id>` call it on `AGENT_API_URL` over the Docker network
+instead. Without that variable they return 500, because `localhost` inside the web
+container is not the agent.
 
 Both images run as non-root users and listen on `$PORT` (default 8080). They contain no
 `.env`, `.git`, host `node_modules`, `.runtime` or `.index`. `.dockerignore` keeps all of
