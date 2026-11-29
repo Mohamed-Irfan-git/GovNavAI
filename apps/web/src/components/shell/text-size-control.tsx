@@ -17,7 +17,7 @@ export function TextSizeControl({ tone = "light", compact = false }: { tone?: "l
         onClick={() => setTextScale(next)}
         aria-label={`${t("textSize.label")}: ${t(`textSize.${textScale}` as const)}`}
         className={cn(
-          "min-h-10 min-w-11 rounded-lg px-1.5 text-sm font-bold",
+          "min-h-12 min-w-12 rounded-lg px-1.5 text-sm font-bold",
           tone === "dark" ? "text-white ring-1 ring-white/25 hover:bg-white/10" : "text-ink ring-1 ring-line hover:bg-surface-2",
         )}
       >
@@ -37,7 +37,7 @@ export function TextSizeControl({ tone = "light", compact = false }: { tone?: "l
           title={t(`textSize.${s}` as const)}
           onClick={() => setTextScale(s)}
           className={cn(
-            "min-h-10 min-w-10 rounded-lg px-1.5 text-sm font-bold",
+            "min-h-12 min-w-12 rounded-lg px-1.5 text-sm font-bold",
             textScale === s
               ? tone === "dark" ? "bg-white text-primary-deep" : "bg-primary text-white"
               : tone === "dark" ? "text-white/80 hover:bg-white/10" : "text-muted hover:bg-surface-2",

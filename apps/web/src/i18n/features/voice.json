@@ -23,7 +23,8 @@
       "unsupported": "Voice input isn't available in this browser. Please type your question.",
       "lang_unsupported": "Voice input isn't available for this language here. Please type your question, or try another language."
     },
-    "readFailed": "Couldn't read this answer aloud right now. Please read it on screen, or try again."
+    "readFailed": "Couldn't read this answer aloud right now. Please read it on screen, or try again.",
+    "readUnavailable": "Read-aloud is not available in this language on this device yet."
   },
   "si": {
     "speak": "ඔබේ ප්‍රශ්නය කියන්න",
@@ -49,7 +50,8 @@
       "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
       "lang_unsupported": "මෙතන මේ භාෂාවෙන් හඬින් අහන්න බැහැ. ප්‍රශ්නය ටයිප් කරන්න, නැත්නම් වෙන භාෂාවකින් උත්සාහ කරන්න."
     },
-    "readFailed": "දැන් මේ පිළිතුර කියවලා දෙන්න බැරි වුණා. තිරයෙන් කියවන්න, නැත්නම් ආයෙත් උත්සාහ කරන්න."
+    "readFailed": "දැන් මේ පිළිතුර කියවලා දෙන්න බැරි වුණා. තිරයෙන් කියවන්න, නැත්නම් ආයෙත් උත්සාහ කරන්න.",
+    "readUnavailable": "මේ උපාංගයේ මෙම භාෂාවෙන් හඬින් කියවීම තවම ලබා ගත නොහැක."
   },
   "ta": {
     "speak": "உங்கள் கேள்வியைச் சொல்லுங்கள்",
@@ -75,6 +77,7 @@
       "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
       "lang_unsupported": "இங்கே இந்த மொழியில் குரல் மூலம் கேட்க முடியாது. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது வேறு மொழியில் முயலுங்கள்."
     },
-    "readFailed": "இப்போது இந்தப் பதிலை வாசித்துக் காட்ட முடியவில்லை. திரையில் படியுங்கள், அல்லது மீண்டும் முயலுங்கள்."
+    "readFailed": "இப்போது இந்தப் பதிலை வாசித்துக் காட்ட முடியவில்லை. திரையில் படியுங்கள், அல்லது மீண்டும் முயலுங்கள்.",
+    "readUnavailable": "இந்தச் சாதனத்தில் இந்த மொழியில் உரக்கப் படிக்கும் வசதி இன்னும் இல்லை."
   }
 }

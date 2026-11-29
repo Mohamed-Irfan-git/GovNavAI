@@ -61,8 +61,14 @@ html:lang(si) body, html:lang(ta) body { font-size: 1.0625rem; line-height: 1.75
 [lang="si"]:not(html), [lang="ta"]:not(html) { line-height: 1.7; }
 html:lang(si) h1, html:lang(si) .display { font-family: var(--font-display-si); }
 
+/* Focus ring: deep maroon on light surfaces (13:1 on paper), gold on the dark ones (7.5:1 on
+   --primary-deep), so it always passes the 3:1 non-text contrast rule (WCAG 1.4.11). */
+:root { --focus-ring: var(--primary-deep); }
+.bg-primary-deep, .bg-primary, .bg-primary-strong { --focus-ring: var(--focus); }
+.bg-surface, .bg-surface-2, .bg-bg, .bg-white { --focus-ring: var(--primary-deep); }
+
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 8px;
 }

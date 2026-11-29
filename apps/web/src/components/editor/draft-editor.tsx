@@ -26,6 +26,7 @@ import { DecisionPanel } from "./decision-panel";
 import { DraftEditorContext, type DraftEditorState } from "./editor-context";
 import { RecordForm } from "./record-form";
 import { SourcePane } from "./source-pane";
+import { scrollBehavior } from "@/lib/motion";
 
 type Notice = { tone: "ok" | "warn"; text: string } | null;
 type Busy = "save" | "approve" | "reject" | null;
@@ -117,7 +118,7 @@ export function DraftEditor({ id }: { id: string }) {
     const el = sourceRef.current;
     if (el) {
       const r = el.getBoundingClientRect();
-      if (r.top < 0 || r.top > window.innerHeight) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (r.top < 0 || r.top > window.innerHeight) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     }
   }, []);
 

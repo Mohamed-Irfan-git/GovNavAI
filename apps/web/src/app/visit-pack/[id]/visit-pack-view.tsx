@@ -211,7 +211,7 @@ export function VisitPackView({ procedureId }: { procedureId: string }) {
                       href={`https://www.google.com/maps/dir/?api=1&destination=${o.location.lat},${o.location.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl bg-primary-deep px-3 text-sm font-semibold text-white"
+                      className="flex min-h-12 items-center gap-1.5 rounded-xl bg-primary-deep px-3 text-sm font-semibold text-white"
                     >
                       <Navigation aria-hidden className="size-4" />
                       {t("visitPack.directions")}
@@ -219,7 +219,7 @@ export function VisitPackView({ procedureId }: { procedureId: string }) {
                     {o.phone && (
                       <a
                         href={`tel:${o.phone.replace(/\s/g, "")}`}
-                        className="flex min-h-11 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line"
+                        className="flex min-h-12 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line"
                       >
                         <Phone aria-hidden className="size-4" />
                         {o.phone}

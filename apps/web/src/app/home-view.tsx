@@ -62,13 +62,13 @@ export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null
             <div className="mt-6">
               <AskBar onSubmit={ask} />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2" aria-label={t("home.examples")}>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t("home.examples")}>
               {(["home.example1", "home.example2", "home.example3"] as const).map((k) => (
                 <button
                   key={k}
                   type="button"
                   onClick={() => ask(t(k))}
-                  className="min-h-11 rounded-full bg-white/10 px-3 py-1.5 text-left text-sm text-white/90 ring-1 ring-white/20 hover:bg-white/15"
+                  className="min-h-12 rounded-full bg-white/10 px-3 py-1.5 text-left text-sm text-white/90 ring-1 ring-white/20 hover:bg-white/15"
                 >
                   {t(k)}
                 </button>
@@ -81,7 +81,7 @@ export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-sm font-bold tracking-wide text-muted uppercase">{t("home.common")}</h2>
             {procedures && (
-              <Link href="/procedures" className="min-h-11 py-2 text-sm font-semibold text-primary">
+              <Link href="/procedures" className="min-h-12 py-2 text-sm font-semibold text-primary">
                 {t("home.all", { count: procedures.length })}
               </Link>
             )}

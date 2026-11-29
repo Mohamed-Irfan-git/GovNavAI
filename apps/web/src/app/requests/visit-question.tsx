@@ -99,7 +99,7 @@ export function VisitQuestion({
                 aria-pressed={reason === r}
                 onClick={() => setReason((cur) => (cur === r ? null : r))}
                 className={cn(
-                  "min-h-11 rounded-full px-4 text-sm font-semibold ring-1 transition-colors",
+                  "min-h-12 rounded-full px-4 text-sm font-semibold ring-1 transition-colors",
                   reason === r ? "bg-primary text-white ring-primary" : "bg-surface text-ink ring-line hover:ring-primary/40",
                 )}
               >

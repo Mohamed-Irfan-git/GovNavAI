@@ -77,7 +77,7 @@ export function PdfPreview({
                 height: `${Math.max(field.bbox.h * 100, 2.2)}%`,
               }}
             >
-              <span className="absolute -top-7 right-0 flex items-center gap-1 rounded-md bg-saffron px-1.5 py-0.5 text-[0.65rem] font-bold whitespace-nowrap text-white">
+              <span className="absolute -top-7 right-0 flex items-center gap-1 rounded-md bg-saffron px-1.5 py-0.5 text-[0.65rem] font-bold whitespace-nowrap text-ink">
                 <PenLine aria-hidden className="size-3" />
                 {label}
               </span>

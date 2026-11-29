@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop rail */}
-      <aside className="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-line lg:bg-surface">
+      <header className="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-line lg:bg-surface">
         <div className="px-5 pt-6 pb-4">
           <Link href="/" aria-label={t("app.name")}>
             <Image src="/brand/wordmark.webp" alt={t("app.name")} width={192} height={34} priority />
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <TextSizeControl />
           <p className="text-xs leading-snug text-muted">{t("app.limits")}</p>
         </div>
-      </aside>
+      </header>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         {/* Mobile header */}
@@ -86,8 +86,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             darkHeader ? "bg-primary-deep text-white" : "bg-surface/95 backdrop-blur",
           )}
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-2">
-            <Link href="/" aria-label={t("app.name")} className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center justify-between gap-1 px-2 py-2 min-[360px]:gap-2 min-[360px]:px-3 min-[400px]:px-4">
+            <Link href="/" aria-label={t("app.name")} className="flex min-h-12 min-w-10 shrink-0 items-center gap-2 min-[360px]:min-w-12">
               <Image src="/brand/mark.png" alt="" width={30} height={30} priority />
               <span
                 className={cn(
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href="/profile"
                 aria-label={t("nav.profile")}
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full",
+                  "flex size-12 items-center justify-center rounded-full",
                   darkHeader ? "text-white ring-1 ring-white/25 hover:bg-white/10" : "text-primary ring-1 ring-line hover:bg-surface-2",
                 )}
               >

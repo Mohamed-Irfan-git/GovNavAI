@@ -7,6 +7,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { issuePath, parentPath, type ValidationIssue } from "@/lib/editor";
 import { fieldDomId } from "./editor-context";
+import { scrollBehavior } from "@/lib/motion";
 
 /** Focus the nearest rendered field for a record path (a path may point below what the form shows). */
 function focusField(path: string): void {
@@ -14,7 +15,7 @@ function focusField(path: string): void {
   while (p) {
     const el = document.getElementById(fieldDomId(p));
     if (el) {
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.scrollIntoView({ block: "center", behavior: scrollBehavior() });
       el.focus({ preventScroll: true });
       return;
     }

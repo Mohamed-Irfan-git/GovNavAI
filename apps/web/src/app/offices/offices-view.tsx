@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { byDistance, KURUWITA_TOWN, MAPS_KEY, OFFICE_TYPES } from "@/lib/offices";
 import { useIsDesktop, useNow } from "./_components/hooks";
 import { OfficeCard } from "./_components/office-card";
+import { scrollBehavior } from "@/lib/motion";
 
 // The Maps JavaScript code is only downloaded when a map is actually shown.
 const OfficesMap = dynamic(() => import("./_components/offices-map"), {
@@ -93,7 +94,7 @@ export function OfficesView({
 
   const selectFromMap = useCallback((id: string) => {
     setSelectedId(id);
-    document.getElementById(`office-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.getElementById(`office-${id}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }, []);
 
   /** List to map. On phones the map sits above the list, so bring it into view first. */
@@ -101,14 +102,14 @@ export function OfficesView({
   const showOnMap = useCallback(
     (id: string) => {
       setSelectedId(id);
-      if (!isDesktop) mapRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (!isDesktop) mapRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
     },
     [isDesktop],
   );
 
   const chip = (on: boolean) =>
     cn(
-      "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-bold ring-1 transition",
+      "inline-flex min-h-12 shrink-0 items-center rounded-full px-4 text-sm font-bold ring-1 transition",
       on ? "bg-primary text-white ring-primary" : "bg-surface ring-line hover:ring-primary/40",
     );
 
@@ -121,7 +122,7 @@ export function OfficesView({
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-gold/15 p-3 ring-1 ring-gold/40">
           <Filter aria-hidden className="size-4 shrink-0 text-primary-deep" />
           <p className="min-w-48 flex-1 font-bold">{t("offices.forProcedure", { name: procedureName ?? "" })}</p>
-          <Link href="/offices" scroll={false} className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-surface px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40">
+          <Link href="/offices" scroll={false} className="inline-flex min-h-12 items-center gap-1 rounded-xl bg-surface px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40">
             <X aria-hidden className="size-4" />
             {t("offices.clearFilter")}
           </Link>
@@ -137,7 +138,7 @@ export function OfficesView({
             <button
               type="button"
               onClick={() => setReference({ kind: "town" })}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40"
             >
               {t("offices.useKuruwita")}
             </button>
@@ -146,7 +147,7 @@ export function OfficesView({
               type="button"
               onClick={locate}
               disabled={loc === "locating"}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-bold text-white hover:bg-primary-strong disabled:opacity-70"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-bold text-white hover:bg-primary-strong disabled:opacity-70"
             >
               <Crosshair aria-hidden className="size-4" />
               {loc === "locating" ? t("offices.locating") : t("offices.useLocation")}
@@ -182,7 +183,7 @@ export function OfficesView({
           type="button"
           onClick={() => setMapOpen((v) => !v)}
           aria-expanded={mapOpen}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40"
+          className="mt-3 inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-surface px-3 text-sm font-bold ring-1 ring-line hover:ring-primary/40"
         >
           <MapIcon aria-hidden className="size-4" />
           {mapOpen ? t("offices.mapHide") : t("offices.mapShow")}
