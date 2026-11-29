@@ -50,7 +50,10 @@ const NO_ENV: BrowserVoiceEnv = {
   audioPlayback: false,
   synthesisLangs: new Set(),
 };
-const SERVER_STATE: VoiceState = { caps: null, env: NO_ENV, failedStt: new Set(), failedTts: new Set() };
+/** 20 ms of silence (8 kHz mono 16-bit WAV), played inside the tap to unlock audio on Safari. */
+const SILENT_WAV =
+  "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const SERVER_STATE: VoiceState ={ caps: null, env: NO_ENV, failedStt: new Set(), failedTts: new Set() };
 
 function synthesisVoices(): SpeechSynthesisVoice[] {
   try {
@@ -187,8 +190,11 @@ export function useReadAloud(lang?: Lang) {
 
       const viaServer = (engine: TtsEngine) => {
         const abort = new AbortController();
-        let audio: HTMLAudioElement | null = null;
         let url: string | null = null;
+        // Safari lets an element play sound only if play() first ran inside the tap, and
+        // Gemini TTS can take a few seconds: unlock this element now with a moment of silence.
+        let audio: HTMLAudioElement | null = new Audio(SILENT_WAV);
+        void audio.play().catch(() => undefined);
         const release = () => {
           abort.abort();
           if (audio) {
@@ -215,9 +221,10 @@ export function useReadAloud(lang?: Lang) {
         voiceApi
           .tts(words, l, abort.signal)
           .then((blob) => {
-            if (abort.signal.aborted || activeId.current !== id) return;
+            if (abort.signal.aborted || activeId.current !== id || !audio) return;
             url = URL.createObjectURL(blob);
-            audio = new Audio(url);
+            audio.pause();
+            audio.src = url;
             audio.onended = () => {
               release();
               finished(id);

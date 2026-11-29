@@ -177,7 +177,14 @@ export async function startClip({ lang, maxSeconds, handlers }: SttStartOptions)
     if (recorder.state !== "inactive") recorder.stop();
   };
   const limit = setTimeout(stopRecorder, maxSeconds * 1000);
-  recorder.start(1000);
+  try {
+    recorder.start(1000);
+  } catch {
+    // Never leave the microphone on when recording could not start.
+    cancelled = true;
+    release();
+    throw new VoiceStartError("failed", true);
+  }
   handlers.onListening();
   return {
     stop: stopRecorder,
@@ -233,6 +240,7 @@ export async function startLive({ lang, maxSeconds, handlers }: SttStartOptions)
 
   const parts: string[] = [];
   let phase: "connecting" | "open" | "ending" | "done" = "connecting";
+  let closedEarly = false;
   let session: Session | null = null;
   let endTimer: ReturnType<typeof setTimeout> | null = null;
   let quietTimer: ReturnType<typeof setTimeout> | null = null;
@@ -311,17 +319,22 @@ export async function startLive({ lang, maxSeconds, handlers }: SttStartOptions)
           }
         },
         onerror: () => {
-          if (phase === "open" || phase === "ending") fail();
+          if (phase === "connecting") closedEarly = true;
+          else if (phase === "open" || phase === "ending") fail();
         },
         onclose: () => {
-          if (phase === "open") fail();
+          if (phase === "connecting") closedEarly = true;
+          else if (phase === "open") fail();
           else if (phase === "ending") finish();
         },
       },
     });
+    // A token the service rejects (expired, already used) closes the socket right after it opens.
+    if (closedEarly) throw new Error("live session closed");
   } catch {
     phase = "done";
     closeAudio();
+    closeSession();
     throw new VoiceStartError("failed", true);
   }
 
