@@ -56,11 +56,15 @@ async def test_offline_suite_regression_floor(cases: list[Case]) -> None:
     deps = build_deps(Settings(GOVNAV_LLM_MODE="offline"))
     results = await run_suite(deps, cases)
     s = summarise(results)
-    # What already holds offline; evals/REPORT.md tracks the rest (target: 0 wrong answers).
-    assert s["byTag"]["paraphrase"]["wrongAnswers"] == 0
+    # What holds offline; evals/REPORT.md tracks the rest. The one known wrong answer is
+    # "government pension" (needs the Gemini router's semantics; see D-030).
+    assert s["wrongAnswers"] <= 1
+    for tag in ("paraphrase", "follow-up", "ambiguous", "holdout"):
+        assert s["byTag"][tag]["wrongAnswers"] == 0, tag
     assert s["languageAccuracy"] == 1.0
     assert s["varietyAccuracy"] == 1.0
     assert s["groundedRate"] == 1.0
-    assert s["answerAccuracy"] is not None and s["answerAccuracy"] >= 0.8
+    assert s["answerAccuracy"] is not None and s["answerAccuracy"] >= 0.95
+    assert s["declineRecall"] is not None and s["declineRecall"] >= 0.9
     report = render_report(s, results, deps.mode, dt.date(2026, 11, 28))
     assert "## Headline" in report and "Wrong answers" in report

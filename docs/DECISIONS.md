@@ -4,6 +4,15 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-030 · A message must name a procedure before it can switch to one (2026-11-29)
+Found by the evaluation suite. "how much does it cost?" after a death-certificate answer was answered as the NIC, and "I need a certificate" was answered as the character certificate. Both messages use only words that many records share, and retrieval scores alone picked one. The retriever now marks a procedure as *anchored* when the message has a distinctive word for it: a content word (not a function or follow-up word, not a number) used by at most a third of the procedures. Words match across Sinhala/Tamil case endings and small Latin typos. A content word used by no record ("passport") is *unknown*.
+- A *generic* message (no anchors, no unknown words) cannot move the conversation to another procedure. With a procedure in view it is a follow-up; with none, it gets a "please say which one" decline.
+- Any unknown content word rules out a follow-up, so "passport ekak ganna puluwanda?" after an income question declines.
+- Anchored procedures rank first. One that leads the runner-up by at least 0.05 may pass at 85% of the retrieval threshold. One matched only by shared words never does.
+- The Gemini router sees the `anchored` flag. The gate enforces the same rules either way.
+
+Offline result: 66/80 → 87/90 turns, wrong answers 7 → 1. Ten held-out cases were written after the rule and scored once. They exposed the unknown-word bug above (9/10, then 10/10 after the fix). The remaining wrong answer is "government pension": "pension" appears only in the death certificate summary, so offline it resolves to the senior citizen ID. Telling those apart needs the Gemini router's semantics.
+
 ### D-029 · Procedure editor: verified, not generated (2026-11-29)
 A circular is drafted by Gemini Pro, or offline by a rule-based reader (fee, processing time, documents and eligibility only; it needs a text layer and returns 503 otherwise, labelled "not AI" in the UI). Every quote is matched against the source text, ignoring case and whitespace. Quotes that don't match are dropped with a warning, and fields left without a quote show "No source: check". Scans are checked against Gemini's own transcript (stored as `<sha>.pages.json`), get confidence 0.6 and a "compare with the image" chip. Nothing is live until a signed-in officer approves. On approval the server stamps `verifiedBy`, `verifiedAt` (Sri Lanka date), `sourceRef`, version + 1 and `fieldSources`. A record changed since drafting is refused with 409. Revisions keep the live `demoData` flag unless the officer clears it, and access-code sessions always publish `demoData: true`. Publishing writes `data/procedures/<id>.json` and rebuilds retrieval in place. Firestore publishing returns 501 until it is deployed.
 
