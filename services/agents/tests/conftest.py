@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -78,6 +79,17 @@ def _procedure(pid: str, **over: Any) -> dict[str, Any]:
     }
     base.update(over)
     return base
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_settings() -> Iterator[None]:
+    """Keep a developer's .env and shell variables (keys, officer token) out of every test."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setitem(Settings.model_config, "env_file", None)
+        for field in Settings.model_fields.values():
+            if field.alias:
+                mp.delenv(field.alias, raising=False)
+        yield
 
 
 @pytest.fixture(scope="session")
