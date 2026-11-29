@@ -2,7 +2,6 @@
 
 import { Check, CircleAlert, Clock, MapPin, Navigation, Phone, Printer, Share2, Square, WifiOff } from "lucide-react";
 import Image from "next/image";
-import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
@@ -111,9 +110,13 @@ export function VisitPackView({ procedureId }: { procedureId: string }) {
   useEffect(() => {
     if (!pack) return;
     let alive = true;
-    void QRCode.toDataURL(pack.qr, { margin: 1, width: 360, errorCorrectionLevel: "M", color: { dark: "#2A1A1A" } }).then(
-      (url) => alive && setQrSrc(url),
-    );
+    // The QR encoder loads after the pack is on screen, so the checklist shows first on 3G.
+    void import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(pack.qr, { margin: 1, width: 360, errorCorrectionLevel: "M", color: { dark: "#2A1A1A" } }),
+      )
+      .then((url) => alive && setQrSrc(url))
+      .catch(() => undefined);
     return () => {
       alive = false;
     };

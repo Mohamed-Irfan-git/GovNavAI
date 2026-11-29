@@ -4,7 +4,7 @@ import type { CitizenRequest } from "@govnav/shared";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { AskBar } from "@/components/chat/ask-bar";
 import { ProcedureIcon } from "@/components/procedure-icon";
 import { useI18n } from "@/components/providers/i18n-provider";
@@ -15,7 +15,11 @@ import { listRequests, setPendingQuestion } from "@/lib/store";
 const FEATURED = ["income-certificate", "character-certificate", "residence-certificate", "land-deed-extract"];
 const SECOND_LANG: Record<Lang, Lang> = { en: "si", si: "en", ta: "en" };
 
-export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null }) {
+/**
+ * Home. The hero and ask bar render at once; the procedure cards stream in when the
+ * catalogue arrives, so a slow agent service never holds up the first paint on 3G.
+ */
+export function HomeView({ procedures }: { procedures: Promise<ProcedureSummary[] | null> }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const [latest, setLatest] = useState<CitizenRequest | null>(null);
@@ -37,16 +41,6 @@ export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null
     },
     [router],
   );
-
-  const featured = procedures
-    ? [
-        ...FEATURED.map((id) => procedures.find((p) => p.id === id)).filter((p): p is ProcedureSummary => !!p),
-        ...procedures.filter((p) => !FEATURED.includes(p.id)),
-      ].slice(0, 4)
-    : [];
-  const latestProc = latest && procedures?.find((p) => p.id === latest.procedureId);
-  const done = latest ? Object.values(latest.checklist ?? {}).filter(Boolean).length : 0;
-  const total = latestProc?.documentCount ?? 0;
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -77,64 +71,9 @@ export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null
           </div>
         </section>
 
-        <div className="mx-auto max-w-2xl px-4 py-6 lg:px-10">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-sm font-bold tracking-wide text-muted uppercase">{t("home.common")}</h2>
-            {procedures && (
-              <Link href="/procedures" className="min-h-12 py-2 text-sm font-semibold text-primary">
-                {t("home.all", { count: procedures.length })}
-              </Link>
-            )}
-          </div>
-          <ul className="grid grid-cols-2 gap-3">
-            {featured.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/procedures/${p.id}`}
-                  className="flex h-full min-h-32 flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-primary/40"
-                >
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
-                    <ProcedureIcon id={p.id} className="size-5" />
-                  </span>
-                  <span>
-                    <span className="block leading-snug font-bold">{p.name[lang]}</span>
-                    <span className="mt-0.5 block text-xs text-muted" lang={SECOND_LANG[lang]}>
-                      {p.name[SECOND_LANG[lang]]}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          {latest && latestProc && (
-            <section className="mt-6" aria-labelledby="continue-h">
-              <h2 id="continue-h" className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">
-                {t("home.continue")}
-              </h2>
-              <Link
-                href={`/procedures/${latest.procedureId}`}
-                className="block rounded-2xl bg-primary-deep p-4 text-white"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="font-bold">{latestProc.name[lang]}</span>
-                  <span className="text-sm font-semibold text-gold">
-                    {t("home.continueProgress", { done, total })}
-                  </span>
-                </span>
-                <span className="mt-3 block h-2 overflow-hidden rounded-full bg-white/15">
-                  <span
-                    className="block h-full rounded-full bg-gold"
-                    style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
-                  />
-                </span>
-                <span className="mt-2 flex items-center gap-1 text-sm text-white/75">
-                  {latestProc.office[lang]} · {t("home.resume")} <ArrowRight aria-hidden className="size-4" />
-                </span>
-              </Link>
-            </section>
-          )}
-        </div>
+        <Suspense fallback={<CardsSkeleton />}>
+          <ProcedureCards procedures={procedures} latest={latest} />
+        </Suspense>
       </div>
 
       {/* Desktop side panel */}
@@ -146,6 +85,101 @@ export function HomeView({ procedures }: { procedures: ProcedureSummary[] | null
         <p className="mt-3 text-muted">{t("chat.empty")}</p>
         <p className="mt-6 rounded-xl bg-surface-2 p-4 text-sm text-muted">{t("app.limits")}</p>
       </aside>
+    </div>
+  );
+}
+
+function CardsSkeleton() {
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6 lg:px-10" aria-hidden>
+      <div className="mb-3 h-5 w-40 rounded bg-surface-2" />
+      <div className="grid grid-cols-2 gap-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="min-h-32 rounded-2xl bg-surface ring-1 ring-line" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProcedureCards({
+  procedures: pending,
+  latest,
+}: {
+  procedures: Promise<ProcedureSummary[] | null>;
+  latest: CitizenRequest | null;
+}) {
+  const { t, lang } = useI18n();
+  const procedures = use(pending);
+  const featured = procedures
+    ? [
+        ...FEATURED.map((id) => procedures.find((p) => p.id === id)).filter((p): p is ProcedureSummary => !!p),
+        ...procedures.filter((p) => !FEATURED.includes(p.id)),
+      ].slice(0, 4)
+    : [];
+  const latestProc = latest && procedures?.find((p) => p.id === latest.procedureId);
+  const done = latest ? Object.values(latest.checklist ?? {}).filter(Boolean).length : 0;
+  const total = latestProc?.documentCount ?? 0;
+
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6 lg:px-10">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-sm font-bold tracking-wide text-muted uppercase">{t("home.common")}</h2>
+        {procedures && (
+          <Link href="/procedures" className="min-h-12 py-2 text-sm font-semibold text-primary">
+            {t("home.all", { count: procedures.length })}
+          </Link>
+        )}
+      </div>
+      <ul className="grid grid-cols-2 gap-3">
+        {featured.map((p) => (
+          <li key={p.id}>
+            <Link
+              href={`/procedures/${p.id}`}
+              className="flex h-full min-h-32 flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-primary/40"
+            >
+              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                <ProcedureIcon id={p.id} className="size-5" />
+              </span>
+              <span>
+                <span className="block leading-snug font-bold">{p.name[lang]}</span>
+                <span className="mt-0.5 block text-xs text-muted" lang={SECOND_LANG[lang]}>
+                  {p.name[SECOND_LANG[lang]]}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {latest && latestProc && (
+        <section className="mt-6" aria-labelledby="continue-h">
+          <h2 id="continue-h" className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">
+            {t("home.continue")}
+          </h2>
+          <Link
+            href={`/procedures/${latest.procedureId}`}
+            className="block rounded-2xl bg-primary-deep p-4 text-white"
+          >
+            <span className="flex items-center justify-between">
+              <span className="font-bold">{latestProc.name[lang]}</span>
+              <span className="text-sm font-semibold text-gold">
+                {t("home.continueProgress", { done, total })}
+              </span>
+            </span>
+            <span className="mt-3 block h-2 overflow-hidden rounded-full bg-white/15">
+              <span
+                className="block h-full rounded-full bg-gold"
+                style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
+              />
+            </span>
+            <span className="mt-2 flex items-center gap-1 text-sm text-white/75">
+              {latestProc.office[lang]} · {t("home.resume")} <ArrowRight aria-hidden className="size-4" />
+            </span>
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

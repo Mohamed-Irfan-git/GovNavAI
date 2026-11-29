@@ -35,7 +35,11 @@ import {
   type SttEngine,
   type TtsEngine,
 } from "@/lib/voice-engine";
-import { recognitionCtor, STT_STARTERS, VoiceStartError, type SttSession, type VoiceErrorCode } from "@/lib/voice-input";
+// The recorders (mic capture, Gemini Live, the browser recogniser) load on the first tap of
+// the mic, so they are not in the first load of every page with an ask bar.
+import type { SttSession, VoiceErrorCode } from "@/lib/voice-input";
+
+const loadRecorders = () => import("@/lib/voice-input");
 
 export type { VoiceErrorCode } from "@/lib/voice-input";
 
@@ -81,7 +85,7 @@ function detectEnv(): BrowserVoiceEnv {
     getUserMedia: window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === "function",
     audioWorklet: typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined",
     mediaRecorder: typeof MediaRecorder !== "undefined",
-    webSpeech: Boolean(recognitionCtor()),
+    webSpeech: "SpeechRecognition" in window || "webkitSpeechRecognition" in window,
     audioPlayback,
     synthesisLangs: synthesisLangsOf(synthesisVoices()),
   };
@@ -365,6 +369,17 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
     let lastCode: VoiceErrorCode =
       pickSttEngine(s.caps, lang, s.env, failedFor(s.failedStt, "*")) === "none" ? "unsupported" : "lang_unsupported";
     let choice = pickSttEngine(s.caps, lang, s.env, skip);
+    let recorders: Awaited<ReturnType<typeof loadRecorders>>;
+    try {
+      recorders = await loadRecorders();
+    } catch {
+      if (!live()) return;
+      setError("failed");
+      setStatus("error");
+      return;
+    }
+    if (!live()) return;
+    const { STT_STARTERS, VoiceStartError } = recorders;
     while (choice !== "none") {
       const using: Exclude<SttEngine, "none"> = choice;
       try {

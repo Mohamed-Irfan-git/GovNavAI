@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dictionaries, format, LANGS, translate } from "./dictionaries";
+import { citizenMessages, dictionaries, format, LANGS, OFFICER_NAMESPACES, officerMessages, translate } from "./dictionaries";
 
 function keys(obj: unknown, prefix = ""): string[] {
   if (typeof obj !== "object" || obj === null) return [prefix];
@@ -31,5 +31,16 @@ describe("i18n parity", () => {
 
   it("formats variables", () => {
     expect(format("{done} of {total}", { done: 2, total: 4 })).toBe("2 of 4");
+  });
+});
+
+describe("message scopes", () => {
+  it("citizen pages get everything except the officer namespaces", () => {
+    for (const lang of LANGS) {
+      const citizen = citizenMessages(lang);
+      const officer = officerMessages(lang);
+      for (const ns of OFFICER_NAMESPACES) expect(citizen).not.toHaveProperty(ns);
+      expect({ ...citizen, ...officer }).toEqual(dictionaries[lang]);
+    }
   });
 });

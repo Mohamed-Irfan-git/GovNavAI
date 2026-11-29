@@ -1,6 +1,6 @@
 "use client";
 
-import { LANGS } from "@/i18n/dictionaries";
+import { LANGS } from "@/i18n/config";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
 

@@ -4,17 +4,20 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { I18nProvider } from "@/components/providers/i18n-provider";
 import { AppShell } from "@/components/shell/app-shell";
-import { DEFAULT_LANG, isLang, isTextScale, LANG_COOKIE, TEXT_SCALE_COOKIE } from "@/i18n/dictionaries";
+import { citizenMessages, DEFAULT_LANG, isLang, isTextScale, LANG_COOKIE, TEXT_SCALE_COOKIE } from "@/i18n/dictionaries";
 import "./globals.css";
 
+// Latin and Sinhala (the default language) are preloaded; Tamil and the Sinhala display
+// face load only on pages that use them, which saves two font downloads on 3G.
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], variable: "--font-sinhala", display: "swap" });
-const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap" });
+const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap", preload: false });
 const yaldevi = Yaldevi({
   subsets: ["sinhala"],
   weight: ["500", "700"],
   variable: "--font-yaldevi",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -44,7 +47,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${jakarta.variable} ${sinhala.variable} ${tamil.variable} ${yaldevi.variable}`}
     >
       <body>
-        <I18nProvider initialLang={lang} initialTextScale={textScale}>
+        <I18nProvider initialLang={lang} initialMessages={citizenMessages(lang)} initialTextScale={textScale}>
           <AppShell>{children}</AppShell>
         </I18nProvider>
       </body>
