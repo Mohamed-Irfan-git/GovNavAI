@@ -46,3 +46,46 @@ export function isOpenNow(hours: OpeningHours[], now: Date = new Date()): boolea
   const { day, minutes } = slClock(now);
   return hours.some((h) => h.days.includes(day) && minutes >= toMin(h.open) && minutes < toMin(h.close));
 }
+
+/** When the office next opens: Sri Lanka weekday, "HH:MM", and how many days from today (0 = later today). */
+export interface NextOpening {
+  day: number;
+  time: string;
+  inDays: number;
+}
+
+export type OpenState =
+  | { kind: "open"; closes: string }
+  | { kind: "closed"; opens: NextOpening | null }
+  | { kind: "unknown" };
+
+/**
+ * Open/closed right now in Sri Lanka time, with the next change ("closes 16:15",
+ * "opens Mon 08:30"). An office with no published hours is "unknown", never "closed".
+ */
+export function openState(hours: OpeningHours[], now: Date = new Date()): OpenState {
+  if (hours.length === 0) return { kind: "unknown" };
+  const { day, minutes } = slClock(now);
+  const current = hours
+    .filter((h) => h.days.includes(day) && minutes >= toMin(h.open) && minutes < toMin(h.close))
+    .sort((a, b) => toMin(b.close) - toMin(a.close))[0];
+  if (current) return { kind: "open", closes: current.close };
+
+  for (let inDays = 0; inDays <= 7; inDays++) {
+    const d = (day + inDays) % 7;
+    const opens = hours
+      .filter((h) => h.days.includes(d) && (inDays > 0 || toMin(h.open) > minutes))
+      .map((h) => h.open)
+      .sort((a, b) => toMin(a) - toMin(b))[0];
+    if (opens) return { kind: "closed", opens: { day: d, time: opens, inDays } };
+  }
+  return { kind: "closed", opens: null };
+}
+
+/** "HH:MM" in Sri Lanka time for an ISO instant (e.g. when the queue status was set). */
+export function slTime(iso: string): string | null {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return null;
+  const t = new Date(ms + SL_OFFSET_MIN * 60_000);
+  return `${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
+}
