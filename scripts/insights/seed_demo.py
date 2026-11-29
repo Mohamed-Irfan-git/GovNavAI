@@ -114,8 +114,9 @@ def _pick(rng: random.Random, weighted: Sequence[tuple[Any, int]]) -> Any:
 
 def _moment(rng: random.Random, days: int, now: dt.datetime) -> dt.datetime:
     """A time within the window, mostly in office hours, a bit quieter at weekends."""
-    today = now.astimezone(SL_TZ).date()
-    while True:
+    local_now = now.astimezone(SL_TZ)
+    today = local_now.date()
+    for _ in range(200):
         day = today - dt.timedelta(days=rng.randrange(days))
         if day.weekday() >= 5 and rng.random() < 0.6:
             continue
@@ -123,6 +124,11 @@ def _moment(rng: random.Random, days: int, now: dt.datetime) -> dt.datetime:
         at = dt.datetime.combine(day, dt.time(hour, rng.randrange(60), rng.randrange(60)), SL_TZ)
         if at <= now:
             return at.astimezone(dt.UTC)
+    # No office-hours moment in the window has passed yet (e.g. --days 1 just after
+    # midnight in Sri Lanka): fall back to a moment earlier today, so this always ends.
+    midnight = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    since_midnight = int((local_now - midnight).total_seconds())
+    return (local_now - dt.timedelta(seconds=rng.randrange(since_midnight + 1))).astimezone(dt.UTC)
 
 
 def _iso(at: dt.datetime) -> str:

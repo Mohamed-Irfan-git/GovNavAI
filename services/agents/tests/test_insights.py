@@ -357,6 +357,19 @@ def test_citizen_feedback_is_rate_limited(app_client: TestClient) -> None:
     assert 429 in codes
 
 
+def test_citizen_feedback_global_cap_survives_spoofed_forwarded_for(app_client: TestClient) -> None:
+    body = {"procedureId": "income-certificate", "success": True, "language": "si"}
+    codes = [
+        app_client.post(
+            "/v1/feedback/visit", json=body, headers={"x-forwarded-for": f"10.0.0.{i}"}
+        ).status_code
+        for i in range(70)
+    ]
+    assert codes[:60] == [200] * 60
+    assert 429 in codes[60:]
+    assert len(_events(_store(app_client))) < 70
+
+
 def test_officer_feedback_requires_auth(app_client: TestClient) -> None:
     body = {"procedureId": "income-certificate", "success": True, "language": "si"}
     assert app_client.post("/v1/officer/feedback/visit", json=body).status_code == 401
@@ -459,6 +472,27 @@ def test_seed_generates_marked_realistic_events() -> None:
     assert langs["si"] > langs["ta"] > 0 and langs["en"] > 0
     assert s.declined > 0 and s.declines[0].examples
     assert s.first_visit.rate is not None and 0.4 < s.first_visit.rate < 0.95
+
+
+def test_seed_one_day_window_just_after_midnight_terminates() -> None:
+    import random
+
+    seed = _seed_module()
+    # 00:30 in Sri Lanka (UTC+5:30): no office-hours moment today has passed yet.
+    early = dt.datetime(2026, 11, 24, 19, 0, tzinfo=dt.UTC)
+    events = seed.generate(
+        days=1,
+        count=5,
+        now=early,
+        procedure_ids=["income-certificate"],
+        office_ids=["ds-kuruwita"],
+        rng=random.Random(3),
+    )
+    sl_midnight = dt.datetime(2026, 11, 24, 18, 30, tzinfo=dt.UTC)
+    assert events
+    for e in events:
+        at = dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00"))
+        assert sl_midnight <= at <= early
 
 
 def test_seed_cli_replaces_and_clears_sample_events(tmp_path: Path) -> None:

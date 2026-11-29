@@ -30,6 +30,9 @@ def setup(state: Any, deps: Deps) -> None:
     """Called once at start-up to attach this feature's services to ``app.state``."""
     state.insights = InsightsStore(paths.RUNTIME_DIR / "insights")
     state.feedback_limiter = RateLimiter(rate_per_min=10, burst=5)
+    # A coarse cap across all citizens: client_key() trusts X-Forwarded-For, so a
+    # per-client limit alone can be dodged by changing that header on every request.
+    state.feedback_global_limiter = RateLimiter(rate_per_min=120, burst=60)
 
 
 def record_ask(state: Any, req: AskRequest, resp: AskResponse) -> None:
@@ -64,7 +67,8 @@ def _accept(request: Request, body: VisitFeedback, reporter: Reporter) -> dict[s
 async def citizen_visit_feedback(body: VisitFeedback, request: Request) -> dict[str, bool]:
     """Anonymous: no request, session or device ids are accepted (the model forbids extra keys)."""
     limiter: RateLimiter = request.app.state.feedback_limiter
-    if not limiter.allow(client_key(request)):
+    overall: RateLimiter = request.app.state.feedback_global_limiter
+    if not limiter.allow(client_key(request)) or not overall.allow("all"):
         raise HTTPException(status_code=429, detail="too many requests, please wait a moment")
     return _accept(request, body, "citizen")
 
