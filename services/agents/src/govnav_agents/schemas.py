@@ -920,12 +920,24 @@ class TtsRequest(StrictModel):
     language: Lang
 
 
+class LiveTokenRequest(StrictModel):
+    language: Lang
+
+
 class LiveTokenResponse(StrictModel):
     """Short-lived, single-use Gemini Live token for browser voice input."""
 
     token: str
     model: str
     expires_at: dt.datetime = Field(alias="expiresAt")
+    new_session_expires_at: dt.datetime | None = Field(
+        default=None,
+        alias="newSessionExpiresAt",
+        description="A session must be opened with the token before this time",
+    )
+    api_version: str = Field(
+        default="v1beta", alias="apiVersion", description="Gemini API version the token works with"
+    )
     language: Lang
 
 
@@ -943,3 +955,7 @@ class VoiceCapabilities(StrictModel):
 
     stt: dict[Lang, VoiceEngine]
     tts: dict[Lang, VoiceEngine]
+    mode: Literal["gemini", "offline"] = "offline"
+    max_clip_seconds: int = Field(
+        default=30, alias="maxClipSeconds", ge=1, le=60, description="Longest recorded clip accepted"
+    )
