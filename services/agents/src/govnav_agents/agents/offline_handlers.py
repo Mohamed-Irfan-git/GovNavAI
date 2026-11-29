@@ -40,7 +40,11 @@ _INTENT_CUES: dict[str, tuple[str, ...]] = {
     ),
 }
 _GREETING = re.compile(
-    r"^\s*(hi|hello|hey|thanks?|thank you|ayubowan|ආයුබෝවන්|ස්තූතියි|vanakkam|வணக்கம்|நன்றி)\W*$",
+    r"^\s*(hi|hello|hey|good (morning|afternoon|evening)|thanks?|thank you|ayubowan|ayubovan|"
+    r"ආයුබෝවන්|ස්තූතියි|istuti|stuti|vanakkam|வணக்கம்|நன்றி|nandri)"
+    # "...how are you?" after the greeting, in each language and romanisation.
+    r"([\s,!.]+(how are you|kohomada|kohomeda|කොහොමද|eppadi\s+iru\w*|epdi\s+iru\w*|"
+    r"எப்படி\s+இருக்\w*|nalama\w*|நலமா\w*))?\W*$",
     re.I,
 )
 
@@ -71,8 +75,10 @@ def offline_route(system: str, user: str) -> dict[str, Any]:
             "reason": "no candidates",
         }
     top = candidates[0]
-    # A short follow-up ("what's the fee?") keeps the procedure already in view.
-    if current and top["confidence"] < 0.45 and len(lowered.split()) <= 6:
+    # A follow-up keeps the procedure already in view: a message that names no procedure
+    # ("enna documents venum?"), or a short one that retrieval is unsure about.
+    names_none = not any(c.get("anchored") for c in candidates)
+    if current and (names_none or (top["confidence"] < 0.45 and len(lowered.split()) <= 6)):
         chosen = next((c for c in candidates if c["id"] == current), None)
         if chosen:
             return {

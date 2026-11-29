@@ -70,6 +70,7 @@ from govnav_agents.agents.offline_handlers import (
 )
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import Handler, OfflineLlm, ToolHandler
+from govnav_agents.retrieval.hybrid import NOVELTY_LIMIT
 from govnav_agents.schemas import (
     AnswerCard,
     Candidate,
@@ -92,6 +93,11 @@ from govnav_agents.sl.formats import redact
 from govnav_agents.sl.language import detect_language
 
 log = logging.getLogger(__name__)
+
+# Gate: a procedure named by a distinctive word may pass at 85% of the retrieval
+# threshold when it leads the runner-up by at least this much (see D-030).
+NAMED_THRESHOLD_FACTOR = 0.85
+NAMED_MARGIN = 0.05
 
 # Session-state keys. "turn:*" keys are overwritten every turn; the API reads the
 # card/trace/meta from the final event's state delta. Sessions live in memory only.
@@ -283,11 +289,19 @@ class GovNavRoot(BaseAgent):
                     else h.procedure_id
                 ),
                 "confidence": h.confidence,
+                "anchored": h.anchored,
             }
             for h in result.hits
         ]
         if current and all(c["id"] != current for c in candidates) and (cp := deps.kb.get_procedure(current)):
-            candidates.append({"id": current, "name": cp.name.get(lang_guess.language), "confidence": 0.0})
+            candidates.append(
+                {
+                    "id": current,
+                    "name": cp.name.get(lang_guess.language),
+                    "confidence": 0.0,
+                    "anchored": False,
+                }
+            )
         trace.append(
             TraceStep(
                 agent="retriever",
@@ -354,11 +368,33 @@ class GovNavRoot(BaseAgent):
         cand_by_id = {c["id"]: c for c in candidates}
         threshold = deps.settings.retrieval_threshold
         chosen = route.procedure_id if route.procedure_id in cand_by_id else None
+        # A generic message ("how much does it cost?") names no procedure, so it cannot move
+        # the conversation to another one, whatever retrieval scores say.
+        if result.generic and current in cand_by_id and chosen not in (None, current):
+            trace.append(
+                TraceStep(
+                    agent="gate", label="FOLLOW-UP", ms=0, detail=f"generic message keeps {current}"
+                ).model_dump(by_alias=True)
+            )
+            chosen = current
         retrieval_conf = float(cand_by_id[chosen]["confidence"]) if chosen else 0.0
         # A short follow-up ("what's the fee?") may keep the procedure in view, but only if
         # the question is made of words our records know: "renew my passport" must not
         # inherit the income certificate just because it came next.
-        is_follow_up = chosen is not None and chosen == current and result.novelty < 0.34
+        is_follow_up = (
+            chosen is not None and chosen == current and result.novelty < NOVELTY_LIMIT and not result.unknown
+        )
+        # A message that names the procedure through a distinctive word ("NIC", "residence")
+        # and clearly beats the runner-up may pass a little below the threshold; one that
+        # only shares common words ("I need a certificate") never does.
+        named_clearly = (
+            chosen is not None
+            and bool(cand_by_id[chosen].get("anchored"))
+            and candidates[0]["id"] == chosen
+            and result.margin >= NAMED_MARGIN
+            and retrieval_conf >= threshold * NAMED_THRESHOLD_FACTOR
+        )
+        ambiguous = result.generic and chosen != current
         card: AnswerCard | DeclineCard | GreetingCard
         intent = route.intent
 
@@ -367,7 +403,8 @@ class GovNavRoot(BaseAgent):
         elif (
             intent is Intent.OUT_OF_SCOPE
             or chosen is None
-            or (retrieval_conf < threshold and not is_follow_up)
+            or (retrieval_conf < threshold and not is_follow_up and not named_clearly)
+            or ambiguous
             or route.confidence < 0.35
         ):
             reason = "out_of_scope" if intent is Intent.OUT_OF_SCOPE else "low_confidence"
