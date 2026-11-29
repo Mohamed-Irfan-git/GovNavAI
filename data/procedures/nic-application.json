@@ -84,17 +84,17 @@
   },
   "officeType": "DRP",
   "officeFlow": {
-    "en": "You → your Grama Niladhari (checks your form, photo and address; you sign or put your left thumbprint in front of the GN) → Kuruwita Divisional Secretariat, Registration of Persons section (the Divisional Secretary, an Assistant Divisional Secretary or an Administrative Officer countersigns and sends it on) → Department for Registration of Persons, Battaramulla (makes the card and posts it to you). School students apply through the Principal; estate residents through the Estate Superintendent. The One-Day Service is only at the DRP Head Office in Battaramulla or the Galle office.",
-    "si": "ඔබ → ඔබේ ග්‍රාම නිලධාරී (ඉල්ලුම් පත්‍රය, ඡායාරූපය සහ ලිපිනය පරීක්ෂා කරයි; ඔබ ග්‍රාම නිලධාරී ඉදිරියේ අත්සන් කරන්න හෝ වම් මහපට ඇඟිලි සලකුණ තබන්න) → කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ පුද්ගලයන් ලියාපදිංචි කිරීමේ අංශය (ප්‍රාදේශීය ලේකම්, සහකාර ප්‍රාදේශීය ලේකම් හෝ පරිපාලන නිලධාරී අනු අත්සන් කර ඉදිරියට යවයි) → පුද්ගලයන් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, බත්තරමුල්ල (හැඳුනුම්පත සකස් කර ඔබට තැපෑලෙන් එවයි). පාසල් සිසුන් විදුහල්පතිතුමා හරහාත්, වතුකරයේ අය වතු අධිකාරී හරහාත් අයදුම් කරති. එක් දින සේවාව ඇත්තේ බත්තරමුල්ල ප්‍රධාන කාර්යාලයේ සහ ගාල්ල කාර්යාලයේ පමණි.",
-    "ta": "நீங்கள் → உங்கள் கிராம அலுவலர் (படிவம், புகைப்படம், முகவரியைச் சரிபார்ப்பார்; அவர் முன்னிலையில் நீங்கள் கையொப்பம் அல்லது இடது பெருவிரல் அடையாளம் இடுங்கள்) → குருவிட்ட பிரதேச செயலகத்தின் ஆட்களைப் பதிவுசெய்யும் பிரிவு (பிரதேச செயலாளர், உதவிப் பிரதேச செயலாளர் அல்லது நிர்வாக உத்தியோகத்தர் மேலொப்பமிட்டு அனுப்புவார்) → ஆட்களைப் பதிவுசெய்யும் திணைக்களம், பத்தரமுல்லை (அட்டையைத் தயாரித்து உங்களுக்குத் தபாலில் அனுப்பும்). பாடசாலை மாணவர்கள் அதிபர் மூலமும், தோட்டப் பகுதியில் வசிப்பவர்கள் தோட்ட அத்தியட்சகர் மூலமும் விண்ணப்பிப்பார்கள். ஒரு நாள் சேவை பத்தரமுல்லை தலைமை அலுவலகத்திலும் காலி அலுவலகத்திலும் மட்டுமே உண்டு."
+    "en": "You → your Grama Niladhari (checks your form, photo and address; you sign or put your left thumbprint in front of the GN) → Kuruwita Divisional Secretariat, Registration of Persons section (the Divisional Secretary, an Assistant Divisional Secretary or an Administrative Officer countersigns and sends it on) → Department for Registration of Persons, Battaramulla (makes the card and posts it to you). School students apply through the Principal; estate residents through the Estate Superintendent. The One-Day Service is only at the DRP Head Office in Battaramulla or the Galle office, and you first need a date from the NIC unit at Kuruwita Divisional Secretariat after the Divisional Secretary countersigns your form.",
+    "si": "ඔබ → ඔබේ ග්‍රාම නිලධාරී (ඉල්ලුම් පත්‍රය, ඡායාරූපය සහ ලිපිනය පරීක්ෂා කරයි; ඔබ ග්‍රාම නිලධාරී ඉදිරියේ අත්සන් කරන්න හෝ වම් මහපට ඇඟිලි සලකුණ තබන්න) → කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ පුද්ගලයන් ලියාපදිංචි කිරීමේ අංශය (ප්‍රාදේශීය ලේකම්, සහකාර ප්‍රාදේශීය ලේකම් හෝ පරිපාලන නිලධාරී අනු අත්සන් කර ඉදිරියට යවයි) → පුද්ගලයන් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව, බත්තරමුල්ල (හැඳුනුම්පත සකස් කර ඔබට තැපෑලෙන් එවයි). පාසල් සිසුන් විදුහල්පතිතුමා හරහාත්, වතුකරයේ අය වතු අධිකාරී හරහාත් අයදුම් කරති. එක් දින සේවාව ඇත්තේ බත්තරමුල්ල ප්‍රධාන කාර්යාලයේ සහ ගාල්ල කාර්යාලයේ පමණි. ප්‍රාදේශීය ලේකම් ඔබේ ඉල්ලුම් පත්‍රය අනු අත්සන් කළ පසු, කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ හැඳුනුම්පත් අංශයෙන් මුලින්ම දිනයක් ලබාගත යුතුයි.",
+    "ta": "நீங்கள் → உங்கள் கிராம அலுவலர் (படிவம், புகைப்படம், முகவரியைச் சரிபார்ப்பார்; அவர் முன்னிலையில் நீங்கள் கையொப்பம் அல்லது இடது பெருவிரல் அடையாளம் இடுங்கள்) → குருவிட்ட பிரதேச செயலகத்தின் ஆட்களைப் பதிவுசெய்யும் பிரிவு (பிரதேச செயலாளர், உதவிப் பிரதேச செயலாளர் அல்லது நிர்வாக உத்தியோகத்தர் மேலொப்பமிட்டு அனுப்புவார்) → ஆட்களைப் பதிவுசெய்யும் திணைக்களம், பத்தரமுல்லை (அட்டையைத் தயாரித்து உங்களுக்குத் தபாலில் அனுப்பும்). பாடசாலை மாணவர்கள் அதிபர் மூலமும், தோட்டப் பகுதியில் வசிப்பவர்கள் தோட்ட அத்தியட்சகர் மூலமும் விண்ணப்பிப்பார்கள். ஒரு நாள் சேவை பத்தரமுல்லை தலைமை அலுவலகத்திலும் காலி அலுவலகத்திலும் மட்டுமே உண்டு. பிரதேச செயலாளர் உங்கள் படிவத்தில் மேலொப்பமிட்ட பின், குருவிட்ட பிரதேச செயலகத்தின் அடையாள அட்டைப் பிரிவிடம் முதலில் ஒரு திகதியைப் பெற வேண்டும்."
   },
   "fee": {
     "amountLkr": null,
     "isFree": false,
     "text": {
-      "en": "The form is free. First card: Rs 200. New card for a lost one: Rs 1,000. One-Day Service: Rs 2,000 extra. If you apply more than one year after turning 15, there is also a Rs 2,500 late fine. For the normal service, Rs 120 is also charged for sending the card by registered post. You pay through the officer who certifies your form.",
-      "si": "ඉල්ලුම් පත්‍රය නොමිලේ. පළමු හැඳුනුම්පත: රු. 200. නැති වූ හැඳුනුම්පතක් වෙනුවට: රු. 1,000. එක් දින සේවාව: අමතරව රු. 2,000. වයස 15 වී අවුරුද්දකට පසු අයදුම් කරන්නේ නම් රු. 2,500ක ප්‍රමාද දඩයක්ද ඇත. සාමාන්‍ය සේවාවේදී හැඳුනුම්පත ලියාපදිංචි තැපෑලෙන් එවීමට රු. 120ක්ද අය වේ. ගාස්තුව ගෙවන්නේ ඉල්ලුම් පත්‍රය සහතික කරන නිලධාරී හරහායි.",
-      "ta": "படிவம் இலவசம். முதல் அட்டை: ரூ. 200. தொலைந்த அட்டைக்குப் பதிலாக: ரூ. 1,000. ஒரு நாள் சேவை: கூடுதலாக ரூ. 2,000. 15 வயதாகி ஒரு வருடத்திற்குப் பிறகு விண்ணப்பித்தால் ரூ. 2,500 தாமத அபராதமும் உண்டு. சாதாரண சேவையில் அட்டையைப் பதிவுத் தபாலில் அனுப்ப ரூ. 120 கட்டணமும் உண்டு. கட்டணத்தை உங்கள் படிவத்தைச் சான்றுப்படுத்தும் அலுவலர் மூலம் செலுத்துங்கள்."
+      "en": "The form is free. First card: Rs 200. New card for a lost one: Rs 1,000, plus Rs 120 for sending it by registered post. One-Day Service: Rs 2,000 extra. If you apply more than one year after turning 15, there is also a Rs 2,500 late fine. You pay the fee through the officer who certifies your form; the late fine is paid to the cashier at the Divisional Secretariat.",
+      "si": "ඉල්ලුම් පත්‍රය නොමිලේ. පළමු හැඳුනුම්පත: රු. 200. නැති වූ හැඳුනුම්පතක් වෙනුවට: රු. 1,000, සහ එය ලියාපදිංචි තැපෑලෙන් එවීමට රු. 120. එක් දින සේවාව: අමතරව රු. 2,000. වයස 15 වී අවුරුද්දකට පසු අයදුම් කරන්නේ නම් රු. 2,500ක ප්‍රමාද දඩයක්ද ඇත. ගාස්තුව ගෙවන්නේ ඉල්ලුම් පත්‍රය සහතික කරන නිලධාරී හරහායි; ප්‍රමාද දඩය ප්‍රාදේශීය ලේකම් කාර්යාලයේ මුදල් අයකැමිට ගෙවන්න.",
+      "ta": "படிவம் இலவசம். முதல் அட்டை: ரூ. 200. தொலைந்த அட்டைக்குப் பதிலாக: ரூ. 1,000, அத்துடன் பதிவுத் தபாலில் அனுப்ப ரூ. 120. ஒரு நாள் சேவை: கூடுதலாக ரூ. 2,000. 15 வயதாகி ஒரு வருடத்திற்குப் பிறகு விண்ணப்பித்தால் ரூ. 2,500 தாமத அபராதமும் உண்டு. கட்டணத்தை உங்கள் படிவத்தைச் சான்றுப்படுத்தும் அலுவலர் மூலம் செலுத்துங்கள்; தாமத அபராதத்தை பிரதேச செயலகக் காசாளரிடம் செலுத்துங்கள்."
     },
     "short": {
       "en": "Rs 200 (lost card: Rs 1,000)",
@@ -307,9 +307,9 @@
       "ta": "படிவம் குருவிட்ட பிரதேச செயலகத்திற்குச் செல்லும். அங்கே மேலொப்பமிட்டு ஆட்களைப் பதிவுசெய்யும் திணைக்களத்திற்கு அனுப்புவார்கள். படிவத்தின் பாகம் மூன்றை (உங்கள் ஏற்புச் சீட்டு) வைத்திருங்கள்."
     },
     {
-      "en": "Your card comes by post within about 3 months. If it is urgent, go to the DRP Head Office in Battaramulla (or the Galle office) for the One-Day Service with all original documents and pay Rs 2,000 extra.",
-      "si": "මාස 3ක් පමණ ඇතුළත හැඳුනුම්පත තැපෑලෙන් ලැබේ. හදිසි නම් සියලු මුල් ලේඛන රැගෙන බත්තරමුල්ල ප්‍රධාන කාර්යාලයට (හෝ ගාල්ල කාර්යාලයට) ගොස් අමතර රු. 2,000ක් ගෙවා එක් දින සේවාව ලබාගන්න.",
-      "ta": "சுமார் 3 மாதங்களுக்குள் அட்டை தபாலில் வரும். அவசரமெனில் எல்லா மூல ஆவணங்களுடனும் பத்தரமுல்லை தலைமை அலுவலகத்திற்கு (அல்லது காலி அலுவலகத்திற்கு) சென்று கூடுதலாக ரூ. 2,000 செலுத்தி ஒரு நாள் சேவையைப் பெறுங்கள்."
+      "en": "Your card comes by post within about 3 months. If it is urgent, ask for the One-Day Service: after the GN certifies your form and the Divisional Secretary countersigns it, the NIC unit at Kuruwita Divisional Secretariat gives you a date. On that date, go to the DRP Head Office in Battaramulla (or the Galle office) with the form and all original documents, and pay Rs 2,000 extra.",
+      "si": "මාස 3ක් පමණ ඇතුළත හැඳුනුම්පත තැපෑලෙන් ලැබේ. හදිසි නම් එක් දින සේවාව ඉල්ලන්න: ග්‍රාම නිලධාරී ඉල්ලුම් පත්‍රය සහතික කර ප්‍රාදේශීය ලේකම් අනු අත්සන් කළ පසු, කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ හැඳුනුම්පත් අංශය ඔබට දිනයක් ලබා දෙයි. එදින ඉල්ලුම් පත්‍රය සහ සියලු මුල් ලේඛන රැගෙන බත්තරමුල්ල ප්‍රධාන කාර්යාලයට (හෝ ගාල්ල කාර්යාලයට) ගොස් අමතර රු. 2,000ක් ගෙවන්න.",
+      "ta": "சுமார் 3 மாதங்களுக்குள் அட்டை தபாலில் வரும். அவசரமெனில் ஒரு நாள் சேவையைக் கேளுங்கள்: கிராம அலுவலர் படிவத்தைச் சான்றுப்படுத்தி, பிரதேச செயலாளர் மேலொப்பமிட்ட பின், குருவிட்ட பிரதேச செயலகத்தின் அடையாள அட்டைப் பிரிவு உங்களுக்கு ஒரு திகதியை வழங்கும். அந்தத் திகதியில் படிவத்துடனும் எல்லா மூல ஆவணங்களுடனும் பத்தரமுல்லை தலைமை அலுவலகத்திற்கு (அல்லது காலி அலுவலகத்திற்கு) சென்று கூடுதலாக ரூ. 2,000 செலுத்துங்கள்."
     }
   ],
   "formIds": [
@@ -428,7 +428,7 @@
     "status": "approved",
     "sourceRef": "drp-normal-service",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
-    "demoData": false
+    "verifiedAt": "2026-11-29",
+    "demoData": true
   }
 }

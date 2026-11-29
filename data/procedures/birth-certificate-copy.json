@@ -215,9 +215,9 @@
       "ta": "சான்றளிக்கப்பட்ட பிரதியைப் பெற்றுக்கொள்ளுங்கள். பதிவு கணினி அமைப்பில் இருந்தால், ஒரு நாள் சேவையில் பொதுவாக அதே நாளில் தயாராகும்."
     },
     {
-      "en": "Or apply from home at online.ebmd.rgd.gov.lk: confirm your phone with the PIN, enter the birth details, then pay by card using the link sent by SMS. Collect the copy at the DS you chose, or get it by Speed Post (about 5 working days). A small delivery and service charge is added.",
-      "si": "නැතහොත් නිවසේ සිටම online.ebmd.rgd.gov.lk හරහා ඉල්ලුම් කරන්න: PIN එකෙන් දුරකථනය තහවුරු කර, උපතේ විස්තර ඇතුළත් කර, SMS මගින් එන සබැඳියෙන් කාඩ්පතෙන් ගෙවන්න. ඔබ තෝරාගත් ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් පිටපත ලබා ගන්න, නැතහොත් Speed Post මගින් ගෙන්වා ගන්න (වැඩ කරන දින 5ක් පමණ). කුඩා බෙදාහැරීමේ සහ සේවා ගාස්තුවක් එකතු වේ.",
-      "ta": "அல்லது வீட்டிலிருந்தே online.ebmd.rgd.gov.lk மூலம் விண்ணப்பியுங்கள்: PIN மூலம் கைபேசியை உறுதிப்படுத்தி, பிறப்பு விவரங்களை உள்ளிட்டு, SMS மூலம் வரும் இணைப்பில் அட்டை மூலம் செலுத்துங்கள். நீங்கள் தேர்ந்த பிரதேச செயலகத்தில் பிரதியைப் பெறலாம், அல்லது Speed Post மூலம் பெறலாம் (சுமார் 5 வேலை நாட்கள்). சிறிய விநியோக மற்றும் சேவைக் கட்டணம் சேர்க்கப்படும்."
+      "en": "Or apply from home at online.ebmd.rgd.gov.lk: confirm your phone with the PIN and enter the birth details. Staff check that the record is in the system, and within about 2 days you get a payment link by SMS (and email). Pay by Visa or Mastercard using that link. Collect the copy at the DS you chose, or get it by Speed Post (about 5 working days in all). A delivery charge and a small convenience fee are added.",
+      "si": "නැතහොත් නිවසේ සිටම online.ebmd.rgd.gov.lk හරහා ඉල්ලුම් කරන්න: PIN එකෙන් දුරකථනය තහවුරු කර උපතේ විස්තර ඇතුළත් කරන්න. වාර්තාව පද්ධතියේ ඇති බව නිලධාරීන් පරීක්ෂා කළ පසු, දින 2ක් පමණ ඇතුළත SMS (සහ ඊමේල්) මගින් ගෙවීමේ සබැඳියක් ලැබේ. එම සබැඳියෙන් Visa හෝ Mastercard කාඩ්පතෙන් ගෙවන්න. ඔබ තෝරාගත් ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් පිටපත ලබා ගන්න, නැතහොත් Speed Post මගින් ගෙන්වා ගන්න (මුළු ක්‍රියාවලියටම වැඩ කරන දින 5ක් පමණ). බෙදාහැරීමේ ගාස්තුවක් සහ කුඩා සේවා ගාස්තුවක් එකතු වේ.",
+      "ta": "அல்லது வீட்டிலிருந்தே online.ebmd.rgd.gov.lk மூலம் விண்ணப்பியுங்கள்: PIN மூலம் கைபேசியை உறுதிப்படுத்தி, பிறப்பு விவரங்களை உள்ளிடுங்கள். பதிவு கணினி அமைப்பில் உள்ளதா என அலுவலர்கள் சரிபார்த்த பின், சுமார் 2 நாட்களுக்குள் SMS (மற்றும் மின்னஞ்சல்) மூலம் கட்டண இணைப்பு வரும். அந்த இணைப்பில் Visa அல்லது Mastercard அட்டை மூலம் செலுத்துங்கள். நீங்கள் தேர்ந்த பிரதேச செயலகத்தில் பிரதியைப் பெறலாம், அல்லது Speed Post மூலம் பெறலாம் (மொத்தமாக சுமார் 5 வேலை நாட்கள்). விநியோகக் கட்டணமும் சிறிய சேவைக் கட்டணமும் சேர்க்கப்படும்."
     }
   ],
   "formIds": [
@@ -310,7 +310,7 @@
     "status": "approved",
     "sourceRef": "rgd-birth-copies",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }
