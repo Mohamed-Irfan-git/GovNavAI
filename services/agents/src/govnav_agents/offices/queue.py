@@ -61,12 +61,18 @@ def effective_status(status: QueueStatus, updated_at: dt.datetime | None, now: d
 
 
 class QueueBook:
-    """Sets, persists, reloads and reads office queue statuses."""
+    """Sets, persists, reloads and reads office queue statuses.
+
+    Creating a book installs :meth:`view` as the knowledge base's office view, so every
+    ``kb.offices()`` / ``kb.get_office()`` / ``kb.offices_for()`` caller sees an expired
+    "busy" as normal without knowing about this module.
+    """
 
     def __init__(self, kb: LocalKnowledgeBase, store: JsonDocStore, clock: Clock = utcnow) -> None:
         self.kb = kb
         self.store = store
         self.clock = clock
+        kb.set_office_view(self.view)
 
     def _records(self) -> Iterator[Any]:
         """Each persisted document, read one by one so a corrupt file never hides the rest.

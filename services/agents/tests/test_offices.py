@@ -255,6 +255,27 @@ def test_expired_busy_reads_as_normal_through_the_api(client: TestClient) -> Non
     assert listed["ds-kuruwita"]["queueStatus"] == "normal"
 
 
+def test_every_kb_reader_sees_expired_busy_as_normal(office_data: Path, tmp_path: Path) -> None:
+    """Agents read offices straight from the kb; they must not see yesterday's "busy"."""
+    kb = LocalKnowledgeBase(office_data)
+    clock = {"now": dt.datetime(2026, 11, 25, 9, 0, tzinfo=dt.UTC)}  # 14:30 Colombo
+    book = QueueBook(kb, JsonDocStore(tmp_path / "queue"), clock=lambda: clock["now"])
+    book.set("ds-kuruwita", QueueStatus.BUSY, "Officer")
+
+    def statuses() -> set[QueueStatus]:
+        office = kb.get_office("ds-kuruwita")
+        assert office is not None
+        return {
+            office.queue_status,
+            next(o for o in kb.offices() if o.id == "ds-kuruwita").queue_status,
+            next(o for o, _ in kb.offices_for() if o.id == "ds-kuruwita").queue_status,
+        }
+
+    assert statuses() == {QueueStatus.BUSY}
+    clock["now"] = dt.datetime(2026, 11, 25, 19, 0, tzinfo=dt.UTC)  # 00:30 next day in Colombo
+    assert statuses() == {QueueStatus.NORMAL}
+
+
 # -- Google Places enrichment ------------------------------------------------------
 
 RAW_PLACE = {
