@@ -104,7 +104,6 @@
     "saved": "Draft saved.",
     "unsaved": "You have unsaved changes.",
     "saveFailed": "The draft could not be saved. Please try again.",
-    "closed": "This draft is closed: {status} by {name} on {date}. It can no longer be edited.",
     "reject": "Reject draft",
     "rejectNote": "Reason (optional)",
     "rejectConfirm": "Reject this draft",
@@ -139,7 +138,12 @@
       "DRP": "Department for Registration of Persons",
       "LAND_REGISTRY": "Land Registry",
       "OTHER": "Other office"
-    }
+    },
+    "closedApproved": "{name} approved this draft on {date}. It can no longer be edited.",
+    "closedRejected": "{name} rejected this draft on {date}. It can no longer be edited.",
+    "scanQuote": "Checked against the AI's reading of a scan, compare with the image",
+    "scanQuoteNote": "This file is a scan or photo. The quote was checked against the AI's own reading of the page, not a text layer, so compare it with the image yourself.",
+    "leaveUnsaved": "You have unsaved changes. Leave this page and lose them?"
   },
   "si": {
     "title": "ක්‍රියා පටිපාටි සංස්කාරකය",
@@ -156,8 +160,8 @@
     "loadFailed": "මෙය පූරණය කරන්න බැරි වුණා. ඒජන්ට් සේවාව ක්‍රියාත්මකදැයි බලා නැවත උත්සාහ කරන්න.",
     "retry": "නැවත උත්සාහ කරන්න",
     "statusDraft": "සමාලෝචනයට බලාගෙන",
-    "statusApproved": "අනුමතයි",
-    "statusRejected": "ප්‍රතික්ෂේපිතයි",
+    "statusApproved": "අනුමත කළා",
+    "statusRejected": "ප්‍රතික්ෂේප කළා",
     "createdBy": "{date} දින {name} කෙටුම්පත් කළා",
     "decidedBy": "{date} දින {name} තීරණය කළා",
     "model": "{model} මගින් කෙටුම්පත් කළා",
@@ -246,7 +250,6 @@
     "saved": "කෙටුම්පත සුරැකුණා.",
     "unsaved": "තවම සුරකින්නැති වෙනස්කම් තියෙනවා.",
     "saveFailed": "කෙටුම්පත සුරකින්න බැරි වුණා. නැවත උත්සාහ කරන්න.",
-    "closed": "මෙම කෙටුම්පත වසා ඇත: {date} දින {name} විසින් {status}. තවදුරටත් සංස්කරණය කරන්න බැහැ.",
     "reject": "කෙටුම්පත ප්‍රතික්ෂේප කරන්න",
     "rejectNote": "හේතුව (අවශ්‍ය නම්)",
     "rejectConfirm": "මෙම කෙටුම්පත ප්‍රතික්ෂේප කරන්න",
@@ -281,7 +284,12 @@
       "DRP": "පුද්ගලයින් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව",
       "LAND_REGISTRY": "ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලය",
       "OTHER": "වෙනත් කාර්යාලයක්"
-    }
+    },
+    "closedApproved": "{date} දින {name} මේ කෙටුම්පත අනුමත කළා. තවදුරටත් වෙනස් කරන්න බැහැ.",
+    "closedRejected": "{date} දින {name} මේ කෙටුම්පත ප්‍රතික්ෂේප කළා. තවදුරටත් වෙනස් කරන්න බැහැ.",
+    "scanQuote": "ස්කෑන් එකක් AI කියවපු විදිහට එක්ක විතරයි ගැලපුවේ, රූපයත් එක්ක බලන්න",
+    "scanQuoteNote": "මේ ගොනුව ස්කෑන් එකක් හෝ ඡායාරූපයක්. මේ උපුටා ගැනීම ගැලපුවේ පිටුව AI කියවපු විදිහට එක්ක මිසක්, ගොනුවේ තියෙන අකුරු එක්ක නෙවෙයි. ඒ නිසා රූපයත් එක්ක ඔබම සසඳලා බලන්න.",
+    "leaveUnsaved": "තවම සුරකින්නැති වෙනස්කම් තියෙනවා. ඒවා නැති වෙලා යනවා, මේ පිටුවෙන් යනවද?"
   },
   "ta": {
     "title": "நடைமுறை திருத்தி",
@@ -388,7 +396,6 @@
     "saved": "வரைவு சேமிக்கப்பட்டது.",
     "unsaved": "சேமிக்காத மாற்றங்கள் உள்ளன.",
     "saveFailed": "வரைவைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
-    "closed": "இந்த வரைவு மூடப்பட்டது: {date} அன்று {name} {status}. இனி திருத்த முடியாது.",
     "reject": "வரைவை நிராகரி",
     "rejectNote": "காரணம் (விரும்பினால்)",
     "rejectConfirm": "இந்த வரைவை நிராகரி",
@@ -423,6 +430,11 @@
       "DRP": "ஆட்பதிவுத் திணைக்களம்",
       "LAND_REGISTRY": "காணிப் பதிவகம்",
       "OTHER": "வேறு அலுவலகம்"
-    }
+    },
+    "closedApproved": "{date} அன்று {name} இந்த வரைவை அங்கீகரித்தார். இனி திருத்த முடியாது.",
+    "closedRejected": "{date} அன்று {name} இந்த வரைவை நிராகரித்தார். இனி திருத்த முடியாது.",
+    "scanQuote": "ஸ்கேனை AI படித்ததுடன் மட்டுமே ஒப்பிடப்பட்டது, படத்துடன் சரிபாருங்கள்",
+    "scanQuoteNote": "இந்தக் கோப்பு ஒரு ஸ்கேன் அல்லது புகைப்படம். இந்த மேற்கோள் கோப்பில் உள்ள எழுத்துகளுடன் அல்ல, பக்கத்தை AI படித்ததுடன் மட்டுமே ஒப்பிடப்பட்டது. எனவே படத்துடன் நீங்களே ஒப்பிட்டுப் பாருங்கள்.",
+    "leaveUnsaved": "சேமிக்காத மாற்றங்கள் உள்ளன. இந்தப் பக்கத்தை விட்டுச் சென்றால் அவை இழக்கப்படும். செல்லவா?"
   }
 }

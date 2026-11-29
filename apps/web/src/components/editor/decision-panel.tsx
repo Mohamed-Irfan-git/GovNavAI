@@ -31,12 +31,15 @@ const textArea =
  */
 export function DecisionPanel({
   officer,
+  liveDemoData,
   busy,
   issues,
   onApprove,
   onReject,
 }: {
   officer: OfficerProfile;
+  /** The live record is marked as sample data: start ticked, since a circular rarely confirms every field. */
+  liveDemoData: boolean;
   busy: "approve" | "reject" | "save" | null;
   issues: ValidationIssue[];
   onApprove: (demoData: boolean, note: string) => void;
@@ -45,7 +48,7 @@ export function DecisionPanel({
   const { t } = useI18n();
   const uid = useId();
   const forcedDemo = officer.method === "access_code";
-  const [demoData, setDemoData] = useState(false);
+  const [demoData, setDemoData] = useState(liveDemoData);
   const [note, setNote] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [rejecting, setRejecting] = useState(false);

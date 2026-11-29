@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Quote, RefreshCcw } from "lucide-react";
+import { AlertTriangle, Quote, RefreshCcw, ScanEye } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MessageKey } from "@/i18n/dictionaries";
@@ -11,6 +11,7 @@ import {
   getPath,
   isChanged,
   issuePath,
+  isTranscriptCitation,
   LANG_ORDER,
   missingLangs,
   toCount,
@@ -53,18 +54,33 @@ export function FieldMeta({ path }: { path: string }) {
             {t("editor.changed")}
           </span>
         )}
-        {cites.map((c, i) => (
-          <button
-            key={`${c.field}-${i}`}
-            type="button"
-            onClick={() => showCitation(c)}
-            title={c.quote}
-            className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-green/10 px-2.5 text-left text-xs font-semibold text-green ring-1 ring-green/30 hover:bg-green/15 focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none"
-          >
-            <Quote aria-hidden className="size-3 shrink-0" />
-            <span className="truncate">{citationLabel(c)}</span>
-          </button>
-        ))}
+        {cites.map((c, i) =>
+          isTranscriptCitation(c) ? (
+            // Checked only against the AI's own reading of a scan: not the same as a text-layer match.
+            <button
+              key={`${c.field}-${i}`}
+              type="button"
+              onClick={() => showCitation(c)}
+              title={`${t("editor.scanQuote")}: ${c.quote}`}
+              className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full border border-dashed border-saffron bg-saffron/15 px-2.5 text-left text-xs font-semibold text-saffron-ink hover:bg-saffron/20 focus-visible:ring-2 focus-visible:ring-saffron focus-visible:outline-none"
+            >
+              <ScanEye aria-hidden className="size-3 shrink-0" />
+              <span className="sr-only">{t("editor.scanQuote")}: </span>
+              <span className="truncate">{citationLabel(c)}</span>
+            </button>
+          ) : (
+            <button
+              key={`${c.field}-${i}`}
+              type="button"
+              onClick={() => showCitation(c)}
+              title={c.quote}
+              className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-green/10 px-2.5 text-left text-xs font-semibold text-green ring-1 ring-green/30 hover:bg-green/15 focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none"
+            >
+              <Quote aria-hidden className="size-3 shrink-0" />
+              <span className="truncate">{citationLabel(c)}</span>
+            </button>
+          ),
+        )}
         {cites.length === 0 && (changed || !live) && (
           <span className="inline-flex items-center gap-1 rounded-full bg-saffron/15 px-2 py-0.5 text-xs font-bold text-saffron-ink">
             <AlertTriangle aria-hidden className="size-3" />
@@ -133,6 +149,8 @@ export function L10nField({
         {LANG_ORDER.map((l) => {
           const id = `${uid}-${l}`;
           const text = String(getPath(record, `${path}.${l}`) ?? "");
+          // Screen readers hear "Fee details (Sinhala)", not a page full of identical "Sinhala" fields.
+          const name = label ? `${label} (${t(LANG_LABEL[l])})` : undefined;
           return (
             <div key={l} className="grid gap-1 sm:grid-cols-[6.5rem_1fr] sm:items-start">
               <label htmlFor={id} className="pt-2 text-xs font-semibold text-muted">
@@ -142,6 +160,7 @@ export function L10nField({
                 <textarea
                   id={id}
                   lang={l}
+                  aria-label={name}
                   rows={3}
                   value={text}
                   disabled={readOnly}
@@ -152,6 +171,7 @@ export function L10nField({
                 <input
                   id={id}
                   lang={l}
+                  aria-label={name}
                   value={text}
                   disabled={readOnly}
                   onChange={(e) => update(`${path}.${l}`, e.target.value)}

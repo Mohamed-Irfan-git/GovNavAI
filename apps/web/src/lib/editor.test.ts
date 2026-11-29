@@ -6,9 +6,11 @@ import {
   cleanRecord,
   covers,
   formatPath,
+  formatSlDateTime,
   getPath,
   highlight,
   isChanged,
+  isTranscriptCitation,
   livePathFor,
   issuePath,
   missingLangs,
@@ -204,5 +206,24 @@ describe("cleanRecord", () => {
     expect(toCount("")).toBeNull();
     expect(toCount("-3")).toBeNull();
     expect(toCount("2.5")).toBeNull();
+  });
+});
+
+describe("formatSlDateTime", () => {
+  it("shows UTC timestamps as the Sri Lanka calendar date", () => {
+    // 20:00 UTC is 01:30 the next morning in Colombo.
+    expect(formatSlDateTime("2026-11-28T20:00:00Z")).toBe("2026.11.29");
+    expect(formatSlDateTime("2026-11-28T10:00:00+00:00")).toBe("2026.11.28");
+  });
+  it("keeps plain dates as they are", () => {
+    expect(formatSlDateTime("2026-11-28")).toBe("2026.11.28");
+  });
+});
+
+describe("isTranscriptCitation", () => {
+  it("flags quotes checked only against the AI transcript of a scan", () => {
+    expect(isTranscriptCitation({ ...cite("fee"), confidence: 0.6 })).toBe(true);
+    expect(isTranscriptCitation({ ...cite("fee"), confidence: 1 })).toBe(false);
+    expect(isTranscriptCitation(cite("fee"))).toBe(false);
   });
 });

@@ -229,6 +229,32 @@ export function remapCitations(
   return out;
 }
 
+/**
+ * True when the quote was only checked against the AI's own transcript of a scan or photo
+ * (the server sets confidence below 1). The officer must compare it with the image.
+ */
+export function isTranscriptCitation(c: FieldCitation): boolean {
+  return typeof c.confidence === "number" && c.confidence < 1;
+}
+
+const SL_DATE = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Colombo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/**
+ * A UTC timestamp (createdAt, decidedAt) as a Sri Lanka date, "2026.11.29".
+ * A plain date ("2026-11-29", as in verifiedAt) is already an SL date and is kept as is.
+ */
+export function formatSlDateTime(iso: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso.replaceAll("-", ".");
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10).replaceAll("-", ".");
+  return SL_DATE.format(d).replaceAll("-", ".");
+}
+
 /** A citation chip label: "p.2 — “quote…”". */
 export function citationLabel(c: FieldCitation, max = 60): string {
   const q = c.quote.length > max ? `${c.quote.slice(0, max - 1).trimEnd()}…` : c.quote;

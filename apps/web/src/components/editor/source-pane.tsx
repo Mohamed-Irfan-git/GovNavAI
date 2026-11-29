@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PdfPage } from "@/components/form/pdf-page";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
-import { highlight, sortCitations, sourceType, textPages, type EditorApi } from "@/lib/editor";
+import { highlight, isTranscriptCitation, sortCitations, sourceType, textPages, type EditorApi } from "@/lib/editor";
 
 type Loaded =
   | { kind: "pdf"; data: ArrayBuffer }
@@ -116,6 +116,9 @@ export function SourcePane({
               <code className="font-mono">{selected.field}</code>
             </figcaption>
             <blockquote className="mt-1 text-sm leading-relaxed">“{selected.quote}”</blockquote>
+            {isTranscriptCitation(selected) && (
+              <p className="mt-2 text-xs font-semibold text-saffron-ink">{t("editor.scanQuoteNote")}</p>
+            )}
           </figure>
         )}
       </div>
@@ -160,6 +163,7 @@ export function SourcePane({
                     <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
                       <Quote aria-hidden className="size-3" />
                       {c.page ? `p.${c.page}` : "–"} · <code className="font-mono">{c.field}</code>
+                      {isTranscriptCitation(c) && <span className="text-saffron-ink">· {t("editor.scanQuote")}</span>}
                     </span>
                     <span className="line-clamp-2">{c.quote}</span>
                   </button>

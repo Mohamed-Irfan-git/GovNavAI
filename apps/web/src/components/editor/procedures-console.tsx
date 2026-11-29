@@ -8,7 +8,14 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import type { MessageKey } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
-import { editorApi, OFFLINE_MODEL, pick, type DraftSummary, type ProcedureListResponse } from "@/lib/editor";
+import {
+  editorApi,
+  formatSlDateTime,
+  OFFLINE_MODEL,
+  pick,
+  type DraftSummary,
+  type ProcedureListResponse,
+} from "@/lib/editor";
 import { useOfficer } from "@/lib/officer-session";
 import { formatSlDate } from "@/lib/sl";
 import { NewDraftForm } from "./new-draft-form";
@@ -135,12 +142,12 @@ export function ProceduresConsole() {
                         <code className="font-mono">{d.procedureId}</code> · {d.sourceTitle}
                       </p>
                       <p className="mt-0.5 text-xs text-muted">
-                        {t("editor.createdBy", { name: d.createdBy, date: formatSlDate(d.createdAt) })} ·{" "}
+                        {t("editor.createdBy", { name: d.createdBy, date: formatSlDateTime(d.createdAt) })} ·{" "}
                         {t("editor.model", { model: d.model === OFFLINE_MODEL ? t("editor.offlineModel") : d.model })}
                       </p>
                       {d.decidedBy && d.decidedAt && (
                         <p className="mt-0.5 text-xs text-muted">
-                          {t("editor.decidedBy", { name: d.decidedBy, date: formatSlDate(d.decidedAt) })}
+                          {t("editor.decidedBy", { name: d.decidedBy, date: formatSlDateTime(d.decidedAt) })}
                         </p>
                       )}
                       <p className="mt-0.5 text-xs text-muted">

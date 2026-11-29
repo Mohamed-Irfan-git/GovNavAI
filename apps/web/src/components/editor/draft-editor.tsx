@@ -12,6 +12,8 @@ import { cn } from "@/lib/cn";
 import {
   cleanRecord,
   editorApi,
+  formatSlDateTime,
+  getPath,
   OFFLINE_MODEL,
   parseIssues,
   remapCitations,
@@ -20,7 +22,6 @@ import {
   type ValidationIssue,
 } from "@/lib/editor";
 import { useOfficer } from "@/lib/officer-session";
-import { formatSlDate } from "@/lib/sl";
 import { DecisionPanel } from "./decision-panel";
 import { DraftEditorContext, type DraftEditorState } from "./editor-context";
 import { RecordForm } from "./record-form";
@@ -82,13 +83,31 @@ export function DraftEditor({ id }: { id: string }) {
     void (async () => load())();
   }, [load]);
 
-  // Warn before leaving with unsaved edits.
+  // Warn before leaving with unsaved edits: closing or reloading the tab (beforeunload), and
+  // in-app links such as "All procedures" or the officer tabs, which navigate client-side.
+  const leaveMessage = t("editor.leaveUnsaved");
   useEffect(() => {
     if (!dirty) return;
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement) || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const to = new URL(a.href, window.location.href);
+      if (to.origin !== window.location.origin) return; // a real page load, beforeunload covers it
+      if (to.pathname === window.location.pathname && to.search === window.location.search) return;
+      if (!window.confirm(leaveMessage)) {
+        e.preventDefault();
+        e.stopPropagation(); // capture phase on document: Next's <Link> handler never runs
+      }
+    };
     window.addEventListener("beforeunload", onLeave);
-    return () => window.removeEventListener("beforeunload", onLeave);
-  }, [dirty]);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onLeave);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty, leaveMessage]);
 
   const readOnly = !draft || (draft.status ?? "draft") !== "draft";
 
@@ -212,6 +231,8 @@ export function DraftEditor({ id }: { id: string }) {
   const status = draft.status ?? "draft";
   const offline = draft.model === OFFLINE_MODEL;
   const warnings = draft.warnings ?? [];
+  // A sample-data label on the live record carries over unless the officer clears it on purpose.
+  const liveDemoData = getPath(live, "verification.demoData") === true;
 
   return (
     <DraftEditorContext.Provider value={ctx}>
@@ -232,7 +253,7 @@ export function DraftEditor({ id }: { id: string }) {
               >
                 {t(STATUS_KEY[status] ?? "editor.statusDraft")}
               </span>
-              <span>{t("editor.createdBy", { name: draft.createdBy, date: formatSlDate(draft.createdAt) })}</span>
+              <span>{t("editor.createdBy", { name: draft.createdBy, date: formatSlDateTime(draft.createdAt) })}</span>
             </p>
           </div>
         </header>
@@ -261,10 +282,9 @@ export function DraftEditor({ id }: { id: string }) {
 
         {status !== "draft" && (
           <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold ring-1 ring-line">
-            {t("editor.closed", {
-              status: t(STATUS_KEY[status] ?? "editor.statusDraft"),
+            {t(status === "approved" ? "editor.closedApproved" : "editor.closedRejected", {
               name: draft.decidedBy ?? "",
-              date: draft.decidedAt ? formatSlDate(draft.decidedAt) : "",
+              date: draft.decidedAt ? formatSlDateTime(draft.decidedAt) : "",
             })}
             {draft.note ? ` (${draft.note})` : ""}
           </p>
@@ -312,7 +332,9 @@ export function DraftEditor({ id }: { id: string }) {
                   {dirty && <span className="text-sm font-semibold text-saffron-ink">{t("editor.unsaved")}</span>}
                 </div>
                 <DecisionPanel
+                  key={liveDemoData ? "demo" : "verified"}
                   officer={officer}
+                  liveDemoData={liveDemoData}
                   busy={busy}
                   issues={issues}
                   onApprove={(demo, note) => void approve(demo, note)}
