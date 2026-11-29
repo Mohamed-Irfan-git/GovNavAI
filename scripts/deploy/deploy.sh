@@ -37,6 +37,11 @@
 #   GEMINI_API_KEY, GOOGLE_MAPS_API_KEY, GOVNAV_OFFICER_TOKEN
 #                              secret values; prompted for (hidden) when unset and
 #                              the secret does not exist yet. Empty = skip.
+#   ENABLE_OFFICER_TOKEN       1 = keep mounting an existing govnav-officer-token
+#                              without passing GOVNAV_OFFICER_TOKEN again      [0]
+#                              (the demo access code is mounted only when
+#                              GOVNAV_OFFICER_TOKEN is set or this is 1; otherwise
+#                              it is left out of --set-secrets, which turns it off)
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
@@ -291,6 +296,12 @@ log "Secret Manager"
 SET_SECRETS=()
 for row in "${SECRETS[@]}"; do
   IFS='|' read -r secret_name env_name prompt <<<"$row"
+  if [[ "$env_name" == "GOVNAV_OFFICER_TOKEN" && -z "${GOVNAV_OFFICER_TOKEN:-}" \
+        &&"${ENABLE_OFFICER_TOKEN:-0}" != "1" ]]; then
+    # --set-secrets replaces the whole set, so leaving it out turns the code off.
+    info "$secret_name: not mounted (set GOVNAV_OFFICER_TOKEN or ENABLE_OFFICER_TOKEN=1)"
+    continue
+  fi
   ensure_secret "$secret_name" "$env_name" "$prompt"
   if secret_exists "$secret_name"; then
     gc secrets add-iam-policy-binding "$secret_name" \
