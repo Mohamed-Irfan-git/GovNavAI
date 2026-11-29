@@ -10,6 +10,7 @@ import logging
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 
 from govnav_agents import paths
@@ -209,7 +210,7 @@ async def approve_draft(
     if service.deps.settings.kb_backend != "local":
         raise HTTPException(status_code=501, detail="publishing to Firestore lands with the deploy milestone")
     try:
-        proc = service.approve(draft_id, body, officer)
+        proc = await run_in_threadpool(service.approve, draft_id, body, officer)
     except DraftNotFoundError:
         raise _not_found() from None
     except DraftClosedError:

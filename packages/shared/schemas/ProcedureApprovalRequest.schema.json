@@ -8,9 +8,17 @@
       "type": "object"
     },
     "demoData": {
-      "default": false,
-      "title": "Demodata",
-      "type": "boolean"
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Publish as sample data. If left out, the live record's flag carries over (false if new)",
+      "title": "Demodata"
     },
     "note": {
       "anyOf": [

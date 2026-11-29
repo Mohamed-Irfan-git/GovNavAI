@@ -22,6 +22,7 @@ import json
 import logging
 import re
 import secrets
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -122,6 +123,7 @@ class EditorService:
         self.drafter = drafter
         self.store = JsonDocStore(runtime_dir / "drafts")
         self.sources_dir = runtime_dir / "draft-sources"
+        self._approve_lock = threading.Lock()  # approve() runs in a worker thread
 
     # -- storage ---------------------------------------------------------------------
     def _save(self, draft: ProcedureDraft) -> ProcedureDraft:
@@ -333,7 +335,11 @@ class EditorService:
 
     # -- approval ---------------------------------------------------------------------
     def build_final(
-        self, draft: ProcedureDraft, req: ProcedureApprovalRequest, officer: OfficerProfile
+        self,
+        draft: ProcedureDraft,
+        req: ProcedureApprovalRequest,
+        officer: OfficerProfile,
+        live: Procedure | None = None,
     ) -> dict[str, Any]:
         record = copy.deepcopy(req.record)
         src = draft.source
@@ -355,24 +361,31 @@ class EditorService:
             root = m.group(0)
             field_sources[root] = [src.id, *[x for x in field_sources.get(root, []) if x != src.id]]
         record["fieldSources"] = field_sources
+        # A circular often covers only a few fields, so a sample-data label on the live record
+        # carries over unless the officer explicitly clears it.
+        demo = bool(live and live.verification.demo_data) if req.demo_data is None else req.demo_data
         record["verification"] = {
             "status": "approved",
             "sourceRef": src.id,
             "verifiedBy": officer.name,
             "verifiedAt": sl_today().isoformat(),
             # An access-code session is a demo officer: it can never publish a record as verified fact.
-            "demoData": bool(req.demo_data or officer.method is OfficerAuthMethod.ACCESS_CODE),
+            "demoData": demo or officer.method is OfficerAuthMethod.ACCESS_CODE,
         }
         return record
 
     def approve(self, draft_id: str, req: ProcedureApprovalRequest, officer: OfficerProfile) -> Procedure:
+        with self._approve_lock:
+            return self._approve(draft_id, req, officer)
+
+    def _approve(self, draft_id: str, req: ProcedureApprovalRequest, officer: OfficerProfile) -> Procedure:
         draft = self._open(draft_id)
         _check_size(req.record)
         kb = self.deps.kb
         live = kb.get_procedure(draft.procedure_id)
         if (live.version if live else None) != draft.base_version:
             raise DraftConflictError("the live record changed since this draft was made")
-        record = self.build_final(draft, req, officer)
+        record = self.build_final(draft, req, officer, live)
         try:
             proc = Procedure.model_validate(record)
         except ValidationError as exc:
@@ -381,8 +394,7 @@ class EditorService:
                 [{"loc": list(e.get("loc", ())), "msg": e.get("msg", "")} for e in exc.errors()]
             ) from None
         kb.publish_procedure(proc)
-        # Rebuild retrieval so /v1/ask sees the approved record straight away.
-        self.deps.retriever = HybridRetriever(kb.procedures(), self.deps.retriever.embedder)
+        # Close the draft as soon as the record is live, so a later failure cannot strand it.
         self._save(
             draft.model_copy(
                 update={
@@ -395,7 +407,17 @@ class EditorService:
             )
         )
         log.info("procedure %s v%d approved from draft %s", proc.id, proc.version, draft.id)
+        self.refresh_retrieval()
         return proc
+
+    def refresh_retrieval(self) -> bool:
+        """Rebuild retrieval so /v1/ask sees approved records. Keeps the old index on failure."""
+        try:
+            self.deps.retriever = HybridRetriever(self.deps.kb.procedures(), self.deps.retriever.embedder)
+        except Exception:  # embedding can fail on the network; never undo a publish
+            log.exception("retrieval rebuild failed after approval; the previous index stays in use")
+            return False
+        return True
 
 
 def coverage(draft: ProcedureDraft, path: str) -> list[FieldCitation]:

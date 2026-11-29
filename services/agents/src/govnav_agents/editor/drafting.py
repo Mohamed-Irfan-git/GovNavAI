@@ -173,10 +173,13 @@ def build_record(
     if ext.processing_text is not None or ext.max_days is not None:
         pt = dict(record.get("processingTime") or {"text": empty_text()})
         if ext.max_days is not None:
-            pt["maxDays"] = ext.max_days
+            lo, hi = ext.min_days, ext.max_days
+            if lo is not None and lo > hi:
+                lo, hi = hi, lo  # a reversed range ("14 to 7 days")
+            pt["maxDays"] = hi
             paths.append("processingTime.maxDays")
-            if ext.min_days is not None:
-                pt["minDays"] = ext.min_days
+            if lo is not None:
+                pt["minDays"] = lo
                 paths.append("processingTime.minDays")
             else:
                 pt.pop("minDays", None)
@@ -234,8 +237,13 @@ def build_record(
 
     put_text("eligibility", ext.eligibility)
 
+    step_map: dict[int, int] = {}  # model's step index -> index in the record (empty steps dropped)
     if ext.steps:
-        steps = [lt for s in ext.steps if (lt := localized(s)) is not None]
+        steps: list[Any] = []
+        for i, s in enumerate(ext.steps):
+            if (lt := localized(s)) is not None:
+                step_map[i] = len(steps)
+                steps.append(lt)
         record["steps"] = steps
         for i in range(len(steps)):
             paths.append(f"steps[{i}]")
@@ -252,8 +260,13 @@ def build_record(
             final_citations.append(
                 CitationCheck(field=f"requiredDocuments[{idx}]{m.group(3)}", page=c.page, quote=c.quote)
             )
-        elif m and int(m.group(2)) >= len(record.get("steps") or []):
-            continue
+        elif m:
+            idx = step_map.get(int(m.group(2)))
+            if idx is None:
+                continue
+            final_citations.append(
+                CitationCheck(field=f"steps[{idx}]{m.group(3)}", page=c.page, quote=c.quote)
+            )
         elif revising and c.field in ("name", "summary"):
             continue  # the plain-language name and summary are kept when revising
         else:

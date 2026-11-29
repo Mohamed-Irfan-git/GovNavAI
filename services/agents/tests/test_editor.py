@@ -22,6 +22,7 @@ from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.api.main import create_app
 from govnav_agents.api.officer import ACCESS_CODE_NAME
 from govnav_agents.editor.citations import CitationCheck, SourceText, covers, normalise, verify
+from govnav_agents.editor.drafting import build_record
 from govnav_agents.editor.extraction import ExtractedCitation, ExtractedText, ProcedureExtraction
 from govnav_agents.editor.gemini import DraftRequest
 from govnav_agents.editor.heuristic import MODEL_ID, draft_offline
@@ -206,6 +207,42 @@ def test_offline_drafter_reads_free_and_ranges_in_text() -> None:
     assert ext.fee_is_free is True and ext.fee_amount_lkr is None
     assert (ext.min_days, ext.max_days) == (3, 5)
     assert [d.name.en for d in ext.required_documents] == ["Copy of the deed", "Survey plan"]
+
+
+def test_offline_drafter_prefers_issue_time_over_applicant_deadline() -> None:
+    ext, _ = draft_offline(
+        [
+            "Applications must be submitted within 14 days of the event.\n"
+            "The fee is Rs. 100.\n"
+            "The certificate is issued in 5 working days."
+        ]
+    )
+    assert ext.max_days == 5
+    assert ext.processing_text is not None and "issued in 5" in (ext.processing_text.en or "")
+    reversed_range, _ = draft_offline(["Certificates are issued in 14 to 7 working days."])
+    assert (reversed_range.min_days, reversed_range.max_days) == (7, 14)
+
+
+def test_dropped_empty_step_renumbers_step_citations() -> None:
+    ext = ProcedureExtraction(
+        source_language="en",
+        steps=[
+            ExtractedText(en=""),
+            ExtractedText(en="Pay the fee at the counter"),
+            ExtractedText(en="Collect it"),
+        ],
+    )
+    cites = [
+        CitationCheck("steps[0]", 1, "nothing"),
+        CitationCheck("steps[1]", 1, "Pay the fee"),
+        CitationCheck("steps[2]", 1, "Collect it"),
+    ]
+    built = build_record(None, "new-thing", ext, cites, ai_translated=True)
+    assert [s["en"] for s in built.record["steps"]] == ["Pay the fee at the counter", "Collect it"]
+    assert [(c.field, c.quote) for c in built.citations] == [
+        ("steps[0]", "Pay the fee"),
+        ("steps[1]", "Collect it"),
+    ]
 
 
 def test_offline_drafter_reads_sinhala_amount() -> None:
@@ -406,7 +443,8 @@ def test_approve_publishes_bumps_version_and_feeds_retrieval(client: TestClient,
     src_id = draft["source"]["id"]
     assert proc["verification"]["verifiedBy"] == "W. A. Perera"  # from the session, not the body
     assert proc["verification"]["sourceRef"] == src_id
-    assert proc["verification"]["demoData"] is False
+    # The live fixture is sample data and the officer did not clear the flag, so it carries over.
+    assert proc["verification"]["demoData"] is True
     assert any(s["id"] == src_id for s in proc["sources"])
     assert proc["fieldSources"]["fee"][0] == src_id
     assert src_id in proc["fieldSources"]["requiredDocuments"]
@@ -443,6 +481,41 @@ def test_ask_finds_newly_approved_synonym(client: TestClient) -> None:
     assert ask.status_code == 200
     card = ask.json()["card"]
     assert card["kind"] == "answer" and card["procedureId"] == "birth-certificate-copy"
+
+
+def test_named_officer_can_clear_the_sample_data_flag(client: TestClient) -> None:
+    draft = _upload(client).json()
+    r = client.post(
+        f"/v1/officer/procedures/drafts/{draft['id']}/approve",
+        headers=OFFICER,
+        json={"record": _complete(draft["record"]), "demoData": False},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["procedure"]["verification"]["demoData"] is False
+
+
+def test_retrieval_failure_after_publish_still_closes_the_draft(client: TestClient) -> None:
+    draft = _upload(client).json()
+    app_deps: Deps = client.app.state.deps  # type: ignore[attr-defined]
+    old = app_deps.retriever
+
+    class BrokenEmbedder:
+        model_id = "ngram-broken"
+        dim = 8
+
+        def embed(self, texts: list[str], task: str) -> object:
+            raise RuntimeError("network down")
+
+    old_embedder = old.embedder
+    old.embedder = BrokenEmbedder()  # type: ignore[assignment]
+    try:
+        url = f"/v1/officer/procedures/drafts/{draft['id']}"
+        r = client.post(f"{url}/approve", headers=OFFICER, json={"record": _complete(draft["record"])})
+        assert r.status_code == 200, r.text
+        assert app_deps.retriever is old  # the previous index stays in use
+        assert client.get(url, headers=OFFICER).json()["status"] == "approved"
+    finally:
+        old.embedder = old_embedder
 
 
 def test_access_code_approval_is_forced_to_sample_data(client: TestClient) -> None:

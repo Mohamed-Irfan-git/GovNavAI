@@ -59,6 +59,18 @@ _TIME_WORDS = re.compile(
     re.IGNORECASE,
 )
 
+# Words that say how long the office takes, as opposed to a deadline for the applicant.
+_TIME_STRONG = re.compile(
+    r"\b(?:process(?:ed|ing)?|issued?|issuing|delivered|completed|ready|takes?)\b"
+    r"|නිකුත්|ලබා දෙ|வழங்க|எடுக்கும்",
+    re.IGNORECASE,
+)
+_DEADLINE = re.compile(
+    r"\b(?:submit\w*|lodged?|deadline|apply|must be (?:made|sent|handed)"
+    r"|of the (?:event|date|birth|death|marriage))\b"
+    r"|ඉදිරිපත් කළ යුතු|සමර්ප|சமர்ப்பிக்க வேண்டும்",
+    re.IGNORECASE,
+)
 _DOC_HEADING = re.compile(
     r"\b(?:required documents|documents required|documents (?:to be |that must be |which must be )?"
     r"(?:submitted|produced|attached|furnished|brought)|documents needed|supporting documents"
@@ -185,14 +197,22 @@ def _find_time(us: list[Unit], ext: ProcedureExtraction) -> None:
             return None, _days(m.group(1), m.group(2))
         return None
 
-    ranked = [u for u in us if _TIME_WORDS.search(u.text)] + [u for u in us if not _TIME_WORDS.search(u.text)]
-    for u in ranked:
+    def rank(u: Unit) -> int:
+        if _TIME_STRONG.search(u.text):
+            return 0
+        return 1 if _TIME_WORDS.search(u.text) else 2
+
+    for u in sorted(us, key=rank):  # stable: document order within a rank
         if u.bullet is not None and not _TIME_WORDS.search(u.text):
             continue  # "copy of a birth certificate issued within 6 months" is a document, not a time
+        if _DEADLINE.search(u.text) and not _TIME_STRONG.search(u.text):
+            continue  # "must be submitted within 14 days of the event" is the applicant's deadline
         found = match(u)
         if found is None:
             continue
         lo, hi = found
+        if lo is not None and hi is not None and lo > hi:
+            lo, hi = hi, lo  # "14 to 7 days"
         quote = _quote(u.text)
         ext.min_days, ext.max_days = lo, hi
         if lo is not None:
