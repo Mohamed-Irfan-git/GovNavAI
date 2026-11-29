@@ -10,7 +10,10 @@ import { cn } from "@/lib/cn";
 
 type Status = "off" | "locating" | "on" | "denied" | "outside" | "unsupported";
 
+// The button keeps one label (its state is aria-pressed); what is happening is
+// announced through the live note below it.
 const NOTE: Partial<Record<Status, MessageKey>> = {
+  locating: "answer.locating",
   on: "answer.locationHint",
   denied: "answer.locationDenied",
   outside: "answer.locationOutside",
@@ -74,7 +77,7 @@ export function NearToggle({ onChange }: { onChange: (near: GeoPoint | null) => 
         ) : (
           <MapPin aria-hidden className="size-4" />
         )}
-        {status === "on" ? t("answer.usingLocation") : status === "locating" ? t("answer.locating") : t("answer.useLocation")}
+        {t("answer.useLocation")}
       </button>
       <p className="min-w-0 flex-1 text-[0.7rem] leading-snug text-muted" aria-live="polite">
         {note ? t(note) : null}

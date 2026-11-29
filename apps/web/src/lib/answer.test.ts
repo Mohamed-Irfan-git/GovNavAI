@@ -46,6 +46,7 @@ describe("extraTip", () => {
   it("hides a tip that only repeats the record's note", () => {
     expect(extraTip(item("a", { note: "Bring the original.", tip: "Bring the original." }))).toBeNull();
     expect(extraTip(item("a", { note: "Bring the original.", tip: "Ask the GN first." }))).toBe("Ask the GN first.");
+    expect(extraTip(item("a", { note: "Bring  the\noriginal. ", tip: "Bring the original." }))).toBeNull();
     expect(extraTip(item("a", { tip: "  " }))).toBeNull();
     expect(extraTip(item("a"))).toBeNull();
   });

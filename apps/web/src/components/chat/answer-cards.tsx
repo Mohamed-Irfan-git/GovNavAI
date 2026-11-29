@@ -105,7 +105,9 @@ function Fact({
   );
 }
 
-function ChecklistRow({ item }: { item: ChecklistItem }) {
+// lang goes on the record text only; the sr-only prefixes and the badge are in the
+// interface language, which can differ from the answer language.
+function ChecklistRow({ item, answerLang }: { item: ChecklistItem; answerLang: Lang }) {
   const { t } = useI18n();
   const tip = extraTip(item);
   return (
@@ -113,7 +115,7 @@ function ChecklistRow({ item }: { item: ChecklistItem }) {
       <FileCheck2 aria-hidden className="mt-0.5 size-4 shrink-0 text-green" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="leading-snug font-semibold break-words">
-          {item.name}
+          <span lang={answerLang}>{item.name}</span>
           {item.aiCanPrefill && (
             <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-md bg-gold/25 px-1.5 py-0.5 align-middle text-[0.7rem] font-bold text-primary-deep">
               <Sparkles aria-hidden className="size-3" />
@@ -124,16 +126,20 @@ function ChecklistRow({ item }: { item: ChecklistItem }) {
         {item.conditional && (
           <p className="mt-0.5 text-xs leading-snug font-semibold text-saffron-ink">
             <span className="sr-only">{t("answer.whenNeeded")}: </span>
-            {item.conditional}
+            <span lang={answerLang}>{item.conditional}</span>
           </p>
         )}
-        {item.note && <p className="mt-0.5 text-xs leading-snug text-muted">{item.note}</p>}
+        {item.note && (
+          <p className="mt-0.5 text-xs leading-snug text-muted" lang={answerLang}>
+            {item.note}
+          </p>
+        )}
         {tip && (
           <p className="mt-1 flex gap-1 text-xs leading-snug">
             <Lightbulb aria-hidden className="mt-px size-3.5 shrink-0 text-saffron" />
             <span>
               <span className="sr-only">{t("answer.tip")}: </span>
-              {tip}
+              <span lang={answerLang}>{tip}</span>
             </span>
           </p>
         )}
@@ -154,9 +160,9 @@ function ChecklistSummary({ card, answerLang }: { card: AnswerCardT; answerLang:
         {t("answer.checklistTitle")}
         <span className="text-xs font-semibold text-muted">{t("answer.checklistCount", { count: items.length })}</span>
       </h4>
-      <ul className="mt-2 divide-y divide-line" lang={answerLang}>
+      <ul className="mt-2 divide-y divide-line">
         {shown.map((item) => (
-          <ChecklistRow key={item.id} item={item} />
+          <ChecklistRow key={item.id} item={item} answerLang={answerLang} />
         ))}
       </ul>
       {hidden > 0 && <p className="mt-2 text-xs font-semibold text-muted">{t("answer.more", { count: hidden })}</p>}

@@ -38,12 +38,15 @@ export function coarseNear(lat: number, lng: number): GeoPoint | null {
   return inside ? point : null;
 }
 
+function squash(text: string | null | undefined): string {
+  return (text ?? "").split(/\s+/).filter(Boolean).join(" ");
+}
+
 /** The tip to show under a document, unless it only repeats the record's own note. */
 export function extraTip(item: ChecklistItem): string | null {
-  const tip = item.tip?.trim();
+  const tip = squash(item.tip);
   if (!tip) return null;
-  const note = item.note?.trim();
-  return note && note === tip ? null : tip;
+  return squash(item.note) === tip ? null : tip;
 }
 
 /**
