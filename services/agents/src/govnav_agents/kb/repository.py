@@ -16,7 +16,7 @@ import datetime as dt
 import json
 import logging
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Protocol, TypeVar
 
@@ -35,6 +35,9 @@ from govnav_agents.schemas import (
 
 log = logging.getLogger(__name__)
 M = TypeVar("M", bound=BaseModel)
+
+#: Turns a stored office into what readers should see now (see ``set_office_view``).
+OfficeView = Callable[[Office], Office]
 
 
 class KnowledgeBaseError(RuntimeError):
@@ -87,6 +90,7 @@ class LocalKnowledgeBase:
         self._offices = {o.id: o for o in _load_dir(data_dir / "offices", Office)}
         self._forms = {f.id: f for f in self._load_forms(data_dir / "forms")}
         self._districts = _load_dir(data_dir / "geo", District)
+        self._office_view: OfficeView | None = None
         self.validate_references()
 
     @staticmethod
@@ -139,11 +143,24 @@ class LocalKnowledgeBase:
         return p
 
     # -- offices --------------------------------------------------------------------
+    def set_office_view(self, view: OfficeView | None) -> None:
+        """Install the one read path for offices.
+
+        ``offices.queue.QueueBook`` installs its ``view`` here so every reader (the
+        offices API, the office agent, answer cards) sees an expired "busy" as normal
+        instead of the raw stored status.
+        """
+        self._office_view = view
+
+    def _shown(self, office: Office) -> Office:
+        return self._office_view(office) if self._office_view is not None else office
+
     def offices(self) -> list[Office]:
-        return list(self._offices.values())
+        return [self._shown(o) for o in self._offices.values()]
 
     def get_office(self, office_id: str) -> Office | None:
-        return self._offices.get(office_id)
+        office = self._offices.get(office_id)
+        return self._shown(office) if office is not None else None
 
     def offices_for(
         self,
@@ -159,7 +176,10 @@ class LocalKnowledgeBase:
         if office_type:
             rows = [o for o in rows if o.type is office_type]
         out = [
-            (o, haversine_km(near[0], near[1], o.location.lat, o.location.lng) if near else None)
+            (
+                self._shown(o),
+                haversine_km(near[0], near[1], o.location.lat, o.location.lng) if near else None,
+            )
             for o in rows
         ]
         out.sort(key=lambda t: (t[1] if t[1] is not None else 0.0, t[0].type.value))
@@ -168,7 +188,10 @@ class LocalKnowledgeBase:
     def set_queue_status(
         self, office_id: str, status: str | QueueStatus, updated_at: dt.datetime | None = None
     ) -> Office:
-        """Apply a counter-set queue status (runtime state, see ``offices.queue``) to the office."""
+        """Apply a counter-set queue status (runtime state, see ``offices.queue``) to the office.
+
+        Returns the stored record; readers get the expiry-aware view via ``get_office``.
+        """
         office = self._offices.get(office_id)
         if office is None:
             raise KeyError(office_id)

@@ -50,7 +50,7 @@ async def list_offices(
 ) -> dict[str, Any]:
     book = _book(request)
     rows = book.kb.offices_for(procedure_id, office_type=office_type)
-    items = [_dump(book.view(o)) for o, _ in rows]
+    items = [_dump(o) for o, _ in rows]  # kb applies QueueBook.view
     return {"items": items, "count": len(items)}
 
 
@@ -64,7 +64,7 @@ async def get_office(
     office = book.kb.get_office(office_id)
     if office is None:
         raise HTTPException(status_code=404, detail="office not found")
-    body = _dump(book.view(office))
+    body = _dump(office)
     places: PlacesClient = request.app.state.places
     info = await places.get(office.place_id, lang.value)
     if info is not None:

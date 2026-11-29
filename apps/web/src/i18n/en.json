@@ -107,9 +107,8 @@
   "offices": {
     "title": "Offices near you",
     "subtitle": "Grama Niladhari, Divisional Secretariat and other government offices for the Kuruwita area.",
-    "distanceFrom": "Distances from {place}",
-    "refKuruwita": "Kuruwita town",
-    "refYou": "where you are now",
+    "distanceFromTown": "Distances from Kuruwita town",
+    "distanceFromYou": "Distances from where you are now",
     "useLocation": "Use my location",
     "locating": "Finding your location…",
     "useKuruwita": "Measure from Kuruwita town",
