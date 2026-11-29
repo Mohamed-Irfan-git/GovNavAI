@@ -206,7 +206,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
             <span className="rounded-full bg-green px-3 py-1 text-sm font-bold">{t("form.filledBadge", { pct: stage.pct })}</span>
           </div>
           <div className="mt-4">
-            <PdfPreview pdf={stage.pdf} markers={markers} fallback={t("form.previewFallback")} />
+            <PdfPreview pdf={stage.pdf} markers={markers} fallback={t("form.previewFallback")} label={t("form.previewAlt")} />
           </div>
           {p.manualSteps && p.manualSteps.length > 0 && (
             <ul className="mt-4 space-y-2">
