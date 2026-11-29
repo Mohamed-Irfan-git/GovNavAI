@@ -35,6 +35,13 @@ from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.agents.service import AskService
 from govnav_agents.paths import REPO_ROOT
 from govnav_agents.schemas import AskRequest, AskResponse, InputVariety, Lang
+from govnav_agents.scripts.form_evals import (
+    form_payload,
+    load_form_cases,
+    render_form_section,
+    run_form_suite,
+    summarise_forms,
+)
 from govnav_agents.settings import Settings
 
 EVALS_DIR = REPO_ROOT / "evals"
@@ -352,6 +359,9 @@ def render_report(summary: dict[str, Any], results: list[TurnResult], mode: str,
         "grounding, and fee/free flags against the approved record.",
         "- Questions are synthetic. The two privacy cases include a made-up NIC and phone number to check "
         "they are answered normally; the runner stores no request logs.",
+        "- Form cases are synthetic citizens whose expected field statuses and values we wrote by hand from "
+        "the form's rules. They run the real planner and PDF overlay; placement is measured from the "
+        "rendered pixels. Only forms with a reviewed form map are covered (the others await Form Studio).",
         "",
     ]
     return "\n".join(lines)
@@ -372,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
     cases = [c for c in load_cases(args.cases) if not args.only or args.only in c.id]
     results = asyncio.run(run_suite(deps, cases))
     summary = summarise(results)
+    form_results = [] if args.only else run_form_suite(load_form_cases(), deps.kb)
+    form_summary = summarise_forms(form_results) if form_results else None
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -380,13 +392,16 @@ def main(argv: list[str] | None = None) -> int:
         "date": today.isoformat(),
         "summary": summary,
         "results": [r.model_dump(mode="json", by_alias=True) | {"passed": r.passed} for r in results],
+        "forms": form_payload(form_summary, form_results) if form_summary else None,
     }
     (args.out / f"results-{deps.mode}.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    (args.out / "REPORT.md").write_text(
-        render_report(summary, results, deps.mode, today), encoding="utf-8", newline="\n"
-    )
+    report = render_report(summary, results, deps.mode, today)
+    if form_summary:
+        section = "\n".join(render_form_section(form_summary, form_results))
+        report = report.replace("## Method\n", f"{section}\n## Method\n", 1)
+    (args.out / "REPORT.md").write_text(report, encoding="utf-8", newline="\n")
     print(
         f"{deps.mode}: {summary['passed']}/{summary['turns']} turns passed, "
         f"wrong answers {summary['wrongAnswers']}, answer accuracy {_pct(summary['answerAccuracy'])}, "

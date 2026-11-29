@@ -18,7 +18,7 @@ Generated 2026-11-29 by `uv run python -m govnav_agents.scripts.run_evals` in **
 | Input variety | 100.0% | Told Sinhala/Tamil script from Singlish/Tanglish. |
 | Grounded answers | 100.0% | Answer text passed the grounding guard. |
 | Fact accuracy | 100.0% | Fee / free flags match the approved record. |
-| Latency p50 / p95 | 57 / 103 ms | Per turn, in-process. |
+| Latency p50 / p95 | 39 / 95 ms | Per turn, in-process. |
 | All checks passed | 87/90 (96.7%) | Every check on the turn. |
 
 ## By input variety
@@ -57,9 +57,21 @@ Generated 2026-11-29 by `uv run python -m govnav_agents.scripts.run_evals` in **
 | `robust-typo-income` | answer `income-certificate` | decline (low_confidence), en/en | kind |
 | `decline-pension` ⚠️ | decline | answer `senior-citizen-id`, en/en | kind |
 
+## Form filling
+
+6 synthetic citizens on 1 seeded form(s) (`imbulpe-ds-income-certificate-request`), from `evals/form_cases.jsonl`.
+
+| Metric | Value | What it means |
+|---|---|---|
+| Field status accuracy | 100.0% (45 fields) | Auto / confirm / type / sign / officer / missing, as a citizen should see it. |
+| Field value accuracy | 100.0% (22 values) | Exact text written on the form. |
+| Placement | 100.0% | Ink of each filled field lands inside its box. |
+| Stray ink | 0 | Boxes that should stay empty but received ink. |
+
 ## Method
 
 - Cases are paraphrases written for this suite, not the `exampleQuestions` that the retriever indexes, so they measure generalisation rather than recall of seen text.
 - Every case runs through `AskService.ask` (retrieval → router_agent → deterministic gate → info_agent → grounding guard), the same path as `POST /v1/ask`. Follow-up turns reuse the session.
 - Checks per scored turn: card kind, procedure id, answer language, input variety, decline reason, grounding, and fee/free flags against the approved record.
 - Questions are synthetic. The two privacy cases include a made-up NIC and phone number to check they are answered normally; the runner stores no request logs.
+- Form cases are synthetic citizens whose expected field statuses and values we wrote by hand from the form's rules. They run the real planner and PDF overlay; placement is measured from the rendered pixels. Only forms with a reviewed form map are covered (the others await Form Studio).

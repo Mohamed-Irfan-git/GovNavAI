@@ -141,7 +141,7 @@ Gemini does the understanding. Deterministic code guarantees the facts.
   - Voice, Form Studio's AI field detection and AI procedure drafting need the Gemini key.
   - In offline mode the procedure editor drafts with a labelled rule-based reader.
   - The one remaining wrong answer is "government pension", which offline mode resolves to the senior citizen ID; the Gemini router is expected to decline it.
-  - Form-fill field accuracy is covered by unit tests on the seeded forms. **[TEAM]** Add the Gemini-mode numbers here.
+  - Form filling: on the reviewed Imbulpe DS income certificate form, 6 synthetic citizens (Sinhala, Tamil and English profiles, with and without AI transliteration) give 100% field status accuracy (45 fields), 100% value accuracy (22 values) and 100% placement measured from the rendered PDF, with no stray ink. The other 10 official forms are collected but still need their field maps from Form Studio, which uses Gemini Pro.
 
 ---
 
