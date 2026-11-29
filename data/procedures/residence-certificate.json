@@ -81,9 +81,9 @@
     "amountLkr": null,
     "isFree": true,
     "text": {
-      "en": "Free (no fee is listed)",
-      "si": "නොමිලේ (ගාස්තුවක් සඳහන් කර නැත)",
-      "ta": "இலவசம் (கட்டணம் எதுவும் குறிப்பிடப்படவில்லை)"
+      "en": "No fee is listed in the Kuruwita Citizen Charter. GN certificates are normally free, but ask your Grama Niladhari.",
+      "si": "කුරුවිට පුරවැසි ප්‍රඥප්තියේ ගාස්තුවක් සඳහන් කර නැහැ. ග්‍රාම නිලධාරී සහතික සාමාන්‍යයෙන් නොමිලේ, නමුත් ඔබේ ග්‍රාම නිලධාරීගෙන් අහලා බලන්න.",
+      "ta": "குருவிட்ட பிரஜைகள் சாசனத்தில் கட்டணம் எதுவும் குறிப்பிடப்படவில்லை. கிராம உத்தியோகத்தர் சான்றிதழ்கள் பொதுவாக இலவசம், ஆனாலும் உங்கள் கிராம உத்தியோகத்தரிடம் கேட்டுக்கொள்ளுங்கள்."
     },
     "short": {
       "en": "Free",
@@ -136,7 +136,12 @@
         "si": "මේ ග්‍රාම නිලධාරී වසමේ ඡන්ද හිමි නාම ලේඛනයේ ඔබේ නම නැත්නම්",
         "ta": "இந்தக் கிராம உத்தியோகத்தர் பிரிவின் வாக்காளர் பட்டியலில் உங்கள் பெயர் இல்லாவிட்டால்"
       },
-      "aiCanPrefill": false
+      "aiCanPrefill": false,
+      "note": {
+        "en": "Any one of these proofs of residence is usually enough.",
+        "si": "පදිංචියට මේ සාක්ෂිවලින් එකක් සාමාන්‍යයෙන් ප්‍රමාණවත්.",
+        "ta": "இந்த வதிவிட ஆதாரங்களில் ஏதாவது ஒன்று பொதுவாகப் போதுமானது."
+      }
     },
     {
       "id": "title-deed",
@@ -150,7 +155,12 @@
         "si": "මේ ග්‍රාම නිලධාරී වසමේ ඡන්ද හිමි නාම ලේඛනයේ ඔබේ නම නැත්නම්",
         "ta": "இந்தக் கிராம உத்தியோகத்தர் பிரிவின் வாக்காளர் பட்டியலில் உங்கள் பெயர் இல்லாவிட்டால்"
       },
-      "aiCanPrefill": false
+      "aiCanPrefill": false,
+      "note": {
+        "en": "Any one of these proofs of residence is usually enough.",
+        "si": "පදිංචියට මේ සාක්ෂිවලින් එකක් සාමාන්‍යයෙන් ප්‍රමාණවත්.",
+        "ta": "இந்த வதிவிட ஆதாரங்களில் ஏதாவது ஒன்று பொதுவாகப் போதுமானது."
+      }
     },
     {
       "id": "utility-bills",
@@ -164,7 +174,12 @@
         "si": "මේ ග්‍රාම නිලධාරී වසමේ ඡන්ද හිමි නාම ලේඛනයේ ඔබේ නම නැත්නම්",
         "ta": "இந்தக் கிராம உத்தியோகத்தர் பிரிவின் வாக்காளர் பட்டியலில் உங்கள் பெயர் இல்லாவிட்டால்"
       },
-      "aiCanPrefill": false
+      "aiCanPrefill": false,
+      "note": {
+        "en": "Any one of these proofs of residence is usually enough.",
+        "si": "පදිංචියට මේ සාක්ෂිවලින් එකක් සාමාන්‍යයෙන් ප්‍රමාණවත්.",
+        "ta": "இந்த வதிவிட ஆதாரங்களில் ஏதாவது ஒன்று பொதுவாகப் போதுமானது."
+      }
     }
   ],
   "eligibility": {
@@ -199,9 +214,7 @@
       "ta": "சான்றிதழில் கிராம உத்தியோகத்தரின் கையொப்பம், உத்தியோகபூர்வ முத்திரை, பெயர் முத்திரை உள்ளதா எனப் பாருங்கள். வெளிநாட்டுப் பயன்பாட்டுக்காயின் பிரதேச செயலகத்துக்குச் சென்று அலுவலக முத்திரையைப் பெறுங்கள்."
     }
   ],
-  "formIds": [
-    "ds4-gn-residence-character-certificate"
-  ],
+  "formIds": [],
   "sources": [
     {
       "id": "kuruwita-ds-citizen-charter",
@@ -261,10 +274,6 @@
       "nivithigala-ds-residence-checklist",
       "mfa-gn-certificates"
     ],
-    "formIds": [
-      "mfa-gn-certificates",
-      "sundaytimes-ds-signature-2020"
-    ],
     "summary": [
       "kuruwita-ds-citizen-charter",
       "sundaytimes-ds-signature-2020"
@@ -274,7 +283,7 @@
     "status": "approved",
     "sourceRef": "kuruwita-ds-citizen-charter",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }

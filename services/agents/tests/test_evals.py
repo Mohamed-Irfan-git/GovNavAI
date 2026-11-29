@@ -8,6 +8,7 @@ import pytest
 
 from govnav_agents.agents.deps import build_deps
 from govnav_agents.kb.repository import LocalKnowledgeBase
+from govnav_agents.scripts.form_evals import load_form_cases, run_form_suite, summarise_forms
 from govnav_agents.scripts.run_evals import (
     VARIETIES,
     Case,
@@ -68,3 +69,12 @@ async def test_offline_suite_regression_floor(cases: list[Case]) -> None:
     assert s["declineRecall"] is not None and s["declineRecall"] >= 0.9
     report = render_report(s, results, deps.mode, dt.date(2026, 11, 28))
     assert "## Headline" in report and "Wrong answers" in report
+
+
+def test_form_fill_suite_on_seeded_forms() -> None:
+    s = summarise_forms(run_form_suite(load_form_cases()))
+    assert s["cases"] >= 5
+    assert s["statusAccuracy"] == 1.0
+    assert s["valueAccuracy"] == 1.0
+    assert s["placementAccuracy"] == 1.0
+    assert s["strayInk"] == 0

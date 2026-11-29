@@ -11,7 +11,7 @@
 - **Page count:** 1
 - **Language:** Sinhala only
 - **Used by procedure:** senior-citizen-id
-- **Verification:** UNVERIFIABLE. The verifier confirmed the file exists and is a PDF but could not render the scan, so the field list below rests on the researcher's reading only. The procedure record is marked demoData=true.
+- **Verification:** The scan was rendered and read on 2026-11-29; the field labels below match it. There is no form_map.json yet, so the app cannot prefill this form. The procedure record is marked demoData=true.
 
 ## Observed field labels (from research; English in brackets is a researcher translation)
 
@@ -28,6 +28,6 @@
 - 9. ප්‍රාදේශීය ලේකම් කොට්ඨාශය (DS division)
 - 10. දිස්ත්‍රික්කය (District)
 - දිනය / අයදුම්කරුගේ අත්සන (Date / Applicant's signature)
-- ග්‍රාම නිලධාරී සහතිකය – ජාතික හැඳුනුම්පත නොමැතිනම් (GN certificate if no NIC: residence, NIC being processed, Mahapola / Samurdhi / low-income)
+- ග්‍රාම නිලධාරී සහතිකය – ජාතික හැඳුනුම්පත නොමැතිනම් (GN certificate if no NIC: permanent residence, a new NIC is being applied for, and the applicant gets public assistance (මහජනාධාර) / Samurdhi / has a low income)
 - සමාජ සේවා නිලධාරී / සංවර්ධන සහකාර / වැඩිහිටි හිමිකම් ප්‍රවර්ධන සහකාර නිර්දේශය (Officer recommendation)
 - ප්‍රාදේශීය ලේකම් / අධ්‍යක්ෂ අනුමැතිය (DS / Director approval)
