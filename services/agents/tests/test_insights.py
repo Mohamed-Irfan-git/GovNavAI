@@ -133,6 +133,10 @@ def test_clean_question() -> None:
     assert clean_question("  a\t b \n c ") == "a b c"
     assert clean_question("x" * 200) == "x" * 159 + "…"
     assert clean_question("my number 0712345678") == "my number [PHONE]"
+    # Numbers sl.formats.redact does not know about are masked too; short ones stay.
+    assert clean_question("call 045 222 3456 or NIC 1990 1234 5678") == "call [NUMBER] or NIC [NUMBER]"
+    assert clean_question("account 12-345-6789, ref 2025/11/04") == "account [NUMBER], ref [NUMBER]"
+    assert clean_question("fee for 2025 is Rs 1500") == "fee for 2025 is Rs 1500"
 
 
 # ---------------------------------------------------------------------------

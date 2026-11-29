@@ -6,7 +6,8 @@ Two kinds of event are appended to a JSON Lines file per UTC month
 * ``ask``: one per answered or declined question. It records only the language,
   input variety, intent, procedure id, decline reason, mode and latency. **Only for
   declined questions** the question text is kept, after :func:`clean_question`
-  (NIC numbers, phone numbers and e-mails redacted, whitespace collapsed, at most
+  (NIC numbers, phone numbers, e-mails and any other run of six or more digits
+  redacted, whitespace collapsed, at most
   160 characters), because that is what lets officers fix gaps in the knowledge base.
   Unsafe declines keep no text at all.
 * ``visit``: a self-reported first-visit outcome, from the citizen (My requests) or an
@@ -60,6 +61,9 @@ Reporter = Literal["citizen", "officer"]
 Clock = Callable[[], dt.datetime]
 _FILE_RE = re.compile(r"^events-(\d{4})-(\d{2})\.jsonl$")
 _WS = re.compile(r"\s+")
+# Belt and braces after sl.formats.redact: any other run of 6+ digits (a landline, a
+# spaced-out NIC, an account or reference number, a date) could point to a person.
+_LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[ .\-/]?\d){5,}(?!\d)")
 
 
 def utc_now() -> dt.datetime:
@@ -82,7 +86,7 @@ def _parse_at(value: Any) -> dt.datetime | None:
 
 def clean_question(text: str) -> str:
     """Redact identifiers, collapse whitespace and cap the length of a declined question."""
-    cleaned = _WS.sub(" ", redact(text)).strip()
+    cleaned = _LONG_NUMBER.sub("[NUMBER]", _WS.sub(" ", redact(text))).strip()
     if len(cleaned) > EXAMPLE_MAX_CHARS:
         cleaned = cleaned[: EXAMPLE_MAX_CHARS - 1].rstrip() + "…"
     return cleaned
