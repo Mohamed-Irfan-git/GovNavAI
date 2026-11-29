@@ -66,6 +66,41 @@ export function sttChain(offered: string | undefined): SttEngine[] {
   }
 }
 
+/**
+ * How far a failed engine is ruled out for the rest of the page visit:
+ * - "none":     only this attempt (a network blip, a busy server).
+ * - "language": this engine, for this language only (the recogniser has no Sinhala).
+ * - "engine":   this engine for every language (no microphone API, the service is down).
+ */
+export type FailScope = "none" | "language" | "engine";
+
+/** Key a failure is remembered under; "*" means every language. */
+export function failureKey(engine: string, lang: Lang | "*"): string {
+  return `${lang}:${engine}`;
+}
+
+/** Record a failure in a set of failure keys (returns a new set; "none" changes nothing). */
+export function withFailure(
+  failed: ReadonlySet<string>,
+  engine: string,
+  lang: Lang,
+  scope: FailScope,
+): ReadonlySet<string> {
+  if (scope === "none") return failed;
+  return new Set([...failed, failureKey(engine, scope === "engine" ? "*" : lang)]);
+}
+
+/** The engine names ruled out for one language ("*": ruled out everywhere), from failure keys. */
+export function failedFor(failed: ReadonlySet<string>, lang: Lang | "*"): Set<string> {
+  const out = new Set<string>();
+  for (const key of failed) {
+    const at = key.indexOf(":");
+    const scope = key.slice(0, at);
+    if (scope === "*" || scope === lang) out.add(key.slice(at + 1));
+  }
+  return out;
+}
+
 export function pickSttEngine(
   caps: VoiceCapabilities | null,
   lang: Lang,
@@ -106,6 +141,20 @@ export function pickTtsEngine(
     if (engine === "browser" && env.synthesisLangs.has(lang)) return engine;
   }
   return "none";
+}
+
+/** This many network failures in a row on read-aloud turn Gemini TTS off for the visit. */
+export const TTS_NETWORK_STRIKES = 3;
+
+/**
+ * Whether a read-aloud failure should turn the server engine off for the visit: yes for a
+ * server error (5xx, 503) or a missing endpoint, or after several network failures in a
+ * row. A timeout, a busy server, bad input or a blocked autoplay (`kind` null) only fails
+ * that one answer; the server has probably finished and cached the audio anyway.
+ */
+export function ttsFailureIsLasting(kind: string | null, networkStrikes: number): boolean {
+  if (kind === "network") return networkStrikes >= TTS_NETWORK_STRIKES;
+  return kind === "server" || kind === "unavailable" || kind === "not_found";
 }
 
 interface VoiceLike {

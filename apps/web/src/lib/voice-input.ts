@@ -12,7 +12,7 @@ import type { Session } from "@google/genai";
 import type { Lang } from "@/i18n/dictionaries";
 import { ApiError } from "@/lib/api";
 import { voiceApi } from "@/lib/voice-api";
-import { BCP47, joinTranscript, type SttEngine } from "@/lib/voice-engine";
+import { BCP47, joinTranscript, type FailScope, type SttEngine } from "@/lib/voice-engine";
 import { downsampleToPcm16, levelOf, LIVE_SAMPLE_RATE, pcm16ToBase64 } from "@/lib/voice-pcm";
 
 export type VoiceErrorCode =
@@ -22,6 +22,7 @@ export type VoiceErrorCode =
   | "busy"
   | "too_long"
   | "failed"
+  | "lang_unsupported"
   | "unsupported";
 
 export interface SttHandlers {
@@ -30,8 +31,8 @@ export interface SttHandlers {
   onInterim(text: string): void;
   onLevel(level: number): void;
   onFinal(text: string): void;
-  /** `engineFailed` true means: skip this engine for the rest of the page visit. */
-  onError(code: VoiceErrorCode, engineFailed: boolean): void;
+  /** `scope` says how long to skip this engine: this attempt, this language, or every language. */
+  onError(code: VoiceErrorCode, scope: FailScope): void;
 }
 
 export interface SttSession {
@@ -47,11 +48,15 @@ export interface SttStartOptions {
   handlers: SttHandlers;
 }
 
-/** Thrown before a session starts. `tryNext` means another engine may still work. */
+/**
+ * Thrown before a session starts. `tryNext` means another engine may still work this
+ * attempt; `scope` says whether to keep skipping this engine afterwards.
+ */
 export class VoiceStartError extends Error {
   constructor(
     public readonly code: VoiceErrorCode,
     public readonly tryNext: boolean,
+    public readonly scope: FailScope = "engine",
   ) {
     super(code);
   }
@@ -71,7 +76,7 @@ async function openMic(): Promise<MediaStream> {
     const name = err instanceof DOMException ? err.name : "";
     if (name === "NotAllowedError" || name === "SecurityError") throw new VoiceStartError("mic_denied", false);
     if (name === "NotFoundError" || name === "OverconstrainedError") throw new VoiceStartError("no_mic", false);
-    throw new VoiceStartError("failed", true);
+    throw new VoiceStartError("failed", true, "none");
   }
 }
 
@@ -105,12 +110,15 @@ function startMeter(stream: MediaStream, onLevel: (level: number) => void): { st
   };
 }
 
-function apiErrorCode(err: unknown): { code: VoiceErrorCode; engineFailed: boolean } {
+export function apiErrorCode(err: unknown): { code: VoiceErrorCode; scope: FailScope } {
   const kind = err instanceof ApiError ? err.kind : "server";
-  if (kind === "rate_limited") return { code: "busy", engineFailed: false };
-  if (kind === "bad_input") return { code: "failed", engineFailed: false };
-  // network, unavailable (503), server (502): the next tap uses the next engine.
-  return { code: "failed", engineFailed: true };
+  if (kind === "rate_limited") return { code: "busy", scope: "none" };
+  if (kind === "bad_input") return { code: "failed", scope: "none" };
+  // A dropped connection or a timeout is worth retrying on the same engine.
+  if (kind === "network") return { code: "failed", scope: "none" };
+  // unavailable (503), server (502), not_found: the service can't do this, so the next
+  // tap uses the next engine (in the end, the browser's own) in every language.
+  return { code: "failed", scope: "engine" };
 }
 
 // ---- gemini-audio: one recorded clip ------------------------------------------------
@@ -149,7 +157,7 @@ export async function startClip({ lang, maxSeconds, handlers }: SttStartOptions)
   };
   recorder.onerror = () => {
     release();
-    if (!cancelled) handlers.onError("failed", true);
+    if (!cancelled) handlers.onError("failed", "engine");
     cancelled = true;
   };
   recorder.onstop = async () => {
@@ -157,19 +165,19 @@ export async function startClip({ lang, maxSeconds, handlers }: SttStartOptions)
     if (cancelled) return;
     const clip = new Blob(chunks, { type: recorder.mimeType || mime || "audio/webm" });
     chunks.length = 0;
-    if (clip.size === 0) return handlers.onError("no_speech", false);
-    if (clip.size > MAX_CLIP_BYTES) return handlers.onError("too_long", false);
+    if (clip.size === 0) return handlers.onError("no_speech", "none");
+    if (clip.size > MAX_CLIP_BYTES) return handlers.onError("too_long", "none");
     handlers.onTranscribing();
     try {
       const res = await voiceApi.transcribe(clip, lang, abort.signal);
       if (cancelled) return;
       const text = res.text.trim();
       if (text) handlers.onFinal(text);
-      else handlers.onError("no_speech", false);
+      else handlers.onError("no_speech", "none");
     } catch (err) {
       if (cancelled) return;
-      const { code, engineFailed } = apiErrorCode(err);
-      handlers.onError(code, engineFailed);
+      const { code, scope } = apiErrorCode(err);
+      handlers.onError(code, scope);
     }
   };
 
@@ -206,7 +214,8 @@ export async function startLive({ lang, maxSeconds, handlers }: SttStartOptions)
     token = await voiceApi.liveToken(lang);
   } catch (err) {
     closeStream(stream);
-    throw new VoiceStartError(err instanceof ApiError && err.kind === "rate_limited" ? "busy" : "failed", true);
+    const { code, scope } = apiErrorCode(err);
+    throw new VoiceStartError(code, true, scope);
   }
 
   let ctx: AudioContext | null = null;
@@ -265,7 +274,7 @@ export async function startLive({ lang, maxSeconds, handlers }: SttStartOptions)
     const text = joinTranscript(parts);
     parts.length = 0;
     if (text) handlers.onFinal(text);
-    else handlers.onError("no_speech", false);
+    else handlers.onError("no_speech", "none");
   };
   const fail = () => {
     if (phase === "done") return;
@@ -274,7 +283,7 @@ export async function startLive({ lang, maxSeconds, handlers }: SttStartOptions)
     clearTimers();
     closeAudio();
     closeSession();
-    handlers.onError("failed", true);
+    handlers.onError("failed", "engine");
   };
 
   const stop = () => {
@@ -398,20 +407,24 @@ export function recognitionCtor(): RecognitionCtor | undefined {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 }
 
-function browserErrorCode(error: string | undefined): { code: VoiceErrorCode; engineFailed: boolean } {
+export function browserErrorCode(error: string | undefined): { code: VoiceErrorCode; scope: FailScope } {
   switch (error) {
     case "not-allowed":
-      return { code: "mic_denied", engineFailed: false };
+      return { code: "mic_denied", scope: "none" };
     case "audio-capture":
-      return { code: "no_mic", engineFailed: false };
+      return { code: "no_mic", scope: "none" };
     case "no-speech":
     case "aborted":
-      return { code: "no_speech", engineFailed: false };
+      return { code: "no_speech", scope: "none" };
+    // The recogniser has no model for this language; other languages may still work.
     case "language-not-supported":
+      return { code: "lang_unsupported", scope: "language" };
+    // The browser has turned its speech service off for this page.
     case "service-not-allowed":
-      return { code: "unsupported", engineFailed: true };
+      return { code: "unsupported", scope: "engine" };
+    // "network" and anything else: worth another tap on the same engine.
     default:
-      return { code: "failed", engineFailed: error === "network" };
+      return { code: "failed", scope: "none" };
   }
 }
 
@@ -444,10 +457,10 @@ export async function startBrowser({ lang, maxSeconds, handlers }: SttStartOptio
     if (done) return;
     done = true;
     clearTimeout(limit);
-    const { code, engineFailed } = browserErrorCode(e.error);
+    const { code, scope } = browserErrorCode(e.error);
     // A "no speech" end after some words were heard still gives the citizen their words.
     if (code === "no_speech" && lastHeard) handlers.onFinal(lastHeard);
-    else handlers.onError(code, engineFailed);
+    else handlers.onError(code, scope);
   };
   rec.onend = () => {
     clearTimeout(limit);
@@ -455,7 +468,7 @@ export async function startBrowser({ lang, maxSeconds, handlers }: SttStartOptio
     done = true;
     const text = joinTranscript([finalText]) || lastHeard;
     if (text) handlers.onFinal(text);
-    else handlers.onError("no_speech", false);
+    else handlers.onError("no_speech", "none");
   };
 
   const limit = setTimeout(() => rec.stop(), maxSeconds * 1000);
@@ -463,7 +476,7 @@ export async function startBrowser({ lang, maxSeconds, handlers }: SttStartOptio
     rec.start();
   } catch {
     clearTimeout(limit);
-    throw new VoiceStartError("failed", true);
+    throw new VoiceStartError("failed", true, "none");
   }
   return {
     stop() {

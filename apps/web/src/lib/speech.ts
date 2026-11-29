@@ -9,7 +9,9 @@
  * - useReadAloud(): read an answer aloud with Gemini TTS, or the browser's voice for
  *   that language if one is installed. Never reads Sinhala with an English voice.
  *
- * An engine that fails falls back to the next one for the rest of the page visit.
+ * An engine that fails falls back to the next one. A failure is remembered for the rest
+ * of the page visit only when it will keep failing: per language (the recogniser has no
+ * Sinhala) or for every language (the service is down). Network blips are just retried.
  * Audio is kept in memory for one question or one answer and never stored.
  */
 import type { VoiceCapabilities } from "@govnav/shared";
@@ -22,10 +24,14 @@ import {
   BCP47,
   browserVoiceFor,
   clipForSpeech,
+  failedFor,
   pickSttEngine,
   pickTtsEngine,
   synthesisLangsOf,
+  ttsFailureIsLasting,
+  withFailure,
   type BrowserVoiceEnv,
+  type FailScope,
   type SttEngine,
   type TtsEngine,
 } from "@/lib/voice-engine";
@@ -38,7 +44,8 @@ export type { VoiceErrorCode } from "@/lib/voice-input";
 interface VoiceState {
   caps: VoiceCapabilities | null;
   env: BrowserVoiceEnv;
-  failedStt: ReadonlySet<SttEngine>;
+  /** Failure keys, see failureKey(): "si:browser", "*:gemini-live". */
+  failedStt: ReadonlySet<string>;
   failedTts: ReadonlySet<TtsEngine>;
 }
 
@@ -53,7 +60,7 @@ const NO_ENV: BrowserVoiceEnv = {
 /** 20 ms of silence (8 kHz mono 16-bit WAV), played inside the tap to unlock audio on Safari. */
 const SILENT_WAV =
   "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
-const SERVER_STATE: VoiceState ={ caps: null, env: NO_ENV, failedStt: new Set(), failedTts: new Set() };
+const SERVER_STATE: VoiceState = { caps: null, env: NO_ENV, failedStt: new Set(), failedTts: new Set() };
 
 function synthesisVoices(): SpeechSynthesisVoice[] {
   try {
@@ -117,8 +124,35 @@ function useVoiceState(): VoiceState {
   return useSyncExternalStore(subscribe, current, () => SERVER_STATE);
 }
 
-function markSttFailed(engine: SttEngine): void {
-  update({ failedStt: new Set([...current().failedStt, engine]) });
+function markSttFailed(engine: SttEngine, lang: Lang, scope: FailScope): void {
+  if (scope === "none") return;
+  update({ failedStt: withFailure(current().failedStt, engine, lang, scope) });
+}
+
+/** Network failures in a row on read-aloud (see ttsFailureIsLasting). */
+let ttsNetworkStrikes = 0;
+
+/** A polite screen-reader announcement (plain text; the region is created once). */
+function announce(text: string): void {
+  try {
+    let region = document.getElementById("govnav-voice-announcer");
+    if (!region) {
+      region = document.createElement("div");
+      region.id = "govnav-voice-announcer";
+      region.className = "sr-only";
+      region.setAttribute("role", "status");
+      region.setAttribute("aria-live", "polite");
+      document.body.appendChild(region);
+    }
+    const target = region;
+    target.textContent = "";
+    // Set after a tick so the same message is announced again on a second failure.
+    setTimeout(() => {
+      target.textContent = text;
+    }, 50);
+  } catch {
+    // Announcing is a nicety.
+  }
 }
 
 function markTtsFailed(engine: TtsEngine): void {
@@ -132,10 +166,16 @@ function markTtsFailed(engine: TtsEngine): void {
  * `supportedFor(lang)` when an answer is in another language.
  */
 export function useReadAloud(lang?: Lang) {
-  const { lang: uiLang } = useI18n();
+  const { t, lang: uiLang } = useI18n();
   const voice = useVoiceState();
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  /** The answer whose read-aloud just failed (cleared on the next tap). */
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const activeId = useRef<string | null>(null);
   const playback = useRef<{ stop(): void } | null>(null);
 
@@ -160,12 +200,23 @@ export function useReadAloud(lang?: Lang) {
 
   useEffect(() => stopPlayback, [stopPlayback]);
 
+  const failed = useCallback(
+    (id: string) => {
+      if (activeId.current !== id) return;
+      finished(id);
+      setFailedId(id);
+      announce(tRef.current("voice.readFailed"));
+    },
+    [finished],
+  );
+
   const speak = useCallback(
     (id: string, text: string, l: Lang) => {
       const same = activeId.current === id;
       stopPlayback();
       activeId.current = null;
       setLoadingId(null);
+      setFailedId(null);
       if (same) {
         setSpeakingId(null);
         return;
@@ -176,14 +227,14 @@ export function useReadAloud(lang?: Lang) {
       const viaBrowser = () => {
         const synth = window.speechSynthesis;
         const v = browserVoiceFor(synth.getVoices(), l);
-        if (!v) return finished(id);
+        if (!v) return failed(id);
         synth.cancel();
         const u = new SpeechSynthesisUtterance(words);
         u.lang = BCP47[l];
         u.voice = v;
         u.rate = 0.92;
         u.onend = () => finished(id);
-        u.onerror = () => finished(id);
+        u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? finished(id) : failed(id));
         playback.current = { stop: () => synth.cancel() };
         synth.speak(u);
       };
@@ -214,7 +265,7 @@ export function useReadAloud(lang?: Lang) {
           const s = current();
           const next = pickTtsEngine(s.caps, l, s.env, new Set([...s.failedTts, engine]));
           if (next === "browser") viaBrowser();
-          else finished(id);
+          else failed(id);
         };
         playback.current = { stop: release };
         setLoadingId(id);
@@ -222,6 +273,7 @@ export function useReadAloud(lang?: Lang) {
           .tts(words, l, abort.signal)
           .then((blob) => {
             if (abort.signal.aborted || activeId.current !== id || !audio) return;
+            ttsNetworkStrikes = 0;
             url = URL.createObjectURL(blob);
             audio.pause();
             audio.src = url;
@@ -235,9 +287,12 @@ export function useReadAloud(lang?: Lang) {
           })
           .catch((err: unknown) => {
             if (abort.signal.aborted) return;
-            // Server errors skip Gemini TTS for this visit; a busy server or a blocked
-            // autoplay only falls back for this one answer.
-            fallBack(err instanceof ApiError && err.kind !== "rate_limited");
+            // Only lasting failures skip Gemini TTS for the visit (see ttsFailureIsLasting);
+            // a timeout, a busy server or a blocked autoplay falls back for this answer only.
+            if (err instanceof ApiError && err.kind === "network") ttsNetworkStrikes += 1;
+            const lasting = ttsFailureIsLasting(err instanceof ApiError ? err.kind : null, ttsNetworkStrikes);
+            if (lasting) ttsNetworkStrikes = 0;
+            fallBack(lasting);
           });
       };
 
@@ -249,10 +304,10 @@ export function useReadAloud(lang?: Lang) {
       if (engine === "browser") viaBrowser();
       else viaServer(engine);
     },
-    [finished, stopPlayback],
+    [failed, finished, stopPlayback],
   );
 
-  return { speak, speakingId, supported, supportedFor, loadingId };
+  return { speak, speakingId, supported, supportedFor, loadingId, failedId };
 }
 
 // ---- voice input -------------------------------------------------------------------
@@ -278,8 +333,11 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
     onTextRef.current = onText;
   }, [onText]);
 
-  const nextEngine = pickSttEngine(voice.caps, lang, voice.env, voice.failedStt);
+  const nextEngine = pickSttEngine(voice.caps, lang, voice.env, failedFor(voice.failedStt, lang));
   const supported = nextEngine !== "none";
+  /** Voice works in this browser, just not for this language. */
+  const languageUnsupported =
+    !supported && pickSttEngine(voice.caps, lang, voice.env, failedFor(voice.failedStt, "*")) !== "none";
   const maxSeconds = voice.caps?.maxClipSeconds ?? 30;
 
   const cancel = useCallback(() => {
@@ -302,8 +360,10 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
     setLevel(0);
     setStatus("starting");
     const s = current();
-    const skip = new Set(s.failedStt);
+    const skip = failedFor(s.failedStt, lang);
     const clipSeconds = s.caps?.maxClipSeconds ?? 30;
+    let lastCode: VoiceErrorCode =
+      pickSttEngine(s.caps, lang, s.env, failedFor(s.failedStt, "*")) === "none" ? "unsupported" : "lang_unsupported";
     let choice = pickSttEngine(s.caps, lang, s.env, skip);
     while (choice !== "none") {
       const using: Exclude<SttEngine, "none"> = choice;
@@ -334,10 +394,10 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
               setLevel(0);
               onTextRef.current(text);
             },
-            onError: (code, engineFailed) => {
+            onError: (code, scope) => {
               if (!live()) return;
               session.current = null;
-              if (engineFailed) markSttFailed(using);
+              markSttFailed(using, lang, scope);
               setLevel(0);
               setInterim("");
               setError(code);
@@ -360,12 +420,13 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
           setStatus("error");
           return;
         }
-        markSttFailed(using);
+        markSttFailed(using, lang, e.scope);
         skip.add(using);
+        lastCode = e.code;
         choice = pickSttEngine(s.caps, lang, s.env, skip);
       }
     }
-    setError("unsupported");
+    setError(lastCode);
     setStatus("error");
   }, [lang]);
 
@@ -388,6 +449,7 @@ export function useVoiceInput(lang: Lang, onText: (text: string) => void) {
   return {
     listening: status === "listening",
     supported,
+    languageUnsupported,
     toggle,
     status,
     interim,

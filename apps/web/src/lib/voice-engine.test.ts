@@ -5,10 +5,14 @@ import {
   BROWSER_ONLY,
   browserVoiceFor,
   clipForSpeech,
+  failedFor,
   joinTranscript,
   pickSttEngine,
   pickTtsEngine,
   synthesisLangsOf,
+  TTS_NETWORK_STRIKES,
+  ttsFailureIsLasting,
+  withFailure,
   type BrowserVoiceEnv,
 } from "./voice-engine";
 
@@ -114,5 +118,50 @@ describe("text helpers", () => {
 
   it("joins Live transcription pieces", () => {
     expect(joinTranscript(["මට ", "income ", " certificate", " එකක් ඕන"])).toBe("මට income certificate එකක් ඕන");
+  });
+});
+
+describe("remembered failures", () => {
+  const offline = BROWSER_ONLY;
+
+  it("a per-language failure leaves the other languages working", () => {
+    const failed = withFailure(new Set(), "browser", "si", "language");
+    expect(pickSttEngine(offline, "si", env(), failedFor(failed, "si"))).toBe("none");
+    expect(pickSttEngine(offline, "en", env(), failedFor(failed, "en"))).toBe("browser");
+    expect(pickSttEngine(offline, "ta", env(), failedFor(failed, "ta"))).toBe("browser");
+    // Not ruled out everywhere, so the UI can say "not for this language".
+    expect(pickSttEngine(offline, "si", env(), failedFor(failed, "*"))).toBe("browser");
+  });
+
+  it("an engine-wide failure rules the engine out in every language", () => {
+    const failed = withFailure(new Set(), "gemini-live", "ta", "engine");
+    for (const lang of ["si", "ta", "en"] as const) {
+      expect(pickSttEngine(GEMINI, lang, env(), failedFor(failed, lang))).toBe("gemini-audio");
+    }
+  });
+
+  it("a one-off failure (a network blip) is not remembered", () => {
+    const start = new Set<string>();
+    expect(withFailure(start, "browser", "si", "none")).toBe(start);
+    expect(pickSttEngine(offline, "si", env(), failedFor(withFailure(start, "browser", "si", "none"), "si"))).toBe(
+      "browser",
+    );
+  });
+});
+
+describe("read-aloud failures", () => {
+  it("turns the server engine off only for lasting failures", () => {
+    expect(ttsFailureIsLasting("server", 0)).toBe(true);
+    expect(ttsFailureIsLasting("unavailable", 0)).toBe(true);
+    expect(ttsFailureIsLasting("not_found", 0)).toBe(true);
+    expect(ttsFailureIsLasting("rate_limited", 0)).toBe(false);
+    expect(ttsFailureIsLasting("bad_input", 0)).toBe(false);
+    expect(ttsFailureIsLasting(null, 0)).toBe(false);
+  });
+
+  it("forgives a few timeouts or network errors before giving up", () => {
+    expect(ttsFailureIsLasting("network", 1)).toBe(false);
+    expect(ttsFailureIsLasting("network", TTS_NETWORK_STRIKES - 1)).toBe(false);
+    expect(ttsFailureIsLasting("network", TTS_NETWORK_STRIKES)).toBe(true);
   });
 });

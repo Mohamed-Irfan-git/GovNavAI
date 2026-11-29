@@ -94,7 +94,9 @@ export function AskBar({ onSubmit, variant = "hero", disabled, autoFocus }: AskB
         ? t("voice.stop")
         : voice.supported
           ? t("voice.speak")
-          : t("voice.unsupported");
+          : voice.languageUnsupported
+            ? t("voice.unsupportedLang")
+            : t("voice.unsupported");
 
   const statusText =
     voice.status === "starting"

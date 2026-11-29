@@ -11,6 +11,7 @@
     "notStored": "Audio is not stored.",
     "limit": "Stops by itself after {seconds} seconds.",
     "unsupported": "Voice input isn't available in this browser. Please type your question.",
+    "unsupportedLang": "Voice input isn't available for this language here. Please type your question, or try another language.",
     "dismiss": "Close",
     "errors": {
       "mic_denied": "The microphone is not allowed. Allow it in your browser settings, or type your question.",
@@ -19,8 +20,10 @@
       "busy": "Please wait a moment and try again.",
       "too_long": "That was a bit long. Please say it again more briefly.",
       "failed": "Voice didn't work this time. Tap the mic to try again.",
-      "unsupported": "Voice input isn't available in this browser. Please type your question."
-    }
+      "unsupported": "Voice input isn't available in this browser. Please type your question.",
+      "lang_unsupported": "Voice input isn't available for this language here. Please type your question, or try another language."
+    },
+    "readFailed": "Couldn't read this answer aloud right now. Please read it on screen, or try again."
   },
   "si": {
     "speak": "ඔබේ ප්‍රශ්නය කියන්න",
@@ -34,6 +37,7 @@
     "notStored": "ඔබේ හඬ අපි තියාගන්නේ නැහැ.",
     "limit": "තත්පර {seconds}කින් ඉබේම නවතිනවා.",
     "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
+    "unsupportedLang": "මෙතන මේ භාෂාවෙන් හඬින් අහන්න බැහැ. ප්‍රශ්නය ටයිප් කරන්න, නැත්නම් වෙන භාෂාවකින් උත්සාහ කරන්න.",
     "dismiss": "වහන්න",
     "errors": {
       "mic_denied": "මයික් එකට අවසර දීලා නැහැ. බ්‍රවුසරයේ සැකසුම්වලින් අවසර දෙන්න, නැත්නම් ප්‍රශ්නය ටයිප් කරන්න.",
@@ -42,8 +46,10 @@
       "busy": "පොඩ්ඩක් ඉඳලා ආයෙත් උත්සාහ කරන්න.",
       "too_long": "ඒක ටිකක් දිගයි. කෙටියෙන් ආයෙත් කියන්න.",
       "failed": "මේ පාර හඬ වැඩ කළේ නැහැ. මයික් එක ඔබලා ආයෙත් උත්සාහ කරන්න.",
-      "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න."
-    }
+      "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
+      "lang_unsupported": "මෙතන මේ භාෂාවෙන් හඬින් අහන්න බැහැ. ප්‍රශ්නය ටයිප් කරන්න, නැත්නම් වෙන භාෂාවකින් උත්සාහ කරන්න."
+    },
+    "readFailed": "දැන් මේ පිළිතුර කියවලා දෙන්න බැරි වුණා. තිරයෙන් කියවන්න, නැත්නම් ආයෙත් උත්සාහ කරන්න."
   },
   "ta": {
     "speak": "உங்கள் கேள்வியைச் சொல்லுங்கள்",
@@ -57,6 +63,7 @@
     "notStored": "உங்கள் குரலை நாங்கள் சேமிப்பதில்லை.",
     "limit": "{seconds} வினாடிகளில் தானாக நின்றுவிடும்.",
     "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+    "unsupportedLang": "இங்கே இந்த மொழியில் குரல் மூலம் கேட்க முடியாது. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது வேறு மொழியில் முயலுங்கள்.",
     "dismiss": "மூடுங்கள்",
     "errors": {
       "mic_denied": "மைக்குக்கு அனுமதி இல்லை. உலாவி அமைப்புகளில் அனுமதி கொடுங்கள், அல்லது கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
@@ -65,7 +72,9 @@
       "busy": "சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
       "too_long": "அது கொஞ்சம் நீளமாக இருக்கிறது. சுருக்கமாக மீண்டும் சொல்லுங்கள்.",
       "failed": "இந்த முறை குரல் வேலை செய்யவில்லை. மைக்கைத் தொட்டு மீண்டும் முயலுங்கள்.",
-      "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்."
-    }
+      "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+      "lang_unsupported": "இங்கே இந்த மொழியில் குரல் மூலம் கேட்க முடியாது. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது வேறு மொழியில் முயலுங்கள்."
+    },
+    "readFailed": "இப்போது இந்தப் பதிலை வாசித்துக் காட்ட முடியவில்லை. திரையில் படியுங்கள், அல்லது மீண்டும் முயலுங்கள்."
   }
 }
