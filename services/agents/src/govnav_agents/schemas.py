@@ -841,7 +841,11 @@ class ProcedureApprovalRequest(StrictModel):
     """The officer's final record. The server stamps verifiedBy/verifiedAt from the signed-in officer."""
 
     record: dict[str, Any]
-    demo_data: bool = Field(default=False, alias="demoData")
+    demo_data: bool | None = Field(
+        default=None,
+        alias="demoData",
+        description="Publish as sample data. If left out, the live record's flag carries over (false if new)",
+    )
     note: str | None = Field(default=None, max_length=500)
 
 

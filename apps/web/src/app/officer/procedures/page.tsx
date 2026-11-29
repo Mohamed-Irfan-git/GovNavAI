@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { OfficerComingSoon } from "@/components/officer/officer-shell";
+import { ProceduresConsole } from "@/components/editor/procedures-console";
 
-export const metadata: Metadata = { title: "Procedure editor" };
+export const metadata: Metadata = { title: "Procedure editor", robots: { index: false } };
 
 export default function Page() {
-  return <OfficerComingSoon title="officer.procedures" />;
+  return <ProceduresConsole />;
 }

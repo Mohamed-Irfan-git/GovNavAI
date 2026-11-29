@@ -640,7 +640,10 @@ export interface ProcedureApprovalRequest {
   record: {
     [k: string]: unknown | undefined;
   };
-  demoData?: boolean;
+  /**
+   * Publish as sample data. If left out, the live record's flag carries over (false if new)
+   */
+  demoData?: boolean | null;
   note?: string | null;
 }
 
