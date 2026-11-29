@@ -64,13 +64,13 @@ export function OfficeCard({
       </div>
 
       {handles.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-bold text-muted">{t("offices.handles")}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="text-xs font-bold text-muted">{t("offices.handles")}</span>
           {handles.map((id) => (
             <Link
               key={id}
               href={`/procedures/${id}`}
-              className="rounded-full bg-surface-2 px-2 py-1 font-semibold ring-1 ring-line hover:ring-primary/40"
+              className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-3.5 font-semibold ring-1 ring-line hover:ring-primary/40"
             >
               {procedureNames.get(id)?.[lang]}
             </Link>

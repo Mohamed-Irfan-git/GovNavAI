@@ -3,8 +3,11 @@
 import { ArrowLeft, ExternalLink, Globe, Mail, MapPin, Navigation, Phone, Star } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { SourceChip } from "@/components/chat/answer-cards";
 import { useI18n } from "@/components/providers/i18n-provider";
+import type { Lang } from "@/i18n/dictionaries";
 import type { ProcedureSummary } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDays, groupHours, slClock, slTime } from "@/lib/hours";
@@ -75,9 +78,30 @@ function PlacesBlock({ places }: { places: PlacesInfo }) {
   );
 }
 
-export function OfficeDetailView({ office, procedures }: { office: OfficeDetail | null; procedures: ProcedureSummary[] }) {
+export function OfficeDetailView({
+  office,
+  procedures,
+  placesLang,
+}: {
+  office: OfficeDetail | null;
+  procedures: ProcedureSummary[];
+  /** Language the server asked Google for when it fetched the Places block. */
+  placesLang: Lang;
+}) {
   const { t, lang } = useI18n();
   const now = useNow();
+  const router = useRouter();
+  const refreshedFor = useRef<Lang | null>(null);
+  const hasPlaces = Boolean(office?.places);
+
+  // Google's Places text (opening hours) comes from the server in the language
+  // of the first load. When the reader switches language, re-run the server
+  // component (the language cookie is already updated) so it matches the page.
+  useEffect(() => {
+    if (!hasPlaces || lang === placesLang || refreshedFor.current === lang) return;
+    refreshedFor.current = lang;
+    router.refresh();
+  }, [hasPlaces, lang, placesLang, router]);
 
   if (!office) {
     return (

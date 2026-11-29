@@ -21,5 +21,5 @@ export default async function OfficePage({ params }: { params: Promise<{ id: str
     }),
     tryServer(() => api.procedures()),
   ]);
-  return <OfficeDetailView office={office} procedures={procedures?.items ?? []} />;
+  return <OfficeDetailView office={office} procedures={procedures?.items ?? []} placesLang={lang} />;
 }

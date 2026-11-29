@@ -131,9 +131,7 @@ export function OfficesView({
       <div className="mt-4 rounded-2xl bg-surface p-3 ring-1 ring-line">
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-48 flex-1 text-sm">
-            {t("offices.distanceFrom", {
-              place: reference.kind === "you" ? t("offices.refYou") : t("offices.refKuruwita"),
-            })}
+            {reference.kind === "you" ? t("offices.distanceFromYou") : t("offices.distanceFromTown")}
           </p>
           {reference.kind === "you" ? (
             <button
