@@ -18,7 +18,7 @@ function when(iso: string, lang: Lang): string {
   return d.toLocaleString(LOCALE[lang], { dateStyle: "medium", timeStyle: "short" });
 }
 
-type Notice = { kind: "saved"; status: QueueStatus } | { kind: "unavailable" } | { kind: "failed" } | null;
+type Notice = { kind: "saved"; status: QueueStatus } | { kind: "notFound" } | { kind: "failed" } | null;
 
 /**
  * "My office" picker and the Normal / Busy queue toggle. The status is what citizens see on the
@@ -60,7 +60,8 @@ export function QueuePanel({
       });
       setNotice({ kind: "saved", status: updated.queueStatus ?? status });
     } catch (e) {
-      setNotice(e instanceof ApiError && e.status === 404 ? { kind: "unavailable" } : { kind: "failed" });
+      // The offices API answers 404 when it does not know this office id (for example the list is stale).
+      setNotice(e instanceof ApiError && e.status === 404 ? { kind: "notFound" } : { kind: "failed" });
     } finally {
       setSaving(null);
     }
@@ -110,10 +111,12 @@ export function QueuePanel({
                   key={s}
                   type="button"
                   aria-pressed={on}
-                  disabled={saving !== null}
+                  // aria-disabled, not disabled: a disabled button drops keyboard focus while saving.
+                  // `set` returns early while a save is in flight.
+                  aria-disabled={saving !== null}
                   onClick={() => void set(s)}
                   className={cn(
-                    "min-h-11 min-w-28 rounded-lg px-4 font-semibold transition-colors disabled:opacity-60",
+                    "min-h-11 min-w-28 rounded-lg px-4 font-semibold transition-colors aria-disabled:cursor-wait aria-disabled:opacity-60",
                     on ? (s === "busy" ? "bg-saffron text-ink" : "bg-green text-white") : "text-ink hover:bg-surface",
                   )}
                 >
@@ -135,7 +138,7 @@ export function QueuePanel({
       )}
       <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm font-semibold">
         {notice?.kind === "saved" && <span className="text-green">{t("counter.queueSaved", { status: label(notice.status) })}</span>}
-        {notice?.kind === "unavailable" && <span className="text-saffron-ink">{t("counter.queueUnavailable")}</span>}
+        {notice?.kind === "notFound" && <span className="text-primary">{t("counter.queueNotFound")}</span>}
         {notice?.kind === "failed" && <span className="text-primary">{t("counter.queueFailed")}</span>}
       </p>
     </section>

@@ -19,6 +19,9 @@ import {
 } from "@/lib/counter-qr";
 import type { QrPayload } from "@/lib/visit-pack";
 
+/** A Visit pack code is at most 2000 characters; leave room for pasted line breaks and spaces. */
+const MAX_PASTE_CHARS = 2500;
+
 type ScanError = "notGovnav" | "noQr" | "tooBig" | CameraError;
 
 const ERROR_KEY: Record<ScanError, MessageKey> = {
@@ -140,6 +143,8 @@ export function QrScanner({ onPayload }: { onPayload: (p: QrPayload) => void }) 
     if (!file) return;
     if (file.size > MAX_PHOTO_BYTES) {
       setError("tooBig");
+      // Clear the input so picking the same (or a smaller) file again fires a change event.
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
     stop();
@@ -233,6 +238,7 @@ export function QrScanner({ onPayload }: { onPayload: (p: QrPayload) => void }) 
           id={pasteId}
           rows={3}
           value={pasted}
+          maxLength={MAX_PASTE_CHARS}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"

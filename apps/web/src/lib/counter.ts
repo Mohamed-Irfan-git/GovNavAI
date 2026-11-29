@@ -5,7 +5,7 @@
  * Privacy: the payload (which may hold the citizen's name with initials) never leaves the browser.
  * Only the anonymous outcome (procedure, success, reason, language, office) is sent to the server.
  */
-import type { FirstVisitReason, FormField, FormMap, LocalizedText, Procedure } from "@govnav/shared";
+import type { AdminArea, FirstVisitReason, FormField, FormMap, LocalizedText, Procedure } from "@govnav/shared";
 import type { QrPayload } from "@/lib/visit-pack";
 
 /** Older packs may describe a checklist that has since changed, or a visit long past. */
@@ -41,6 +41,8 @@ export type CounterWarning =
   | { kind: "future" }
   | { kind: "badDate" }
   | { kind: "officeMismatch"; packOfficeId: string; selectedOfficeId: string }
+  /** Another office than the pack names, but one that handles this procedure too (e.g. the GN step). */
+  | { kind: "officeOtherStep"; packOfficeId: string; selectedOfficeId: string }
   | { kind: "formMismatch"; formId: string }
   | { kind: "checklistChanged"; then: number; now: number };
 
@@ -63,6 +65,12 @@ export interface CounterSummary {
 export interface SummariseOptions {
   /** The office this officer has selected, if any. */
   selectedOfficeId?: string | null;
+  /** The procedure ids the selected office handles (Office.handles), when known. */
+  selectedOfficeHandles?: readonly string[] | null;
+  /** Where the selected office is (Office.adminArea), when known. */
+  selectedOfficeArea?: Pick<AdminArea, "district" | "dsDivision"> | null;
+  /** Where the office named in the pack is, when known. */
+  packOfficeArea?: Pick<AdminArea, "district" | "dsDivision"> | null;
   now?: Date;
 }
 
@@ -92,6 +100,16 @@ function field(f: FormField): CounterField {
   return { id: f.id, number: f.number ?? null, label: f.label, hint: f.hint ?? null };
 }
 
+type Area = Pick<AdminArea, "district" | "dsDivision">;
+
+/** True only when both areas are known and lie in different districts or DS divisions. */
+function otherDivision(a: Area | null | undefined, b: Area | null | undefined): boolean {
+  if (!a || !b) return false;
+  const norm = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
+  if (norm(a.district) && norm(b.district) && norm(a.district) !== norm(b.district)) return true;
+  return Boolean(norm(a.dsDivision) && norm(b.dsDivision) && norm(a.dsDivision) !== norm(b.dsDivision));
+}
+
 export function summarise(
   payload: QrPayload,
   procedure: Pick<Procedure, "id" | "requiredDocuments">,
@@ -117,7 +135,13 @@ export function summarise(
 
   const selected = opts.selectedOfficeId ?? null;
   if (payload.o && selected && payload.o !== selected) {
-    warnings.push({ kind: "officeMismatch", packOfficeId: payload.o, selectedOfficeId: selected });
+    // The pack names one office (the main one for the procedure), but many procedures pass through
+    // several: the income certificate starts at the GN. If this office handles the procedure too,
+    // the visit is a normal step, not a wrong office. An office in another DS division (or district)
+    // than the pack's office is still flagged, even if it handles the procedure.
+    const handles = opts.selectedOfficeHandles?.includes(procedure.id) ?? false;
+    const kind = handles && !otherDivision(opts.packOfficeArea, opts.selectedOfficeArea) ? "officeOtherStep" : "officeMismatch";
+    warnings.push({ kind, packOfficeId: payload.o, selectedOfficeId: selected });
   }
   if (form && !form.procedureIds.includes(procedure.id)) warnings.push({ kind: "formMismatch", formId: form.id });
   if (payload.d !== procedure.requiredDocuments.length) {
@@ -136,10 +160,14 @@ export function summarise(
   };
 }
 
-/** Suggests a reason when the citizen has to come back: missing documents are the usual cause. */
+/**
+ * Suggests a reason when the citizen has to come back: missing documents are the usual cause.
+ * An office that handles another step of the procedure is not a wrong office.
+ */
 export function suggestedReason(s: Pick<CounterSummary, "missing" | "warnings">): FirstVisitReason {
   if (s.missing.length > 0) return "missing_document";
   if (s.warnings.some((w) => w.kind === "officeMismatch")) return "wrong_office";
+  if (s.warnings.some((w) => w.kind === "formMismatch")) return "wrong_form";
   return "other";
 }
 

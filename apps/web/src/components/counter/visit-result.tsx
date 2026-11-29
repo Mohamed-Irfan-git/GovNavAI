@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormMap } from "@govnav/shared";
-import { AlertTriangle, CheckCircle2, CircleHelp, FileText, Hand, Landmark, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, FileText, Hand, Info, Landmark, ShieldAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
@@ -94,9 +94,20 @@ export function VisitResult({
 
   const detail = proc && "data" in proc ? proc.data : null;
   const formData = form && "data" in form ? form.data : null;
+  const selectedOffice = offices?.find((o) => o.id === selectedOfficeId) ?? null;
+  const packOffice = payload.o ? (offices?.find((o) => o.id === payload.o) ?? null) : null;
   const summary = useMemo(
-    () => (detail ? summarise(payload, detail.procedure, formData, { selectedOfficeId, now }) : null),
-    [detail, formData, payload, selectedOfficeId, now],
+    () =>
+      detail
+        ? summarise(payload, detail.procedure, formData, {
+            selectedOfficeId,
+            selectedOfficeHandles: selectedOffice?.handles ?? null,
+            selectedOfficeArea: selectedOffice?.adminArea ?? null,
+            packOfficeArea: packOffice?.adminArea ?? null,
+            now,
+          })
+        : null,
+    [detail, formData, payload, selectedOfficeId, selectedOffice, packOffice, now],
   );
 
   // Move focus to the result once it is ready, so keyboard and screen-reader users land on it.
@@ -145,6 +156,8 @@ export function VisitResult({
         return t("counter.warnBadDate");
       case "officeMismatch":
         return t("counter.warnOffice", { pack: officeName(w.packOfficeId), mine: officeName(w.selectedOfficeId) });
+      case "officeOtherStep":
+        return t("counter.noteOfficeStep", { pack: officeName(w.packOfficeId), mine: officeName(w.selectedOfficeId) });
       case "formMismatch":
         return t("counter.warnForm");
       case "checklistChanged":
@@ -189,15 +202,23 @@ export function VisitResult({
 
       {summary.warnings.length > 0 && (
         <ul className="space-y-2">
-          {summary.warnings.map((w) => (
-            <li
-              key={w.kind}
-              className="flex gap-2 rounded-xl bg-saffron/15 p-3 text-sm font-semibold text-saffron-ink ring-1 ring-saffron/40"
-            >
-              <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {warningText(w)}
-            </li>
-          ))}
+          {summary.warnings.map((w) =>
+            w.kind === "officeOtherStep" ? (
+              // Informational: this office is a normal step of the procedure.
+              <li key={w.kind} className="flex gap-2 rounded-xl bg-surface-2 p-3 text-sm text-ink ring-1 ring-line">
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+                {warningText(w)}
+              </li>
+            ) : (
+              <li
+                key={w.kind}
+                className="flex gap-2 rounded-xl bg-saffron/15 p-3 text-sm font-semibold text-saffron-ink ring-1 ring-saffron/40"
+              >
+                <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {warningText(w)}
+              </li>
+            ),
+          )}
         </ul>
       )}
 
@@ -242,7 +263,7 @@ export function VisitResult({
                 <li key={d.id} className="flex items-start justify-between gap-3 rounded-xl bg-surface-2 p-3">
                   <span>
                     <span className="font-semibold">{d.name[lang]}</span>
-                    <span className="block text-sm text-muted">{t("counter.condition", { condition: d.condition[lang] })}</span>
+                    <span className="block text-sm text-muted">{d.condition[lang]}</span>
                     {d.note && <span className="block text-sm text-muted">{d.note[lang]}</span>}
                   </span>
                   <span className={cn("flex shrink-0 items-center gap-1 text-sm font-bold", d.has ? "text-green" : "text-saffron-ink")}>

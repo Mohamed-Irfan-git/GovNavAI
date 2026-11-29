@@ -93,6 +93,53 @@ describe("summarise", () => {
     expect(summarise({ ...base, o: null }, procedure, form, { now, selectedOfficeId: "ds-kuruwita" }).warnings).toEqual([]);
   });
 
+  it("treats an office that handles another step of the procedure as a normal step, not a wrong office", () => {
+    // Kumari's pack names Kuruwita DS, but her first stop is her GN, which handles income-certificate.
+    const all = procedure.requiredDocuments.map((d) => d.id);
+    const s = summarise({ ...base, c: all }, procedure, form, {
+      now,
+      selectedOfficeId: "gn-kuruwita-155",
+      selectedOfficeHandles: ["income-certificate", "character-certificate"],
+    });
+    expect(s.warnings).toEqual([{ kind: "officeOtherStep", packOfficeId: "ds-kuruwita", selectedOfficeId: "gn-kuruwita-155" }]);
+    expect(suggestedReason(s)).toBe("other");
+    // An office that does not handle the procedure is still a mismatch.
+    const wrong = summarise({ ...base, c: all }, procedure, form, {
+      now,
+      selectedOfficeId: "gn-elsewhere",
+      selectedOfficeHandles: ["character-certificate"],
+    });
+    expect(wrong.warnings).toEqual([{ kind: "officeMismatch", packOfficeId: "ds-kuruwita", selectedOfficeId: "gn-elsewhere" }]);
+    expect(suggestedReason(wrong)).toBe("wrong_office");
+  });
+
+  it("still flags an office in another DS division, even if it handles the procedure", () => {
+    const all = procedure.requiredDocuments.map((d) => d.id);
+    const opts = {
+      now,
+      selectedOfficeId: "gn-elsewhere-12",
+      selectedOfficeHandles: ["income-certificate"],
+      packOfficeArea: { district: "Ratnapura", dsDivision: "Kuruwita" },
+    };
+    const other = summarise({ ...base, c: all }, procedure, form, {
+      ...opts,
+      selectedOfficeArea: { district: "Ratnapura", dsDivision: "Eheliyagoda" },
+    });
+    expect(other.warnings.map((w) => w.kind)).toEqual(["officeMismatch"]);
+    expect(suggestedReason(other)).toBe("wrong_office");
+    const same = summarise({ ...base, c: all }, procedure, form, {
+      ...opts,
+      selectedOfficeArea: { district: "ratnapura", dsDivision: "Kuruwita " },
+    });
+    expect(same.warnings.map((w) => w.kind)).toEqual(["officeOtherStep"]);
+  });
+
+  it("suggests 'wrong_form' when the pack's form belongs to another procedure", () => {
+    const all = procedure.requiredDocuments.map((d) => d.id);
+    const s = summarise({ ...base, c: all }, procedure, { ...form, procedureIds: ["character-certificate"] }, { now });
+    expect(suggestedReason(s)).toBe("wrong_form");
+  });
+
   it("ignores ticked ids the record does not know", () => {
     const s = summarise({ ...base, c: ["nic", "old-removed-doc", "made-up"] }, procedure, form, { now });
     expect(ids(s.have)).toEqual(["nic"]);
