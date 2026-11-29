@@ -72,9 +72,9 @@
   },
   "officeType": "DS",
   "officeFlow": {
-    "en": "You fill the Elders' Identity Card application → your Grama Niladhari certifies it (needed if you have no NIC yet, or to confirm you are low-income / Samurdhi) → the Social Services Officer or Elders' Rights Promotion Assistant at the Kuruwita Divisional Secretariat recommends it → the Divisional Secretary approves and the card is issued. You can get the card through the GN office, the DS office or the National Secretariat for Elders.",
-    "si": "ඔබ වැඩිහිටි හැඳුනුම්පත් ඉල්ලුම් පත්‍රය පුරවයි → ඔබේ ග්‍රාම නිලධාරී සහතික කරයි (ජාතික හැඳුනුම්පත තවම නැත්නම්, හෝ අඩු ආදායම්ලාභී / සමෘද්ධි බව තහවුරු කිරීමට) → කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ සමාජ සේවා නිලධාරී හෝ වැඩිහිටි හිමිකම් ප්‍රවර්ධන සහකාර නිර්දේශ කරයි → ප්‍රාදේශීය ලේකම් අනුමත කර හැඳුනුම්පත නිකුත් කෙරේ. හැඳුනුම්පත ග්‍රාම නිලධාරී කාර්යාලය, ප්‍රාදේශීය ලේකම් කාර්යාලය හෝ වැඩිහිටියන් සඳහා වූ ජාතික ලේකම් කාර්යාලය හරහා ලබාගත හැක.",
-    "ta": "நீங்கள் முதியோர் அடையாள அட்டை விண்ணப்பத்தை நிரப்புகிறீர்கள் → உங்கள் கிராம அலுவலர் சான்றுப்படுத்துவார் (தேசிய அடையாள அட்டை இன்னும் இல்லையெனில், அல்லது குறைந்த வருமானம் / சமுர்த்தி என்பதை உறுதிப்படுத்த) → குருவிட்ட பிரதேச செயலகத்தின் சமூக சேவைகள் உத்தியோகத்தர் அல்லது முதியோர் உரிமைகள் மேம்பாட்டு உதவியாளர் பரிந்துரைப்பார் → பிரதேச செயலாளர் அனுமதித்து அட்டை வழங்கப்படும். அட்டையை கிராம அலுவலர் அலுவலகம், பிரதேச செயலகம் அல்லது முதியோருக்கான தேசிய செயலகம் மூலம் பெறலாம்."
+    "en": "You fill the Elders' Identity Card application → your Grama Niladhari certifies it (needed if you have no NIC yet; the DS office may also ask the GN to confirm your income) → the Social Services Officer or Elders' Rights Promotion Assistant at the Kuruwita Divisional Secretariat recommends it → the Divisional Secretary approves and the card is issued. You can get the card through the GN office, the DS office or the National Secretariat for Elders.",
+    "si": "ඔබ වැඩිහිටි හැඳුනුම්පත් ඉල්ලුම් පත්‍රය පුරවයි → ඔබේ ග්‍රාම නිලධාරී සහතික කරයි (ජාතික හැඳුනුම්පත තවම නැත්නම් අවශ්‍යයි; ඔබේ ආදායම ගැන ග්‍රාම නිලධාරී සහතිකයක් ප්‍රාදේශීය ලේකම් කාර්යාලය ඉල්ලන්නත් පුළුවන්) → කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයේ සමාජ සේවා නිලධාරී හෝ වැඩිහිටි හිමිකම් ප්‍රවර්ධන සහකාර නිර්දේශ කරයි → ප්‍රාදේශීය ලේකම් අනුමත කර හැඳුනුම්පත නිකුත් කෙරේ. හැඳුනුම්පත ග්‍රාම නිලධාරී කාර්යාලය, ප්‍රාදේශීය ලේකම් කාර්යාලය හෝ වැඩිහිටියන් සඳහා වූ ජාතික ලේකම් කාර්යාලය හරහා ලබාගත හැක.",
+    "ta": "நீங்கள் முதியோர் அடையாள அட்டை விண்ணப்பத்தை நிரப்புகிறீர்கள் → உங்கள் கிராம அலுவலர் சான்றுப்படுத்துவார் (தேசிய அடையாள அட்டை இன்னும் இல்லையெனில் தேவை; உங்கள் வருமானத்தை கிராம அலுவலர் உறுதிப்படுத்த வேண்டுமென பிரதேச செயலகம் கேட்கலாம்) → குருவிட்ட பிரதேச செயலகத்தின் சமூக சேவைகள் உத்தியோகத்தர் அல்லது முதியோர் உரிமைகள் மேம்பாட்டு உதவியாளர் பரிந்துரைப்பார் → பிரதேச செயலாளர் அனுமதித்து அட்டை வழங்கப்படும். அட்டையை கிராம அலுவலர் அலுவலகம், பிரதேச செயலகம் அல்லது முதியோருக்கான தேசிய செயலகம் மூலம் பெறலாம்."
   },
   "fee": {
     "amountLkr": null,
@@ -91,17 +91,17 @@
     }
   },
   "processingTime": {
-    "minDays": 14,
-    "maxDays": 28,
+    "minDays": null,
+    "maxDays": 1,
     "text": {
-      "en": "About 2 to 4 weeks (estimate only – no official time is published, so please check with the DS office).",
-      "si": "සති 2 සිට 4 දක්වා පමණ (ඇස්තමේන්තුවක් පමණි – නිල කාලයක් ප්‍රකාශයට පත් කර නැති නිසා ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් විමසන්න).",
-      "ta": "சுமார் 2 முதல் 4 வாரங்கள் (மதிப்பீடு மட்டும் – அதிகாரப்பூர்வ கால அளவு வெளியிடப்படவில்லை, எனவே பிரதேச செயலகத்தில் கேளுங்கள்)."
+      "en": "Usually within 1 day at the Kuruwita Divisional Secretariat once you hand in a complete form (Kuruwita Citizen Charter). If your Grama Niladhari must fill in the GN part first, allow a few more days.",
+      "si": "සම්පූර්ණ කළ අයදුම්පත භාර දුන් පසු කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් සාමාන්‍යයෙන් දින 1ක් ඇතුළත (කුරුවිට පුරවැසි ප්‍රඥප්තිය). ග්‍රාම නිලධාරී කොටස මුලින් පුරවා ගන්න ඕනේ නම් තවත් දින කිහිපයක් ගත විය හැකියි.",
+      "ta": "முழுமையான விண்ணப்பத்தைக் கையளித்த பின் குருவிட்ட பிரதேச செயலகத்தில் பொதுவாக 1 நாளுக்குள் (குருவிட்ட பிரஜைகள் சாசனம்). கிராம அலுவலர் பகுதியை முதலில் நிரப்ப வேண்டுமானால் மேலும் சில நாட்கள் ஆகலாம்."
     },
     "short": {
-      "en": "2 – 4 weeks",
-      "si": "සති 2 – 4",
-      "ta": "2 – 4 வாரம்"
+      "en": "Up to 1 day",
+      "si": "දින 1ක් දක්වා",
+      "ta": "1 நாள் வரை"
     }
   },
   "requiredDocuments": [
@@ -117,7 +117,7 @@
         "si": "ග්‍රාම නිලධාරීගෙන්, කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලයෙන් හෝ කුරුවිට ප්‍රාදේශීය ලේකම් වෙබ් අඩවියෙන් (බාගැනීම්) ලබාගත හැක.",
         "ta": "கிராம அலுவலர், குருவிட்ட பிரதேச செயலகம் அல்லது குருவிட்ட பிரதேச செயலக இணையத்தளத்தில் (பதிவிறக்கங்கள்) கிடைக்கும்."
       },
-      "aiCanPrefill": true,
+      "aiCanPrefill": false,
       "formId": "nce-elders-id-application"
     },
     {
@@ -152,21 +152,21 @@
     {
       "id": "gn-certification",
       "name": {
-        "en": "Grama Niladhari certification on the form (your residence, and low-income / Samurdhi / Mahapola status)",
-        "si": "ආකෘතියේම ග්‍රාම නිලධාරී සහතිකය (ඔබේ පදිංචිය සහ අඩු ආදායම්ලාභී / සමෘද්ධි / මහපොළ ලාභී බව)",
-        "ta": "படிவத்திலேயே கிராம அலுவலர் சான்றுப்படுத்தல் (உங்கள் வதிவிடம், குறைந்த வருமானம் / சமுர்த்தி / மகாபொல நிலை)"
+        "en": "Grama Niladhari certification on the form (your residence, and that you get public assistance or Samurdhi, or have a low income)",
+        "si": "ආකෘතියේම ග්‍රාම නිලධාරී සහතිකය (ඔබේ පදිංචිය, සහ ඔබ මහජනාධාර හෝ සමෘද්ධි ලබන, නැත්නම් අඩු ආදායම් ලබන බව)",
+        "ta": "படிவத்திலேயே கிராம அலுவலர் சான்றுப்படுத்தல் (உங்கள் வதிவிடம், நீங்கள் பொதுசன உதவி அல்லது சமுர்த்தி பெறுபவர், அல்லது குறைந்த வருமானமுள்ளவர் என்பது)"
       },
       "conditional": {
-        "en": "If you have no NIC yet, or if you are applying for the free low-income card",
-        "si": "ජාතික හැඳුනුම්පත තවම නැත්නම්, හෝ අඩු ආදායම්ලාභී (නොමිලේ) හැඳුනුම්පත සඳහා අයදුම් කරන්නේ නම්",
-        "ta": "தேசிய அடையாள அட்டை இன்னும் இல்லையெனில், அல்லது குறைந்த வருமான (இலவச) அட்டைக்கு விண்ணப்பித்தால்"
+        "en": "If you have no NIC yet (the form says so). The DS office may also ask your GN to confirm your income, so ask the Social Services unit first.",
+        "si": "ජාතික හැඳුනුම්පත තවම නැත්නම් (පෝරමයේ එසේ සඳහන්). ඔබේ ආදායම ගැන ග්‍රාම නිලධාරී සහතිකයක් ප්‍රාදේශීය ලේකම් කාර්යාලය ඉල්ලන්නත් පුළුවන්, ඒ නිසා මුලින්ම සමාජ සේවා අංශයෙන් අහන්න.",
+        "ta": "தேசிய அடையாள அட்டை இன்னும் இல்லையெனில் (படிவத்தில் அவ்வாறு உள்ளது). உங்கள் வருமானத்தை கிராம அலுவலர் உறுதிப்படுத்த வேண்டுமென பிரதேச செயலகம் கேட்கலாம், எனவே முதலில் சமூக சேவைகள் பிரிவில் கேளுங்கள்."
       }
     }
   ],
   "eligibility": {
-    "en": "Sri Lankan citizens who have completed 60 years of age. The free version of the card is for low-income, Samurdhi or Mahapola families.",
-    "si": "වයස අවුරුදු 60 සම්පූර්ණ කළ ශ්‍රී ලාංකික පුරවැසියන්. නොමිලේ හැඳුනුම්පත අඩු ආදායම්ලාභී, සමෘද්ධි හෝ මහපොළ ලාභී පවුල් සඳහායි.",
-    "ta": "60 வயதைப் பூர்த்தி செய்த இலங்கைப் பிரஜைகள். இலவச அட்டை குறைந்த வருமானம், சமுர்த்தி அல்லது மகாபொல குடும்பங்களுக்கானது."
+    "en": "Sri Lankan citizens who have completed 60 years of age. The free version of the card is for elders who get public assistance (Pin Padi) or Samurdhi, or who have a low income.",
+    "si": "වයස අවුරුදු 60 සම්පූර්ණ කළ ශ්‍රී ලාංකික පුරවැසියන්. නොමිලේ හැඳුනුම්පත මහජනාධාර හෝ සමෘද්ධි ලබන, නැත්නම් අඩු ආදායම් ලබන වැඩිහිටියන් සඳහායි.",
+    "ta": "60 வயதைப் பூர்த்தி செய்த இலங்கைப் பிரஜைகள். இலவச அட்டை பொதுசன உதவி அல்லது சமுர்த்தி பெறும், அல்லது குறைந்த வருமானமுள்ள முதியோருக்கானது."
   },
   "steps": [
     {
@@ -185,9 +185,9 @@
       "ta": "முழுப் பெயர், முதலெழுத்துகளுடன் பெயர், தொலைபேசி இலக்கம், முகவரி, பால், தொழில், தபால் அலுவலகம், பிறந்த திகதி, அடையாள அட்டை இலக்கம், கிராம அலுவலர் பிரிவு, பிரதேச செயலகப் பிரிவு, மாவட்டம் ஆகியவற்றை நிரப்புங்கள். பின்னர் திகதியிட்டு கையொப்பமிடுங்கள்."
     },
     {
-      "en": "If you have no NIC, or you want the free low-income card, ask your Grama Niladhari to fill and sign the GN part of the form.",
-      "si": "ජාතික හැඳුනුම්පත නැත්නම් හෝ නොමිලේ අඩු ආදායම්ලාභී හැඳුනුම්පත අවශ්‍ය නම්, ආකෘතියේ ග්‍රාම නිලධාරී කොටස පුරවා අත්සන් කරන ලෙස ග්‍රාම නිලධාරීගෙන් ඉල්ලන්න.",
-      "ta": "தேசிய அடையாள அட்டை இல்லையெனில் அல்லது இலவச குறைந்த வருமான அட்டை வேண்டுமெனில், படிவத்தின் கிராம அலுவலர் பகுதியை நிரப்பி கையொப்பமிடுமாறு கிராம அலுவலரிடம் கேளுங்கள்."
+      "en": "If you have no NIC, ask your Grama Niladhari to fill and sign the GN part of the form. Ask the Social Services unit whether they also need the GN to confirm your income.",
+      "si": "ජාතික හැඳුනුම්පත නැත්නම්, ආකෘතියේ ග්‍රාම නිලධාරී කොටස පුරවා අත්සන් කරන ලෙස ග්‍රාම නිලධාරීගෙන් ඉල්ලන්න. ඔබේ ආදායම ගැන ග්‍රාම නිලධාරී සහතිකයක් ඕනද කියා සමාජ සේවා අංශයෙන් අහන්න.",
+      "ta": "தேசிய அடையாள அட்டை இல்லையெனில், படிவத்தின் கிராம அலுவலர் பகுதியை நிரப்பி கையொப்பமிடுமாறு கிராம அலுவலரிடம் கேளுங்கள். உங்கள் வருமானத்தை கிராம அலுவலர் உறுதிப்படுத்த வேண்டுமா என சமூக சேவைகள் பிரிவில் கேளுங்கள்."
     },
     {
       "en": "Hand in the form with your NIC and one passport-size photo to the Social Services Officer or Elders' Rights Promotion Assistant at the Kuruwita DS office.",
@@ -235,6 +235,15 @@
       "kind": "website",
       "publisher": "mrds.gov.lk (Ministry page for the National Secretariat for Elders)",
       "retrievedAt": "2026-11-24"
+    },
+    {
+      "id": "kuruwita-ds-citizen-charter",
+      "title": "Citizen Charter - Kuruwita Divisional Secretariat (පුරවැසි ප්‍රඥප්තිය - කුරුවිට ප්‍රාදේශීය ලේකම් කාර්යාලය)",
+      "url": "http://kuruvita.ds.gov.lk/images/_.pdf",
+      "kind": "office_notice",
+      "section": "p.2 DS service 19 (issuing senior citizen identity cards, 1 day)",
+      "publisher": "Divisional Secretariat, Kuruwita",
+      "retrievedAt": "2026-11-29"
     }
   ],
   "fieldSources": {
@@ -242,7 +251,7 @@
       "kuruwita-ds-elders-id-form"
     ],
     "processingTime": [
-      "welipitiya-ds-social-welfare"
+      "kuruwita-ds-citizen-charter"
     ],
     "officeFlow": [
       "kuruwita-ds-elders-id-form",
@@ -271,7 +280,7 @@
     "status": "approved",
     "sourceRef": "kuruwita-ds-elders-id-form",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }
