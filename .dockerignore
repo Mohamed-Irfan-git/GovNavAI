@@ -17,6 +17,7 @@
 **/firebase-adminsdk*.json
 **/*credentials*.json
 .firebaserc
+.firebase/
 
 # --- VCS, editors, agent tooling ------------------------------------------
 .git
