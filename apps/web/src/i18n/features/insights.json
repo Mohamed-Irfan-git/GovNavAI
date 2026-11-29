@@ -1,7 +1,7 @@
 {
   "en": {
     "intro": "What citizens ask, where the knowledge base falls short, and whether people get it done on their first visit.",
-    "privacy": "All counts are anonymous. No names, NIC numbers, phone numbers or session ids are stored.",
+    "privacy": "Counts are anonymous and session ids are never stored. We keep the text of a few declined questions with NIC, phone and other numbers removed, but a name someone typed into a question may still be there.",
     "window": "Time window",
     "days": "Last {n} days",
     "range": "{since} to {until}, Sri Lanka dates",
@@ -82,7 +82,7 @@
   },
   "si": {
     "intro": "පුරවැසියන් අහන දේ, දැනුම් පදනමේ අඩුපාඩු, සහ පළමු වතාවෙම වැඩේ හරි යනවද කියන එක මෙතනින් බලන්න.",
-    "privacy": "සියලු ගණන් නිර්නාමිකයි. නම්, හැඳුනුම්පත් අංක, දුරකථන අංක හෝ සැසි හැඳුනුම් ගබඩා කරන්නේ නැහැ.",
+    "privacy": "ගණන් නිර්නාමිකයි, සැසි හැඳුනුම් කවදාවත් ගබඩා කරන්නේ නැහැ. උත්තර දෙන්න බැරි වුණ ප්‍රශ්න කිහිපයක වචන අපි තියාගන්නවා, හැඳුනුම්පත්, දුරකථන වගේ අංක අයින් කරලා. ඒත් කෙනෙක් ප්‍රශ්නයට නමක් ලිව්වොත් ඒක තවම එතන තියෙන්න පුළුවන්.",
     "window": "කාල පරාසය",
     "days": "පසුගිය දින {n}",
     "range": "{since} සිට {until} දක්වා, ශ්‍රී ලංකා දින",
@@ -163,7 +163,7 @@
   },
   "ta": {
     "intro": "மக்கள் என்ன கேட்கிறார்கள், அறிவுத் தளத்தில் எங்கே குறை இருக்கிறது, முதல் தடவையிலேயே வேலை முடிகிறதா என்பதை இங்கே பாருங்கள்.",
-    "privacy": "எல்லா எண்ணிக்கைகளும் அநாமதேயமானவை. பெயர், அடையாள அட்டை இலக்கம், தொலைபேசி இலக்கம், அமர்வு அடையாளம் எதுவும் சேமிக்கப்படுவதில்லை.",
+    "privacy": "எண்ணிக்கைகள் அநாமதேயமானவை, அமர்வு அடையாளம் ஒருபோதும் சேமிக்கப்படுவதில்லை. பதில் சொல்ல முடியாத சில கேள்விகளின் வாசகத்தை, அடையாள அட்டை, தொலைபேசி போன்ற இலக்கங்களை நீக்கிவிட்டு வைத்திருக்கிறோம். ஆனால் யாராவது கேள்வியில் பெயரை எழுதியிருந்தால் அது அப்படியே இருக்கக்கூடும்.",
     "window": "கால அளவு",
     "days": "கடந்த {n} நாட்கள்",
     "range": "{since} முதல் {until} வரை, இலங்கை தேதிகள்",

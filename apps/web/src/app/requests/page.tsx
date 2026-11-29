@@ -72,7 +72,6 @@ export default function RequestsPage() {
             <li key={r.id} className="space-y-2">
               <Link
                 href={`/procedures/${r.procedureId}`}
-                aria-label={t("feedback.openRequest", { name })}
                 className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line hover:ring-primary/40"
               >
                 <span className="min-w-0">

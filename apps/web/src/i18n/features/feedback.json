@@ -25,8 +25,7 @@
     "updated": "Last updated {date}",
     "documents": "{done} of {total} documents ready",
     "outcomeSuccess": "Done on the first visit",
-    "outcomeReturn": "Needed another visit",
-    "openRequest": "Open {name}"
+    "outcomeReturn": "Needed another visit"
   },
   "si": {
     "title": "ඔබේ කාර්යාල ගමන කොහොමද ගියේ?",
@@ -54,8 +53,7 @@
     "updated": "අන්තිමට වෙනස් කළේ {date}",
     "documents": "ලියවිලි {total}න් {done}ක් සූදානම්",
     "outcomeSuccess": "පළමු වතාවෙම හරි ගියා",
-    "outcomeReturn": "ආයෙත් යන්න වුණා",
-    "openRequest": "{name} විවෘත කරන්න"
+    "outcomeReturn": "ආයෙත් යන්න වුණා"
   },
   "ta": {
     "title": "அலுவலகம் போனது எப்படி இருந்தது?",
@@ -83,7 +81,6 @@
     "updated": "கடைசியாக மாற்றியது {date}",
     "documents": "{total} ஆவணங்களில் {done} தயார்",
     "outcomeSuccess": "முதல் தடவையிலேயே முடிந்தது",
-    "outcomeReturn": "மீண்டும் போக வேண்டியிருந்தது",
-    "openRequest": "{name} திறக்கவும்"
+    "outcomeReturn": "மீண்டும் போக வேண்டியிருந்தது"
   }
 }
