@@ -24,12 +24,21 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 from govnav_agents.retrieval.embeddings import Embedder, NgramEmbedder
-from govnav_agents.retrieval.text import follow_up_tokens, tokens
+from govnav_agents.retrieval.text import (
+    content_words,
+    fold_word,
+    follow_up_tokens,
+    tokens,
+    words,
+    words_match,
+)
 from govnav_agents.schemas import Procedure
 
 log = logging.getLogger(__name__)
 
 RRF_K = 60
+# Above this share of unseen words a message is about something our records don't cover.
+NOVELTY_LIMIT = 0.34
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +77,8 @@ class Hit:
     lexical: float
     best_view: str
     rank: int = 0
+    anchored: bool = False
+    """The message has a distinctive word for this procedure (not just shared or follow-up words)."""
 
 
 @dataclass(slots=True)
@@ -78,6 +89,19 @@ class SearchResult:
     novelty: float = 0.0
     """Share of the query's words found in NO verified record (0 = all known, 1 = all unknown)."""
     notes: list[str] = field(default_factory=list)
+    anchors: frozenset[str] = frozenset()
+    """Procedures the message names through a distinctive word."""
+    unknown: tuple[str, ...] = ()
+    """Content words no record uses ("passport"): the message may be about another service."""
+
+    @property
+    def generic(self) -> bool:
+        """Made only of known words, none of which points at a particular procedure.
+
+        "how much does it cost?" or "I need a certificate" fit every record about equally, so
+        retrieval scores alone must not pick one: it is a follow-up or needs a clarification.
+        """
+        return not self.anchors and not self.unknown and self.novelty < NOVELTY_LIMIT
 
     @property
     def top(self) -> Hit | None:
@@ -143,6 +167,16 @@ class HybridRetriever:
         self._idf = {t: math.log((n + 1) / (c + 0.5)) for t, c in df.items()}
         self._idf_unseen = math.log((n + 1) / 0.5)
         self._follow_up = follow_up_tokens()
+        # Whole words per procedure, for anchors. A word is distinctive when at most a third
+        # of the procedures use it ("birth", "pension"), not "certificate" or "copy".
+        self._word_procs: dict[str, set[str]] = {}
+        for v in self.views:
+            for w in words(v.text):
+                self._word_procs.setdefault(fold_word(w), set()).add(v.procedure_id)
+        self._words_by_initial: dict[str, list[str]] = {}
+        for w in self._word_procs:
+            self._words_by_initial.setdefault(w[0], []).append(w)
+        self._anchor_limit = max(1, min(3, n - 1))
         self._bm25 = BM25Okapi(self._view_tokens)
         t0 = time.perf_counter()
         self._matrix = self.embedder.embed([v.text for v in self.views], "RETRIEVAL_DOCUMENT")
@@ -177,6 +211,28 @@ class HybridRetriever:
             best[pid] = max(best.get(pid, 0.0), cov)
         return best
 
+    def _procedures_for_word(self, word: str) -> set[str]:
+        exact = self._word_procs.get(word)
+        if exact is not None:
+            return exact
+        found: set[str] = set()
+        for known in self._words_by_initial.get(word[0], ()):
+            if words_match(word, known):
+                found |= self._word_procs[known]
+        return found
+
+    def anchors(self, query: str) -> tuple[frozenset[str], tuple[str, ...]]:
+        """Procedures named by a distinctive word of the query, and the words no record uses."""
+        named: set[str] = set()
+        unknown: list[str] = []
+        for word in content_words(query):
+            procs = self._procedures_for_word(word)
+            if not procs:
+                unknown.append(word)
+            elif len(procs) <= self._anchor_limit:
+                named |= procs
+        return frozenset(named), tuple(unknown)
+
     def search(self, query: str, k: int = 5) -> SearchResult:
         t0 = time.perf_counter()
         q_tokens = tokens(query)
@@ -186,6 +242,7 @@ class HybridRetriever:
         dense_best = self._per_procedure_max(self._matrix @ qv)
         bm25_best = self._per_procedure_max(np.asarray(self._bm25.get_scores(q_tokens)))
         coverage = self._coverage(q_tokens)
+        anchors, unknown = self.anchors(query)
         if not q_tokens:
             notes.append("query has no indexable tokens")
 
@@ -210,11 +267,13 @@ class HybridRetriever:
                     dense=round(d_sim, 4),
                     lexical=round(l_conf, 4),
                     best_view=self.views[d_idx].text,
+                    anchored=pid in anchors,
                 )
             )
         hits.sort(key=lambda h: (h.rrf, h.confidence), reverse=True)
-        # Re-order the head by confidence so the most certain match leads when RRF ties.
-        hits = sorted(hits[:k], key=lambda h: h.confidence, reverse=True)
+        # Re-order the head: a procedure the message actually names leads, then the most
+        # certain match. Shared words ("certificate", "fee") must not outrank a named one.
+        hits = sorted(hits[:k], key=lambda h: (h.anchored, h.confidence), reverse=True)
         for i, h in enumerate(hits):
             h.rank = i + 1
         return SearchResult(
@@ -223,6 +282,8 @@ class HybridRetriever:
             embedder=self.embedder.model_id,
             novelty=self.novelty(q_tokens),
             notes=notes,
+            anchors=anchors,
+            unknown=unknown,
         )
 
     def novelty(self, q_tokens: list[str]) -> float:

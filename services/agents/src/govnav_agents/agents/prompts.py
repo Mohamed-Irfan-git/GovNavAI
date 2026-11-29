@@ -27,6 +27,9 @@ Rules
   Tanglish, "en" for English.
 - procedureId MUST be one of the candidate ids in the payload, or null. Never invent one.
   If the citizen is clearly continuing about `current_procedure`, you may choose it.
+  A candidate with "anchored": true is named by a distinctive word in the message. If no
+  candidate is anchored, the message names no procedure: it is a follow-up about
+  `current_procedure`, or, with none in view, too general to answer (use confidence < 0.5).
 - intent:
   procedure_info - wants to know how to get something;
   checklist - asks what documents to bring;

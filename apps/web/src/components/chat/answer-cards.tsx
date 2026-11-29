@@ -33,17 +33,11 @@ import type { Lang, MessageKey } from "@/i18n/dictionaries";
 import { checklistPreview, directionsUrl, extraTip, formatKm, telHref } from "@/lib/answer";
 import { cn } from "@/lib/cn";
 import { isOpenNow } from "@/lib/hours";
-
-function formatDate(iso: string | null | undefined, lang: Lang): string | null {
-  if (!iso) return null;
-  const d = new Date(`${iso}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(lang === "en" ? "en-GB" : `${lang}-LK`, { year: "numeric", month: "short", day: "numeric" });
-}
+import { formatSlDate } from "@/lib/sl";
 
 export function SourceChip({ source }: { source: AnswerCardT["source"] }) {
-  const { t, lang } = useI18n();
-  const date = formatDate(source.verifiedAt, lang);
+  const { t } = useI18n();
+  const date = source.verifiedAt ? formatSlDate(source.verifiedAt) : null;
   return (
     <div className="rounded-xl bg-green/8 p-3 text-sm ring-1 ring-green/20">
       <div className="flex items-start gap-2 text-green">
