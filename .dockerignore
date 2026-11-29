@@ -1,0 +1,78 @@
+# Build context for both images is the repo root:
+#   docker build -f services/agents/Dockerfile .
+#   docker build -f apps/web/Dockerfile .
+# Everything below stays out of the context, so it can never reach an image layer.
+# Each Dockerfile also COPYs only the paths it needs.
+
+# --- Secrets: never in a build context ------------------------------------
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+**/service-account*.json
+**/firebase-adminsdk*.json
+**/*credentials*.json
+.firebaserc
+
+# --- VCS, editors, agent tooling ------------------------------------------
+.git
+.gitattributes
+.github
+.claude
+.idea
+.vscode
+**/.DS_Store
+**/Thumbs.db
+
+# --- Host-built dependencies and caches (rebuilt inside the image) --------
+**/node_modules
+**/.pnpm-store
+**/.next
+**/out
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/playwright-report
+**/test-results
+apps/web/public/pdfjs
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+
+# --- Runtime state and key-derived caches (never baked in) ----------------
+services/agents/.runtime
+services/agents/.index
+evals/runs
+**/*.log
+
+# --- Not needed by either runtime ------------------------------------------
+docs
+resources
+evals
+infra
+scripts/deploy
+services/agents/tests
+data/research
+**/*.test.ts
+**/*.test.tsx
+**/Dockerfile
+**/*.dockerignore
+firebase.json
+firestore.rules
+firestore.indexes.json
+storage.rules
+.firebaserc.example
+.gcloudignore
+cloudbuild.yaml
+*.md

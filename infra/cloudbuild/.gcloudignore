@@ -1,0 +1,50 @@
+# What `gcloud builds submit` uploads from the repo root (scripts/deploy/deploy.sh passes
+# --ignore-file infra/cloudbuild/.gcloudignore). Keep in step with /.dockerignore: the
+# upload must never carry secrets, host-built dependencies or runtime caches.
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/service-account*.json
+**/firebase-adminsdk*.json
+**/*credentials*.json
+.firebaserc
+
+# VCS and tooling
+.git
+.github
+.claude
+.idea
+.vscode
+
+# Host-built dependencies and caches
+node_modules/
+.pnpm-store/
+.next/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+apps/web/public/pdfjs/
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Runtime state and key-derived caches
+services/agents/.runtime/
+services/agents/.index/
+evals/runs/
+*.log
+
+# Not needed to build either image
+docs/
+resources/
+evals/
+data/research/

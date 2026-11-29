@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// GovNavAI Cloud Storage rules: deny by default.
+//
+// Official form PDFs are served by the agent service (GET /v1/forms/{id}/blank.pdf),
+// which reads them with its service account (rules do not apply to it). Citizens'
+// NIC and bill photos are read in memory by the API and never stored, and filled
+// forms are streamed back with Cache-Control: no-store, so nothing personal is
+// written to a bucket.
+//
+// No client path is open. To serve blank official forms straight from the bucket
+// later, add a read-only block such as:
+//   match /forms/{formId}/official.pdf { allow read: if true; }
+// and never allow client writes: forms go live only through an officer's publish.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
