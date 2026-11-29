@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MessageKey } from "@/i18n/dictionaries";
 import { api, type ProcedureSummary } from "@/lib/api";
-import { checklistProgress, dismissedThisSession, LOCALES, shouldAskOutcome } from "@/lib/insights";
+import { formatSlDateTime } from "@/lib/editor";
+import { checklistProgress, dismissedThisSession, shouldAskOutcome } from "@/lib/insights";
 import { getPack, listRequests } from "@/lib/store";
 import { VisitQuestion } from "./visit-question";
 
@@ -48,7 +49,6 @@ export default function RequestsPage() {
     };
   }, []);
 
-  const locale = LOCALES[lang];
 
   function replace(next: CitizenRequest) {
     setRows((cur) => (cur ?? []).map((r) => (r.id === next.id ? next : r)));
@@ -80,7 +80,7 @@ export default function RequestsPage() {
                     {t(STATUS_LABEL[r.status ?? "exploring"])}
                   </span>
                   <span className="mt-0.5 block text-sm text-muted">
-                    {t("feedback.updated", { date: new Date(r.updatedAt).toLocaleDateString(locale) })}
+                    {t("feedback.updated", { date: formatSlDateTime(r.updatedAt) })}
                     {total > 0 && <> · {t("feedback.documents", { done, total })}</>}
                   </span>
                   {total > 0 && (
