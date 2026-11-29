@@ -33,9 +33,9 @@
     }
   ],
   "hoursNote": {
-    "en": "The Grama Niladhari meets the public at the office on Tuesday and Thursday (8.30 in the morning to 4.15 in the afternoon) and on Saturday morning (8.30 to 12.30). On Monday the officer works at the Divisional Secretariat, and the other days are for field visits. This is the national timetable, so please check with your Grama Niladhari before you go.",
-    "si": "ග්‍රාම නිලධාරී මහතා හෝ මහත්මිය අඟහරුවාදා සහ බ්‍රහස්පතින්දා (උදේ 8.30 සිට හවස 4.15 දක්වා) සහ සෙනසුරාදා උදේ (8.30 සිට දවල් 12.30 දක්වා) කාර්යාලයේදී ජනතාව හමුවෙනවා. සඳුදාට ප්‍රාදේශීය ලේකම් කාර්යාලයේ වැඩ කරනවා. අනෙක් දවස් ගම්මානවල ක්ෂේත්‍ර වැඩ සඳහායි. මේක රට පුරාම තියෙන පොදු කාලසටහන නිසා, යන්න කලින් ඔබේ ග්‍රාම නිලධාරීගෙන් අහලා බලන්න.",
-    "ta": "கிராம உத்தியோகத்தர் செவ்வாய் மற்றும் வியாழன் (காலை 8.30 முதல் மாலை 4.15 வரை), சனிக்கிழமை காலை (8.30 முதல் மதியம் 12.30 வரை) அலுவலகத்தில் பொதுமக்களைச் சந்திப்பார். திங்கட்கிழமை பிரதேச செயலகத்தில் கடமையாற்றுவார். மற்ற நாட்கள் களப் பணிக்கானவை. இது நாடு முழுவதற்குமான பொது நேர அட்டவணை, எனவே செல்லும் முன் உங்கள் கிராம உத்தியோகத்தரிடம் கேட்டு உறுதிப்படுத்துங்கள்."
+    "en": "The Grama Niladhari meets the public at the office on Tuesday and Thursday (8.30 in the morning to 4.15 in the afternoon) and on Saturday morning (8.30 to 12.30). On Monday the officer works as the Divisional Secretariat needs. Of the other days, two are for field visits and one is the officer's day off. This is the national timetable, so please check with your Grama Niladhari before you go.",
+    "si": "ග්‍රාම නිලධාරී මහතා හෝ මහත්මිය අඟහරුවාදා සහ බ්‍රහස්පතින්දා (උදේ 8.30 සිට හවස 4.15 දක්වා) සහ සෙනසුරාදා උදේ (8.30 සිට දවල් 12.30 දක්වා) කාර්යාලයේදී ජනතාව හමුවෙනවා. සඳුදාට ප්‍රාදේශීය ලේකම් කාර්යාලයේ අවශ්‍යතා අනුව වැඩ කරනවා. අනෙක් දවස් තුනෙන් දෙකක් ගම්මානවල ක්ෂේත්‍ර වැඩ සඳහා, එකක් නිවාඩු දිනයක්. මේක රට පුරාම තියෙන පොදු කාලසටහන නිසා, යන්න කලින් ඔබේ ග්‍රාම නිලධාරීගෙන් අහලා බලන්න.",
+    "ta": "கிராம உத்தியோகத்தர் செவ்வாய் மற்றும் வியாழன் (காலை 8.30 முதல் மாலை 4.15 வரை), சனிக்கிழமை காலை (8.30 முதல் மதியம் 12.30 வரை) அலுவலகத்தில் பொதுமக்களைச் சந்திப்பார். திங்கட்கிழமை பிரதேச செயலகத்தின் தேவைக்கேற்ப கடமையாற்றுவார். மற்ற மூன்று நாட்களில் இரண்டு களப் பணிக்கும் ஒன்று விடுமுறைக்கும் உரியவை. இது நாடு முழுவதற்குமான பொது நேர அட்டவணை, எனவே செல்லும் முன் உங்கள் கிராம உத்தியோகத்தரிடம் கேட்டு உறுதிப்படுத்துங்கள்."
   },
   "handles": [
     "income-certificate",
@@ -90,7 +90,7 @@
     "status": "approved",
     "sourceRef": "kuruwita-ds-gn-list",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }

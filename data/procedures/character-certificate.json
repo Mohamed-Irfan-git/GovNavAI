@@ -78,9 +78,9 @@
     "amountLkr": null,
     "isFree": true,
     "text": {
-      "en": "Free (no fee is listed)",
-      "si": "නොමිලේ (ගාස්තුවක් සඳහන් කර නැත)",
-      "ta": "இலவசம் (கட்டணம் எதுவும் குறிப்பிடப்படவில்லை)"
+      "en": "No fee is listed in the Kuruwita Citizen Charter. GN certificates are normally free, but ask your Grama Niladhari.",
+      "si": "කුරුවිට පුරවැසි ප්‍රඥප්තියේ ගාස්තුවක් සඳහන් කර නැහැ. ග්‍රාම නිලධාරී සහතික සාමාන්‍යයෙන් නොමිලේ, නමුත් ඔබේ ග්‍රාම නිලධාරීගෙන් අහලා බලන්න.",
+      "ta": "குருவிட்ட பிரஜைகள் சாசனத்தில் கட்டணம் எதுவும் குறிப்பிடப்படவில்லை. கிராம உத்தியோகத்தர் சான்றிதழ்கள் பொதுவாக இலவசம், ஆனாலும் உங்கள் கிராம உத்தியோகத்தரிடம் கேட்டுக்கொள்ளுங்கள்."
     },
     "short": {
       "en": "Free",
@@ -177,14 +177,12 @@
       "ta": "கிராம உத்தியோகத்தர் கையொப்பமிட்டு உத்தியோகபூர்வ முத்திரையும் பெயர் முத்திரையும் இடுவார். பெயர், அடையாள அட்டை இலக்கம், முகவரி சரியா எனப் பாருங்கள்."
     },
     {
-      "en": "For use abroad: the Foreign Ministry can confirm only where you live and who depends on you, not your character. For that, the GN certificate must be on form DS 4 with the DS office stamp, so visit the Divisional Secretariat too.",
-      "si": "විදේශයක භාවිතයට නම්: විදේශ කටයුතු අමාත්‍යාංශයට සහතික කළ හැක්කේ ඔබ පදිංචි තැන සහ ඔබ මත යැපෙන අය ගැන පමණයි, චරිතය ගැන නොවෙයි. ඒ සඳහා ග්‍රාම නිලධාරී සහතිකය DS 4 පෝරමයේ තිබිය යුතු අතර ප්‍රාදේශීය ලේකම් කාර්යාල මුද්‍රාවත් ඕනේ. ඒ නිසා ප්‍රාදේශීය ලේකම් කාර්යාලයටත් යන්න.",
-      "ta": "வெளிநாட்டுப் பயன்பாட்டுக்கு: வெளிநாட்டு அலுவல்கள் அமைச்சு நீங்கள் வசிக்கும் இடத்தையும் உங்களைச் சார்ந்திருப்பவர்களையும் மட்டுமே உறுதிப்படுத்தும், நன்னடத்தையை அல்ல. அதற்கு கிராம உத்தியோகத்தர் சான்றிதழ் DS 4 படிவத்தில் பிரதேச செயலக முத்திரையுடன் இருக்க வேண்டும், எனவே பிரதேச செயலகத்துக்கும் செல்லுங்கள்."
+      "en": "For use abroad: the Foreign Ministry attests GN certificates for where you live and who depends on you. Its page does not mention character. The GN certificate must be on form DS 4 with the GN's name stamp and the DS office stamp, so visit the Divisional Secretariat too.",
+      "si": "විදේශයක භාවිතයට නම්: විදේශ කටයුතු අමාත්‍යාංශය ග්‍රාම නිලධාරී සහතික සහතික කරන්නේ ඔබ පදිංචි තැන සහ ඔබ මත යැපෙන අය ගැනයි. ඔවුන්ගේ පිටුවේ චරිතය ගැන සඳහන් නැහැ. සහතිකය DS 4 පෝරමයේ තිබිය යුතු අතර ග්‍රාම නිලධාරීගේ නාම මුද්‍රාවත් ප්‍රාදේශීය ලේකම් කාර්යාල මුද්‍රාවත් ඕනේ. ඒ නිසා ප්‍රාදේශීය ලේකම් කාර්යාලයටත් යන්න.",
+      "ta": "வெளிநாட்டுப் பயன்பாட்டுக்கு: வெளிநாட்டு அலுவல்கள் அமைச்சு கிராம உத்தியோகத்தர் சான்றிதழ்களை வதிவிடம், உங்களைச் சார்ந்திருப்பவர்கள் பற்றிச் சான்றுப்படுத்தும். அவர்களின் பக்கத்தில் நன்னடத்தை பற்றிக் குறிப்பிடப்படவில்லை. சான்றிதழ் DS 4 படிவத்தில் கிராம உத்தியோகத்தரின் பெயர் முத்திரையுடனும் பிரதேச செயலக முத்திரையுடனும் இருக்க வேண்டும், எனவே பிரதேச செயலகத்துக்கும் செல்லுங்கள்."
     }
   ],
-  "formIds": [
-    "ds4-gn-residence-character-certificate"
-  ],
+  "formIds": [],
   "sources": [
     {
       "id": "kuruwita-ds-citizen-charter",
@@ -243,10 +241,6 @@
       "nivithigala-ds-residence-checklist",
       "mfa-gn-certificates"
     ],
-    "formIds": [
-      "mfa-gn-certificates",
-      "sundaytimes-ds-signature-2020"
-    ],
     "summary": [
       "kuruwita-ds-citizen-charter",
       "sundaytimes-ds-signature-2020"
@@ -256,7 +250,7 @@
     "status": "approved",
     "sourceRef": "kuruwita-ds-citizen-charter",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }
