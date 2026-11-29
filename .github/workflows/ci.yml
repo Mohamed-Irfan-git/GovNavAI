@@ -1,0 +1,135 @@
+# GovNavAI CI. Runs fully offline (GOVNAV_LLM_MODE=offline): no secrets, no cloud calls.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOVNAV_LLM_MODE: offline
+  UV_VERSION: "0.12.5"
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "22"
+
+jobs:
+  web:
+    name: Web (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version comes from package.json "packageManager"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @govnav/web test
+      - name: Build
+        run: pnpm --filter @govnav/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_AGENT_API_URL: http://localhost:8787
+
+  agents:
+    name: Agents (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/agents
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0 # setup-uv publishes exact tags only
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/agents/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest -q -p no:warnings
+
+  evals:
+    name: Evals (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: astral-sh/setup-uv@v10.4.0 # setup-uv publishes exact tags only
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/agents/uv.lock
+      - run: uv sync --frozen
+        working-directory: services/agents
+      - run: pnpm evals --mode offline
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evals-report
+          path: |
+            evals/REPORT.md
+            evals/results-offline.json
+          if-no-files-found: warn
+
+  docker:
+    name: Docker build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: agents
+            dockerfile: services/agents/Dockerfile
+          - image: web
+            dockerfile: apps/web/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build ${{ matrix.image }} (no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          load: true
+          tags: govnav-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Smoke test the agent image (offline mode)
+        if: matrix.image == 'agents'
+        run: |
+          docker run -d --name agents -p 8080:8080 -e GOVNAV_LLM_MODE=offline govnav-agents:ci
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 2; done
+          curl -fsS -X POST http://127.0.0.1:8080/v1/ask -H 'content-type: application/json' \
+            -d '{"message":"How do I get a copy of my birth certificate?","uiLanguage":"en"}' | grep -q '"kind":"answer"'
+          curl -fsS -o filled.pdf -X POST \
+            http://127.0.0.1:8080/v1/forms/imbulpe-ds-income-certificate-request/fill \
+            -H 'content-type: application/json' -d '{"values":{"employment-income":"Rs 45,000"}}'
+          head -c 5 filled.pdf | grep -q '%PDF-'
+      - name: Smoke test the web image
+        if: matrix.image == 'web'
+        run: |
+          docker run -d --name web -p 8080:8080 govnav-web:ci
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          curl -fsS -o /dev/null -b govnav-lang=si http://127.0.0.1:8080/offices
+      - name: Container logs
+        if: always()
+        run: docker logs ${{ matrix.image }} 2>&1 | tail -n 50 || true

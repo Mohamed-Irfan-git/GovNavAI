@@ -27,13 +27,13 @@
         4
       ],
       "open": "08:30",
-      "close": "16:15"
+      "close": "15:45"
     }
   ],
   "hoursNote": {
-    "en": "Usually open on weekdays from 8.30 in the morning to 4.15 in the afternoon. These are the normal government office hours. This office has not published its own hours, so please phone before you travel.",
-    "si": "සාමාන්‍යයෙන් සතියේ දිනවල උදේ 8.30 සිට හවස 4.15 දක්වා විවෘතයි. මේවා සාමාන්‍ය රජයේ කාර්යාල වේලාවන්. මේ කාර්යාලය තමන්ගේම වේලාවන් ප්‍රකාශ කර නැති නිසා, යන්න කලින් කරුණාකර දුරකථනයෙන් අහලා බලන්න.",
-    "ta": "பொதுவாக வார நாட்களில் காலை 8.30 முதல் மாலை 4.15 வரை திறந்திருக்கும். இவை வழக்கமான அரச அலுவலக நேரங்கள். இந்த அலுவலகம் தனது நேரங்களை வெளியிடவில்லை, எனவே புறப்படும் முன் தொலைபேசியில் கேட்டுக்கொள்ளுங்கள்."
+    "en": "Open on weekdays from 8.30 in the morning to 3.45 in the afternoon. The cash counter closes at 3.00 in the afternoon. Closed on Saturdays, Sundays and public holidays. These are the hours the Registrar General's Department gives for all Land Registries; please phone before you travel.",
+    "si": "සතියේ දිනවල උදේ 8.30 සිට හවස 3.45 දක්වා විවෘතයි. මුදල් කවුන්ටරය හවස 3.00ට වැසේ. සෙනසුරාදා, ඉරිදා සහ රජයේ නිවාඩු දිනවල වසා ඇත. මේවා රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව සියලු ඉඩම් රෙජිස්ට්‍රාර් කාර්යාල සඳහා දක්වන වේලාවන්ය; යන්න කලින් කරුණාකර දුරකථනයෙන් අහලා බලන්න.",
+    "ta": "வார நாட்களில் காலை 8.30 முதல் மாலை 3.45 வரை திறந்திருக்கும். காசுக் கருமபீடம் மாலை 3.00க்கு மூடப்படும். சனி, ஞாயிறு மற்றும் பொது விடுமுறை நாட்களில் மூடப்பட்டிருக்கும். இவை பதிவாளர் நாயகம் திணைக்களம் எல்லாக் காணிப் பதிவகங்களுக்கும் அறிவித்துள்ள நேரங்கள்; புறப்படும் முன் தொலைபேசியில் கேட்டுக்கொள்ளுங்கள்."
   },
   "handles": [
     "land-deed-extract"
@@ -84,13 +84,21 @@
       "kind": "website",
       "publisher": "Department for Registration of Persons",
       "retrievedAt": "2026-11-24"
+    },
+    {
+      "id": "rgd-extract-service",
+      "title": "Obtaining a certified copy of a land record (extract copies) – Registrar General's Department",
+      "url": "https://www.rgd.gov.lk/web/index.php/en/services/document-land-registration/movable-and-immovable-properties/obtaining-a-certified-copy-of-a-land-record-extract-copies1",
+      "kind": "website",
+      "publisher": "Registrar General's Department",
+      "retrievedAt": "2026-11-29"
     }
   ],
   "verification": {
     "status": "approved",
     "sourceRef": "ratnapura-district-contact-si",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }

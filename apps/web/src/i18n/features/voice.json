@@ -1,5 +1,83 @@
 {
-  "en": {},
-  "si": {},
-  "ta": {}
+  "en": {
+    "speak": "Speak your question",
+    "stop": "Stop and use what I said",
+    "cancel": "Cancel",
+    "starting": "Getting the microphone ready…",
+    "listening": "Listening… speak now",
+    "transcribing": "Writing down what you said…",
+    "heard": "Heard so far",
+    "check": "Check the words, then press send.",
+    "notStored": "Audio is not stored.",
+    "limit": "Stops by itself after {seconds} seconds.",
+    "unsupported": "Voice input isn't available in this browser. Please type your question.",
+    "unsupportedLang": "Voice input isn't available for this language here. Please type your question, or try another language.",
+    "dismiss": "Close",
+    "errors": {
+      "mic_denied": "The microphone is not allowed. Allow it in your browser settings, or type your question.",
+      "no_mic": "No microphone was found. Please type your question.",
+      "no_speech": "We didn't hear anything. Tap the mic and try again.",
+      "busy": "Please wait a moment and try again.",
+      "too_long": "That was a bit long. Please say it again more briefly.",
+      "failed": "Voice didn't work this time. Tap the mic to try again.",
+      "unsupported": "Voice input isn't available in this browser. Please type your question.",
+      "lang_unsupported": "Voice input isn't available for this language here. Please type your question, or try another language."
+    },
+    "readFailed": "Couldn't read this answer aloud right now. Please read it on screen, or try again.",
+    "readUnavailable": "Read-aloud is not available in this language on this device yet."
+  },
+  "si": {
+    "speak": "ඔබේ ප්‍රශ්නය කියන්න",
+    "stop": "නවත්වලා, කිව්ව දේ ගන්න",
+    "cancel": "එපා",
+    "starting": "මයික් එක සූදානම් කරනවා…",
+    "listening": "අහගෙන ඉන්නවා… දැන් කියන්න",
+    "transcribing": "ඔබ කිව්ව දේ ලියාගන්නවා…",
+    "heard": "මෙතෙක් ඇහුණු දේ",
+    "check": "වචන හරිද කියලා බලලා, යවන්න ඔබන්න.",
+    "notStored": "ඔබේ හඬ අපි තියාගන්නේ නැහැ.",
+    "limit": "තත්පර {seconds}කින් ඉබේම නවතිනවා.",
+    "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
+    "unsupportedLang": "මෙතන මේ භාෂාවෙන් හඬින් අහන්න බැහැ. ප්‍රශ්නය ටයිප් කරන්න, නැත්නම් වෙන භාෂාවකින් උත්සාහ කරන්න.",
+    "dismiss": "වහන්න",
+    "errors": {
+      "mic_denied": "මයික් එකට අවසර දීලා නැහැ. බ්‍රවුසරයේ සැකසුම්වලින් අවසර දෙන්න, නැත්නම් ප්‍රශ්නය ටයිප් කරන්න.",
+      "no_mic": "මයික් එකක් හම්බුණේ නැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
+      "no_speech": "අපිට මුකුත් ඇහුණේ නැහැ. මයික් එක ඔබලා ආයෙත් කියන්න.",
+      "busy": "පොඩ්ඩක් ඉඳලා ආයෙත් උත්සාහ කරන්න.",
+      "too_long": "ඒක ටිකක් දිගයි. කෙටියෙන් ආයෙත් කියන්න.",
+      "failed": "මේ පාර හඬ වැඩ කළේ නැහැ. මයික් එක ඔබලා ආයෙත් උත්සාහ කරන්න.",
+      "unsupported": "මේ බ්‍රවුසරයෙන් හඬින් අහන්න බැහැ. කරුණාකර ප්‍රශ්නය ටයිප් කරන්න.",
+      "lang_unsupported": "මෙතන මේ භාෂාවෙන් හඬින් අහන්න බැහැ. ප්‍රශ්නය ටයිප් කරන්න, නැත්නම් වෙන භාෂාවකින් උත්සාහ කරන්න."
+    },
+    "readFailed": "දැන් මේ පිළිතුර කියවලා දෙන්න බැරි වුණා. තිරයෙන් කියවන්න, නැත්නම් ආයෙත් උත්සාහ කරන්න.",
+    "readUnavailable": "මේ උපාංගයේ මෙම භාෂාවෙන් හඬින් කියවීම තවම ලබා ගත නොහැක."
+  },
+  "ta": {
+    "speak": "உங்கள் கேள்வியைச் சொல்லுங்கள்",
+    "stop": "நிறுத்தி, சொன்னதை எடுத்துக்கொள்ளுங்கள்",
+    "cancel": "வேண்டாம்",
+    "starting": "மைக்கைத் தயார் செய்கிறோம்…",
+    "listening": "கேட்டுக்கொண்டிருக்கிறோம்… இப்போது பேசுங்கள்",
+    "transcribing": "நீங்கள் சொன்னதை எழுதுகிறோம்…",
+    "heard": "இதுவரை கேட்டது",
+    "check": "சொற்கள் சரியா என்று பார்த்துவிட்டு, அனுப்புங்கள்.",
+    "notStored": "உங்கள் குரலை நாங்கள் சேமிப்பதில்லை.",
+    "limit": "{seconds} வினாடிகளில் தானாக நின்றுவிடும்.",
+    "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+    "unsupportedLang": "இங்கே இந்த மொழியில் குரல் மூலம் கேட்க முடியாது. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது வேறு மொழியில் முயலுங்கள்.",
+    "dismiss": "மூடுங்கள்",
+    "errors": {
+      "mic_denied": "மைக்குக்கு அனுமதி இல்லை. உலாவி அமைப்புகளில் அனுமதி கொடுங்கள், அல்லது கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+      "no_mic": "மைக் எதுவும் கிடைக்கவில்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+      "no_speech": "எதுவும் கேட்கவில்லை. மைக்கைத் தொட்டு மீண்டும் சொல்லுங்கள்.",
+      "busy": "சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
+      "too_long": "அது கொஞ்சம் நீளமாக இருக்கிறது. சுருக்கமாக மீண்டும் சொல்லுங்கள்.",
+      "failed": "இந்த முறை குரல் வேலை செய்யவில்லை. மைக்கைத் தொட்டு மீண்டும் முயலுங்கள்.",
+      "unsupported": "இந்த உலாவியில் குரல் மூலம் கேட்க முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+      "lang_unsupported": "இங்கே இந்த மொழியில் குரல் மூலம் கேட்க முடியாது. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது வேறு மொழியில் முயலுங்கள்."
+    },
+    "readFailed": "இப்போது இந்தப் பதிலை வாசித்துக் காட்ட முடியவில்லை. திரையில் படியுங்கள், அல்லது மீண்டும் முயலுங்கள்.",
+    "readUnavailable": "இந்தச் சாதனத்தில் இந்த மொழியில் உரக்கப் படிக்கும் வசதி இன்னும் இல்லை."
+  }
 }

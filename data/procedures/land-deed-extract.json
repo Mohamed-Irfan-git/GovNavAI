@@ -84,9 +84,9 @@
     "amountLkr": 120,
     "isFree": false,
     "text": {
-      "en": "Rs 120 per extract (normal service). Rs 200 per extract (fast service). Pay in cash at the Land Registry, or pay into the Registrar General's Bank of Ceylon account and bring the receipt. Ask the registry which account number to use (the website and the printed form show different numbers).",
-      "si": "එක් උපුටනයකට රු. 120 (සාමාන්‍ය සේවාව). එක් උපුටනයකට රු. 200 (ඉක්මන් සේවාව). ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලයේ මුදලින් ගෙවන්න, නැත්නම් ලංකා බැංකුවේ රෙජිස්ට්‍රාර් ජනරාල්ගේ ගිණුමට බැර කර රිසිට්පත ගෙනෙන්න. කුමන ගිණුම් අංකයද කියා කාර්යාලයෙන් අසන්න (වෙබ් අඩවියේ සහ මුද්‍රිත ආකෘතියේ අංක වෙනස්).",
-      "ta": "ஒரு சாற்றுக்கு ரூ. 120 (சாதாரண சேவை). ஒரு சாற்றுக்கு ரூ. 200 (துரித சேவை). காணிப் பதிவகத்தில் பணமாகச் செலுத்துங்கள், அல்லது இலங்கை வங்கியில் பதிவாளர் நாயகத்தின் கணக்கில் வைப்பிலிட்டுப் பற்றுச்சீட்டைக் கொண்டுவாருங்கள். எந்தக் கணக்கு இலக்கம் என்று பதிவகத்தில் கேளுங்கள் (இணையத்தளத்திலும் அச்சிட்ட படிவத்திலும் வெவ்வேறு இலக்கங்கள் உள்ளன)."
+      "en": "Rs 120 per extract (normal service). Rs 200 per extract (fast service). Pay in cash at the Land Registry, or pay at any Bank of Ceylon branch into the Registrar General's account No. 7039827 (the number on the RGD website) and attach the receipt. The printed form shows an older number (7041650); if unsure, ask the registry.",
+      "si": "එක් උපුටනයකට රු. 120 (සාමාන්‍ය සේවාව). එක් උපුටනයකට රු. 200 (ඉක්මන් සේවාව). ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලයේ මුදලින් ගෙවන්න, නැත්නම් ඕනෑම ලංකා බැංකු ශාඛාවක රෙජිස්ට්‍රාර් ජනරාල්ගේ ගිණුම් අංක 7039827 (රෙජිස්ට්‍රාර් ජනරාල් වෙබ් අඩවියේ ඇති අංකය) ට බැර කර රිසිට්පත අමුණන්න. මුද්‍රිත ආකෘතියේ පැරණි අංකයක් (7041650) ඇත; සැක නම් කාර්යාලයෙන් අසන්න.",
+      "ta": "ஒரு சாற்றுக்கு ரூ. 120 (சாதாரண சேவை). ஒரு சாற்றுக்கு ரூ. 200 (துரித சேவை). காணிப் பதிவகத்தில் பணமாகச் செலுத்துங்கள், அல்லது எந்த இலங்கை வங்கிக் கிளையிலும் பதிவாளர் நாயகத்தின் கணக்கு இலக்கம் 7039827 (பதிவாளர் நாயகம் இணையத்தளத்தில் உள்ள இலக்கம்) இல் வைப்பிலிட்டுப் பற்றுச்சீட்டை இணையுங்கள். அச்சிட்ட படிவத்தில் பழைய இலக்கம் (7041650) உள்ளது; சந்தேகம் இருந்தால் பதிவகத்தில் கேளுங்கள்."
     },
     "short": {
       "en": "Rs 120 – 200",
@@ -140,9 +140,9 @@
         "ta": "காணி விவரங்கள்: மாவட்டம், கிராமம், காணியின் பெயர், விஸ்தீரணம், பிரிவு / புத்தகம் / பக்க இலக்கம்"
       },
       "note": {
-        "en": "You can usually find these on your deed or an old extract. If you don't know the folio number, first ask for a search of the land registers (Form A33(A)).",
-        "si": "සාමාන්‍යයෙන් මේවා ඔබේ ඔප්පුවේ හෝ පැරණි උපුටනයක ඇත. පත්‍ර අංකය නොදන්නේ නම් මුලින්ම ඉඩම් ලේඛන සෙවීමක් (A33(අ) ආකෘතිය) ඉල්ලන්න.",
-        "ta": "இவை பொதுவாக உங்கள் உறுதியில் அல்லது பழைய சாற்றில் இருக்கும். பக்க இலக்கம் தெரியாவிட்டால் முதலில் காணிப் பதிவேட்டுத் தேடலுக்கு (A33(அ) படிவம்) விண்ணப்பியுங்கள்."
+        "en": "You can usually find these on your deed or an old extract. If you don't know the folio number, first apply with Form A33(A) to search the land registers yourself (or through a notary) at the registry.",
+        "si": "සාමාන්‍යයෙන් මේවා ඔබේ ඔප්පුවේ හෝ පැරණි උපුටනයක ඇත. පත්‍ර අංකය නොදන්නේ නම්, කාර්යාලයේදී ඉඩම් ලේඛන ඔබම (නැත්නම් නොතාරිස්වරයෙකු ලවා) පරීක්ෂා කිරීමට මුලින්ම A33(අ) ආකෘතියෙන් ඉල්ලුම් කරන්න.",
+        "ta": "இவை பொதுவாக உங்கள் உறுதியில் அல்லது பழைய சாற்றில் இருக்கும். பக்க இலக்கம் தெரியாவிட்டால், பதிவகத்தில் காணிப் பதிவேடுகளை நீங்களே (அல்லது ஒரு நொத்தாரிசு மூலம்) பரிசீலனை செய்ய முதலில் A33(அ) படிவம் மூலம் விண்ணப்பியுங்கள்."
       },
       "formId": "rgd-a33a-land-register-search-application"
     },
@@ -211,9 +211,9 @@
       "ta": "காணி விவரங்களைக் கண்டறியுங்கள்: மாவட்டம், கிராமம், காணியின் பெயர், விஸ்தீரணம், பிரிவு / புத்தகம் / பக்க இலக்கம். உங்கள் உறுதியை அல்லது பழைய சாற்றைப் பாருங்கள்."
     },
     {
-      "en": "If you don't know the folio number, first fill Form A33(A) to ask the registry to search the land registers. It asks for the village, land name, extent, Korale, Pattu, GN division and DS division.",
-      "si": "පත්‍ර අංකය නොදන්නේ නම්, ඉඩම් ලේඛන සොයන ලෙස ඉල්ලා මුලින්ම A33(අ) ආකෘතිය පුරවන්න. එහි ගම, ඉඩමේ නම, ප්‍රමාණය, කෝරළය, පත්තුව, ග්‍රාම නිලධාරී වසම සහ ප්‍රාදේශීය ලේකම් කොට්ඨාසය ඉල්ලයි.",
-      "ta": "பக்க இலக்கம் தெரியாவிட்டால், காணிப் பதிவேடுகளைத் தேடுமாறு கேட்டு முதலில் A33(அ) படிவத்தை நிரப்புங்கள். அதில் கிராமம், காணியின் பெயர், விஸ்தீரணம், கோறளை, பற்று, கிராம அலுவலர் பிரிவு, பிரதேச செயலகப் பிரிவு கேட்கப்படும்."
+      "en": "If you don't know the folio number, first fill Form A33(A) to get permission to search the land registers and their indexes yourself (or have a notary do it) at the Land Registry. It asks for the village, land name, extent, Korale, Pattu, GN division and DS division, and the name and NIC number of the person who will search.",
+      "si": "පත්‍ර අංකය නොදන්නේ නම්, ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලයේදී ඉඩම් ලේඛන සහ ඒවායේ පටුන් ඔබම (නැත්නම් නොතාරිස්වරයෙකු ලවා) පරීක්ෂා කිරීමට අවසර ඉල්ලා මුලින්ම A33(අ) ආකෘතිය පුරවන්න. එහි ගම, ඉඩමේ නම, ප්‍රමාණය, කෝරළය, පත්තුව, ග්‍රාම නිලධාරී වසම, ප්‍රාදේශීය ලේකම් කොට්ඨාසය සහ පරීක්ෂා කරන අයගේ නම සහ ජාතික හැඳුනුම්පත් අංකය ඉල්ලයි.",
+      "ta": "பக்க இலக்கம் தெரியாவிட்டால், காணிப் பதிவகத்தில் காணிப் பதிவேடுகளையும் அவற்றின் சுட்டிகளையும் நீங்களே (அல்லது ஒரு நொத்தாரிசு மூலம்) பரிசீலனை செய்ய அனுமதி கேட்டு முதலில் A33(அ) படிவத்தை நிரப்புங்கள். அதில் கிராமம், காணியின் பெயர், விஸ்தீரணம், கோறளை, பற்று, கிராம அலுவலர் பிரிவு, பிரதேச செயலகப் பிரிவு, பரிசீலனை செய்பவரின் பெயர், தேசிய அடையாள அட்டை இலக்கம் கேட்கப்படும்."
     },
     {
       "en": "Fill Form A32(A). Use one form for each land. Write your name, address and NIC number, the land details, the reason (owner, agent, or court case) and the Division / Volume / Folio. Then sign and date it.",
@@ -338,7 +338,7 @@
     "status": "approved",
     "sourceRef": "rgd-extract-service",
     "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
-    "verifiedAt": "2026-11-24",
+    "verifiedAt": "2026-11-29",
     "demoData": true
   }
 }

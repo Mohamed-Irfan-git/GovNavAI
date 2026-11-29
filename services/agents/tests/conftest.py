@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,17 @@ def _procedure(pid: str, **over: Any) -> dict[str, Any]:
     return base
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_settings() -> Iterator[None]:
+    """Keep a developer's .env and shell variables (keys, officer token) out of every test."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setitem(Settings.model_config, "env_file", None)
+        for field in Settings.model_fields.values():
+            if field.alias:
+                mp.delenv(field.alias, raising=False)
+        yield
+
+
 @pytest.fixture(scope="session")
 def data_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("data")
@@ -127,3 +139,12 @@ def kb(data_dir: Path) -> LocalKnowledgeBase:
 def deps(kb: LocalKnowledgeBase) -> Deps:
     settings = Settings(GOVNAV_LLM_MODE="offline", GEMINI_API_KEY=None, GOVNAV_RETRIEVAL_THRESHOLD=0.45)
     return build_deps(settings, kb)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_runtime_dir(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """State the app writes while tests run (e.g. insights events) goes to a temp folder,
+    never the developer's ``.runtime/``."""
+    folder = tmp_path_factory.mktemp("runtime")
+    monkeypatch.setattr("govnav_agents.paths.RUNTIME_DIR", folder)
+    return folder

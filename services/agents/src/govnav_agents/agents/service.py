@@ -6,10 +6,12 @@ import logging
 import uuid
 from typing import Any
 
+from google.adk.agents.run_config import RunConfig
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
+from govnav_agents.agents.delegates import S_NEAR, with_distances
 from govnav_agents.agents.deps import Deps
 from govnav_agents.agents.root import S_CARD, S_CURRENT, S_META, S_TRACE, GovNavRoot
 from govnav_agents.schemas import AskRequest, AskResponse
@@ -17,6 +19,9 @@ from govnav_agents.schemas import AskRequest, AskResponse
 log = logging.getLogger(__name__)
 APP_NAME = "agents"  # ADK infers the app name from the agent package directory
 USER_ID = "citizen"  # citizens are anonymous; sessions are in-memory and expire with the process
+# A turn needs at most ~6 model calls (router, info, one delegate with a tool loop).
+# This backstop stops a misbehaving model long before ADK's default of 500.
+RUN_CONFIG = RunConfig(max_llm_calls=12)
 
 
 class AskService:
@@ -43,7 +48,9 @@ class AskService:
 
     async def ask(self, req: AskRequest) -> AskResponse:
         session_id = await self._session_id(req.session_id, req.procedure_context)
-        delta: dict[str, Any] = {}
+        # The location is temp: state: in memory for this invocation only, stripped from
+        # every stored event, and always set (to None when absent) so no turn inherits it.
+        delta: dict[str, Any] = {S_NEAR: req.near.model_dump() if req.near else None}
         if req.procedure_context:
             delta[S_CURRENT] = req.procedure_context
         final: dict[str, Any] = {}
@@ -51,7 +58,8 @@ class AskService:
             user_id=USER_ID,
             session_id=session_id,
             new_message=types.Content(role="user", parts=[types.Part(text=req.message)]),
-            state_delta=delta or None,
+            state_delta=delta,
+            run_config=RUN_CONFIG,
         ):
             sd = event.actions.state_delta if event.actions else None
             if sd and S_CARD in sd:
@@ -65,7 +73,7 @@ class AskService:
                 "language": meta["language"],
                 "inputVariety": meta["inputVariety"],
                 "intent": meta["intent"],
-                "card": final[S_CARD],
+                "card": with_distances(final[S_CARD], req.near),
                 "trace": final[S_TRACE],
                 "mode": self.deps.mode,
                 "latencyMs": meta["latencyMs"],

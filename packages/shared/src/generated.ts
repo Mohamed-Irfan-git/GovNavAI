@@ -484,6 +484,14 @@ export interface LiveTokenResponse {
   token: string;
   model: string;
   expiresAt: string;
+  /**
+   * A session must be opened with the token before this time
+   */
+  newSessionExpiresAt?: string | null;
+  /**
+   * Gemini API version the token works with
+   */
+  apiVersion?: string;
   language: Lang;
 }
 
@@ -632,7 +640,10 @@ export interface ProcedureApprovalRequest {
   record: {
     [k: string]: unknown | undefined;
   };
-  demoData?: boolean;
+  /**
+   * Publish as sample data. If left out, the live record's flag carries over (false if new)
+   */
+  demoData?: boolean | null;
   note?: string | null;
 }
 
@@ -785,4 +796,9 @@ export interface VoiceCapabilities {
   tts: {
     [k: string]: VoiceEngine | undefined;
   };
+  mode?: "gemini" | "offline";
+  /**
+   * Longest recorded clip accepted
+   */
+  maxClipSeconds?: number;
 }

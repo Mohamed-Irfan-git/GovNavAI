@@ -8,8 +8,10 @@ are removed so that typed and copy-pasted variants match.
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
+from difflib import SequenceMatcher
 
 _ZW = re.compile(r"[​‌‍﻿]")
 _TOKEN = re.compile(r"[\w඀-෿஀-௿]+", re.UNICODE)
@@ -76,8 +78,75 @@ FOLLOW_UP_WORDS = frozenset(
     aluvalagam padivam
     ගාස්තුව ගාස්තු කීයද කීයක් කාලය දින ලේඛන ලියකියවිලි කොහෙද කාර්යාලය පෝරමය
     கட்டணம் எவ்வளவு காலம் நாள் ஆவணங்கள் ஆவணம் எங்கே அலுவலகம் படிவம்
+    how much long take does it that this one ona one onna venum vendum thevai enna ethana eppadi
+    kohomada monawada mokakda kochchara kal yanawada tiyenawada thiyenawada ganna eka ekata
+    adhu adhukku athukku aagum agum
+    කොච්චර කල් යනවද යන්නේ තියෙනවද ඕනේ ඕනෙ ඕන මොනවද මොනවාද කොහොමද ගන්න ඒක ඒකට ඒකේ
+    என்ன வேண்டும் தேவை எத்தனை எப்படி ஆகும் அது அதற்கு அதுக்கு
     """.split()
 )
+
+
+def fold_word(word: str) -> str:
+    """A word in the form the indexes compare: romanised spellings folded, scripts kept."""
+    return _roman_fold(word) if word.isascii() else word
+
+
+_FOLLOW_UP_FOLDED = frozenset(fold_word(w) for w in FOLLOW_UP_WORDS)
+_FOLLOW_UP_STEMS = tuple(w for w in _FOLLOW_UP_FOLDED if not w.isascii() and len(w) >= 3)
+
+
+def words_match(a: str, b: str) -> bool:
+    """Whether two folded words are the same word, allowing for suffixes and typos.
+
+    Sinhala and Tamil add case endings ("සහතිකයට" for "සහතිකය"), so script words match on a
+    long shared prefix. Latin words of five letters or more allow a typo or two ("incme").
+    """
+    if a == b:
+        return True
+    if a.isascii() != b.isascii():
+        return False
+    shortest = min(len(a), len(b))
+    if not a.isascii():
+        shared = next((i for i, (x, y) in enumerate(zip(a, b, strict=False)) if x != y), shortest)
+        return shortest >= 3 and shared >= max(3, math.ceil(0.7 * shortest))
+    if shortest < 5 or abs(len(a) - len(b)) > 2 or a[0] != b[0]:
+        return False
+    return SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
+def is_follow_up_word(word: str) -> bool:
+    """A folded word that asks ABOUT a procedure (fee, time, documents) rather than naming one."""
+    if word in _FOLLOW_UP_FOLDED:
+        return True
+    return not word.isascii() and any(words_match(word, stem) for stem in _FOLLOW_UP_STEMS)
+
+
+# English function words. Only for picking content words: they never name a service, so
+# "which office do I go to?" is a follow-up, not a question about an unknown service.
+_FUNCTION_EN = _STOP_EN | frozenset(
+    """
+    am are was were be been being has have had will would shall should could may might must
+    this that these those there here which who whom whose when why with from by at as into onto
+    about after before over under up down out off again then than so if but not no yes also too
+    very just only please pls ok okay you your yours we our us they their them he him his she her
+    its it's i'm i've im ive ill dont don't cant can't any some all each every other another
+    same such own go goes going went come comes coming got getting give gives tell say said
+    know let make want wants wanted would like still now today soon there's what's how's
+    """.split()
+)
+
+
+def content_words(text: str) -> list[str]:
+    """Folded words that could name a procedure: no function words, follow-up words or numbers."""
+    out: list[str] = []
+    for w in words(text):
+        if (w.isascii() and w in _FUNCTION_EN) or w.isdigit():
+            continue
+        folded = fold_word(w)
+        if not is_follow_up_word(folded) and folded not in out:
+            out.append(folded)
+    return out
 
 
 def follow_up_tokens() -> frozenset[str]:

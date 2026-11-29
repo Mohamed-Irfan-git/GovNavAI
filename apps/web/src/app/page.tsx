@@ -3,7 +3,8 @@ import { HomeView } from "./home-view";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const data = await tryServer(() => api.procedures());
-  return <HomeView procedures={data?.items ?? null} />;
+export default function HomePage() {
+  // Not awaited: the hero streams first and the cards follow (see HomeView).
+  const procedures = tryServer(() => api.procedures()).then((data) => data?.items ?? null);
+  return <HomeView procedures={procedures} />;
 }

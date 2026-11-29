@@ -65,6 +65,16 @@ pnpm --filter @govnav/web test && pnpm --filter @govnav/web typecheck && pnpm --
 
 Shared contracts: after editing `services/agents/src/govnav_agents/schemas.py`, run `pnpm schemas` to regenerate the JSON Schemas and TypeScript types.
 
+## Deploy
+
+Both services run on **Cloud Run** in `asia-south1`. Firebase provides officer Google sign-in, deny-by-default Firestore/Storage rules and optional Hosting. One idempotent script enables the APIs, creates the registry and the Secret Manager secrets (never baked into images), builds both images and deploys them:
+
+```bash
+PROJECT_ID=your-project GOVNAV_OFFICER_EMAILS=officer@gmail.com ./scripts/deploy/deploy.sh
+```
+
+With no Gemini key it deploys in offline mode. [`docs/DEPLOY.md`](docs/DEPLOY.md) covers the team setup (project, billing, Gemini credits, Maps keys, Firebase), costs, what persists on Cloud Run, and rollback. CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, offline evals and both Docker builds on every PR.
+
 ## Milestones
 
 | | Status |

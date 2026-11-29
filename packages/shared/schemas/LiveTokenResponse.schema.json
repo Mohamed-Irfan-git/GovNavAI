@@ -27,6 +27,26 @@
       "title": "Expiresat",
       "type": "string"
     },
+    "newSessionExpiresAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A session must be opened with the token before this time",
+      "title": "Newsessionexpiresat"
+    },
+    "apiVersion": {
+      "default": "v1beta",
+      "description": "Gemini API version the token works with",
+      "title": "Apiversion",
+      "type": "string"
+    },
     "language": {
       "$ref": "#/$defs/Lang"
     }

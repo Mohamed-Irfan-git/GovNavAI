@@ -141,18 +141,30 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
     }
   };
 
+  // Every state keeps one page heading, so screen-reader users always know where they are.
+  const pageTitle = <h1 className="sr-only">{t("form.title")}</h1>;
   if (stage.kind === "loading")
     return (
-      <p className="flex items-center gap-2 p-6 text-muted" role="status">
-        <LoaderCircle aria-hidden className="size-4 animate-spin" />
-        {t("common.loading")}
-      </p>
+      <div className="p-6">
+        {pageTitle}
+        <p className="flex items-center gap-2 text-muted" role="status">
+          <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          {t("common.loading")}
+        </p>
+      </div>
     );
-  if (stage.kind === "no-form") return <p className="p-6">{t("form.noForm")}</p>;
+  if (stage.kind === "no-form")
+    return (
+      <div className="p-6">
+        {pageTitle}
+        <p>{t("form.noForm")}</p>
+      </div>
+    );
   if (stage.kind === "error")
     return (
-      <div className="p-6" role="alert">
-        <p>{t("form.error")}</p>
+      <div className="p-6">
+        {pageTitle}
+        <p role="alert">{t("form.error")}</p>
         <button type="button" onClick={() => void load()} className="mt-3 min-h-12 rounded-xl bg-primary px-4 font-semibold text-white">
           {t("chat.retry")}
         </button>
@@ -161,6 +173,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   if (stage.kind === "need-profile")
     return (
       <div className="mx-auto max-w-xl px-4 py-8 text-center">
+        {pageTitle}
         <UserRound aria-hidden className="mx-auto size-10 text-primary" />
         <p className="mt-3 text-lg">{t("form.needProfile")}</p>
         <Link href="/profile" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-primary px-5 font-semibold text-white">
@@ -184,7 +197,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
             <button
               type="button"
               onClick={() => setStage({ kind: "edit", plan: p })}
-              className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+              className="flex min-h-12 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-white/90 hover:bg-white/10"
             >
               <ArrowLeft aria-hidden className="size-4" />
               {t("form.back")}
@@ -198,7 +211,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
           {p.manualSteps && p.manualSteps.length > 0 && (
             <ul className="mt-4 space-y-2">
               {p.manualSteps.map((s) => (
-                <li key={s.en} className="flex items-start gap-2 rounded-xl bg-saffron/90 p-3 text-sm font-semibold">
+                <li key={s.en} className="flex items-start gap-2 rounded-xl bg-saffron p-3 text-sm font-semibold text-ink">
                   <PenLine aria-hidden className="mt-0.5 size-4 shrink-0" />
                   {s[lang]}
                 </li>
@@ -275,7 +288,8 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
                 maxLength={f.maxChars ?? 400}
                 placeholder={t("form.typeHere")}
                 onChange={(e) => setValue(f.id, e.target.value)}
-                className="mt-1 w-full rounded-lg bg-white/70 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-gold"
+                aria-describedby={`${id}-status`}
+                className="mt-1 w-full rounded-lg bg-white/70 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-primary"
               />
             ) : (
               <input
@@ -285,13 +299,14 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
                 placeholder={t("form.typeHere")}
                 inputMode={f.type === "nic" ? "text" : f.id.includes("income") || f.id.startsWith("total") ? "decimal" : undefined}
                 onChange={(e) => setValue(f.id, e.target.value)}
+                aria-describedby={`${id}-status`}
                 className={cn(
-                  "mt-1 min-h-12 w-full rounded-lg bg-white/70 px-3 text-base focus:outline-none focus:ring-2 focus:ring-gold",
+                  "mt-1 min-h-12 w-full rounded-lg bg-white/70 px-3 text-base focus:outline-none focus:ring-2 focus:ring-primary",
                   f.type === "nic" && "font-mono",
                 )}
               />
             )}
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+            <div id={`${id}-status`} className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
               {f.status === "auto" && f.source !== "citizen" && (
                 <span className="flex items-center gap-1 font-semibold text-green">
                   <Lock aria-hidden className="size-3" />
@@ -299,7 +314,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
                 </span>
               )}
               {f.status === "missing" && !v && (
-                <Link href="/profile" className="flex min-h-9 items-center gap-1 font-semibold text-saffron-ink underline">
+                <Link href="/profile" className="flex min-h-12 items-center gap-1 font-semibold text-saffron-ink underline">
                   <CircleAlert aria-hidden className="size-3.5" />
                   {t("form.missing")} · {t("form.editProfile")}
                 </Link>
@@ -319,7 +334,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
                     <button
                       type="button"
                       onClick={() => setChecked((s) => new Set(s).add(f.id))}
-                      className="ml-auto min-h-10 rounded-lg bg-green px-3 font-bold text-white"
+                      className="ml-auto min-h-12 rounded-lg bg-green px-3 font-bold text-white"
                     >
                       {t("form.looksRight")}
                     </button>
@@ -339,7 +354,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   const optionalFields = visible.filter((f) => f.optional && !values[f.id]?.trim());
   return (
     <div className="mx-auto max-w-2xl px-4 py-5">
-      <h1 className="sr-only">{t("form.title")}</h1>
+      {pageTitle}
       {/* Form locator card */}
       <section className="flex gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line">
         <span className="flex h-20 w-16 shrink-0 flex-col items-center justify-end rounded-lg bg-primary-deep pb-2 text-xs font-bold text-gold">
@@ -381,7 +396,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
       </ul>
       {optionalFields.length > 0 && (
         <details className="mt-3 rounded-2xl bg-surface-2 p-3">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+          <summary className="min-h-12 cursor-pointer py-2 font-semibold">
             {t("form.optional")} ({optionalFields.length})
           </summary>
           <ul className="mt-2 space-y-2.5">{optionalFields.map((f) => renderField(f))}</ul>

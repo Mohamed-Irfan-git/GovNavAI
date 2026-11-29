@@ -306,9 +306,6 @@
   "studio": {
     "title": "Form Studio",
     "subtitle": "Turn an official form into one GovNavAI can fill.",
-    "token": "Officer access code",
-    "tokenHint": "Temporary access until officer Google sign-in is enabled.",
-    "signIn": "Continue",
     "upload": "Upload a form (PDF or photo)",
     "detecting": "Gemini is reading the form…",
     "detectUnavailable": "AI field detection needs the online model. You can still draw the fields by hand.",
@@ -338,13 +335,13 @@
     "nameSi": "Form name (Sinhala)",
     "nameTa": "Form name (Tamil)",
     "procedure": "Procedure",
-    "officer": "Approving officer's name",
+    "officer": "Approving officer",
+    "approverNote": "Taken from your sign-in. Forms approved with an access code are recorded as a demo officer and marked as sample data.",
     "validate": "Check",
     "publish": "Publish",
     "published": "Published. Citizens can use this form now.",
     "valid": "No problems found.",
     "selectHint": "Select a box to edit it. Drag to move; drag the corner to resize.",
-    "unauthorized": "That access code is not valid.",
     "fields": "{count} fields"
   }
 }

@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.api.main import create_app
+from govnav_agents.api.officer import ACCESS_CODE_NAME
 from govnav_agents.forms.agent import offline_draft
 from govnav_agents.forms.overlay import FormFillError, render_filled_pdf, script_class
 from govnav_agents.forms.planner import plan_fill
@@ -324,6 +325,11 @@ def test_publish_form_writes_map_and_links_procedure(tmp_path, pdf_bytes: bytes,
         )
         assert ok.status_code == 200, ok.text
         assert c.get("/v1/forms/kuruwita-income-request").status_code == 200
-    assert (data / "forms" / "kuruwita-income-request" / "form_map.json").exists()
+    stored = FormMap.model_validate_json(
+        (data / "forms" / "kuruwita-income-request" / "form_map.json").read_text(encoding="utf-8")
+    )
+    # The signed-in officer is the approver; an access-code session is a demo officer.
+    assert stored.verification.verified_by == ACCESS_CODE_NAME
+    assert stored.verification.demo_data is True
     proc = kb.get_procedure("income-certificate")
     assert proc is not None and "kuruwita-income-request" in proc.form_ids

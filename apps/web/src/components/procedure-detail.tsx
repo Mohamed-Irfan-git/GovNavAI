@@ -210,7 +210,7 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
 
         {!compact && p.sources.length > 1 && (
           <details className="text-sm">
-            <summary className="min-h-11 cursor-pointer py-2 font-semibold text-muted">
+            <summary className="min-h-12 cursor-pointer py-2 font-semibold text-muted">
               {t("procedures.sources")} ({p.sources.length})
             </summary>
             <ul className="space-y-1">

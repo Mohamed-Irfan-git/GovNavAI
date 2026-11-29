@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from govnav_agents.llm.offline import extract_payload
+from govnav_agents.llm.offline import OfflineTurn, ToolCall, extract_payload
 from govnav_agents.sl.language import detect_language
 
 _INTENT_CUES: dict[str, tuple[str, ...]] = {
@@ -40,7 +40,11 @@ _INTENT_CUES: dict[str, tuple[str, ...]] = {
     ),
 }
 _GREETING = re.compile(
-    r"^\s*(hi|hello|hey|thanks?|thank you|ayubowan|ආයුබෝවන්|ස්තූතියි|vanakkam|வணக்கம்|நன்றி)\W*$",
+    r"^\s*(hi|hello|hey|good (morning|afternoon|evening)|thanks?|thank you|ayubowan|ayubovan|"
+    r"ආයුබෝවන්|ස්තූතියි|istuti|stuti|vanakkam|வணக்கம்|நன்றி|nandri)"
+    # "...how are you?" after the greeting, in each language and romanisation.
+    r"([\s,!.]+(how are you|kohomada|kohomeda|කොහොමද|eppadi\s+iru\w*|epdi\s+iru\w*|"
+    r"எப்படி\s+இருக்\w*|nalama\w*|நலமா\w*))?\W*$",
     re.I,
 )
 
@@ -71,8 +75,10 @@ def offline_route(system: str, user: str) -> dict[str, Any]:
             "reason": "no candidates",
         }
     top = candidates[0]
-    # A short follow-up ("what's the fee?") keeps the procedure already in view.
-    if current and top["confidence"] < 0.45 and len(lowered.split()) <= 6:
+    # A follow-up keeps the procedure already in view: a message that names no procedure
+    # ("enna documents venum?"), or a short one that retrieval is unsure about.
+    names_none = not any(c.get("anchored") for c in candidates)
+    if current and (names_none or (top["confidence"] < 0.45 and len(lowered.split()) <= 6)):
         chosen = next((c for c in candidates if c["id"] == current), None)
         if chosen:
             return {
@@ -121,3 +127,39 @@ def offline_info(system: str, user: str) -> dict[str, Any]:
     if facts.get("sample_data"):
         text += _SAMPLE_NOTE[lang]
     return {"text": text, "followUp": _FOLLOW_UP[lang] if facts.get("form_codes") else None}
+
+
+_TIP_MAX = 200
+"""Same limit as a checklist tip. A longer note is already shown in full on the card."""
+
+
+def offline_checklist(system: str, user: str) -> dict[str, Any]:
+    """Offline tips are the record's own notes, word for word, and nothing else.
+
+    A conditional-only document gets no tip: its condition is already shown, and any
+    fixed advice ("take it anyway") would be wrong for some records (an online-only
+    paper, an optional one). A note longer than a tip is skipped, not cut, because the
+    card already shows the whole note and a shortened copy would only repeat it.
+    """
+    payload = extract_payload(system)
+    tips: list[dict[str, str]] = []
+    for doc in payload.get("documents", []):
+        note = " ".join(str(doc.get("note") or "").split())
+        if note and len(note) <= _TIP_MAX:
+            tips.append({"documentId": doc["id"], "tip": note})
+    return {"tips": tips}
+
+
+def offline_office(turn: OfflineTurn) -> ToolCall | dict[str, Any]:
+    """Call find_offices once, then pick its top three (it already ranks them)."""
+    payload = extract_payload(turn.system)
+    result = turn.last("find_offices")
+    if result is None:
+        return ToolCall("find_offices", {"procedure_id": payload.get("procedure_id", "")})
+    offices: list[dict[str, Any]] = result.get("offices") or []
+    chosen = [o["id"] for o in offices[:3]]
+    how = result.get("sorted_by", "office_type")
+    return {
+        "officeIds": chosen,
+        "reason": f"top {len(chosen)} of {len(offices)} by {how}" if chosen else "no office found",
+    }

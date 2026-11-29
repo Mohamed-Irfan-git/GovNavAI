@@ -6,6 +6,10 @@
 service-account*.json
 firebase-adminsdk*.json
 
+# Firebase CLI (local project alias and Hosting cache)
+.firebaserc
+.firebase/
+
 # Node
 node_modules/
 .pnpm-store/
