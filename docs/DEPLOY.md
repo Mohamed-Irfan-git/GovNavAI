@@ -110,7 +110,12 @@ On the first run the script asks, with hidden input, for the **Gemini API key** 
 `GEMINI_API_KEY` / `GOOGLE_MAPS_API_KEY` beforehand in the same shell. The values are
 piped to Secret Manager on stdin, never echoed and never written to disk.
 `GOVNAV_OFFICER_TOKEN` (the demo access code from D-020) is only read from the
-environment. Leave it unset in production.
+environment, and it is mounted on `govnav-agents` only for a run where
+`GOVNAV_OFFICER_TOKEN` is set (or `ENABLE_OFFICER_TOKEN=1` is passed to reuse the stored
+value). Leave both unset in production: because `--set-secrets` replaces the whole set,
+a run without them removes the access code from the service even if the
+`govnav-officer-token` secret still exists. To drop the stored value as well, run
+`gcloud secrets delete govnav-officer-token` yourself.
 
 What the script does, in order:
 
@@ -125,7 +130,8 @@ What the script does, in order:
    `roles/datastore.user`, plus access to each secret) and `govnav-web-run` (no roles).
    It grants Cloud Build's default service account push rights to Artifact Registry.
 6. Creates the secrets `govnav-gemini-api-key`, `govnav-google-maps-api-key` and
-   `govnav-officer-token`, but only those you give a value for.
+   `govnav-officer-token`, but only those you give a value for. The officer token is
+   mounted only when `GOVNAV_OFFICER_TOKEN` or `ENABLE_OFFICER_TOKEN=1` is set.
 7. Builds the agent image with Cloud Build and deploys `govnav-agents`: 1 vCPU, 2 GiB
    (enough for PyMuPDF rendering, the embedding index and ADK), concurrency 40,
    `--cpu-boost`, min instances 0, max instances 1, secrets mounted with
