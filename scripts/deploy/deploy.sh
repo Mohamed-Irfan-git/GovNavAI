@@ -379,7 +379,11 @@ fi
 # ---------------------------------------------------------------------------
 log "Smoke test"
 if command -v curl >/dev/null; then
-  curl -fsS --max-time 60 "${AGENTS_URL}/healthz" >&2 && printf '\n' >&2 || info "agent /healthz failed (see Cloud Run logs)"
+  if curl -fsS --max-time 60 "${AGENTS_URL}/healthz" >&2; then
+    printf '\n' >&2
+  else
+    info "agent /healthz failed (see Cloud Run logs)"
+  fi
   curl -fsS -o /dev/null --max-time 60 -w "    web / -> HTTP %{http_code}\n" "${WEB_URL}/" >&2 || info "web / failed (see Cloud Run logs)"
 fi
 
