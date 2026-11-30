@@ -24,6 +24,7 @@ from pydantic import ValidationError
 
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import OfflineLlm, extract_payload
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import FormDraft, FormMap, Lang, Profile, ProfileKey
 
 log = logging.getLogger(__name__)
@@ -127,7 +128,7 @@ class FormFillAgent:
             model=model,
             instruction=_instruction,
             include_contents="none",
-            output_schema=FormDraft,
+            output_schema=for_gemini(FormDraft),
             output_key=S_DRAFT,
             generate_content_config=types.GenerateContentConfig(temperature=0.2),
         )

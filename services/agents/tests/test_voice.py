@@ -13,6 +13,7 @@ from google.genai import types
 
 from govnav_agents.agents.deps import Deps
 from govnav_agents.api.main import create_app
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import InputVariety, Lang
 from govnav_agents.voice.audio import (
     MAX_AUDIO_BYTES,
@@ -304,7 +305,7 @@ def test_transcription_config_keeps_thinking_out_of_the_output_budget() -> None:
     assert gemini3.max_output_tokens == TRANSCRIBE_MAX_OUTPUT_TOKENS >= 2048
     assert gemini3.thinking_config is not None
     assert gemini3.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
-    assert gemini3.response_schema is ClipTranscript and gemini3.temperature == 0.0
+    assert gemini3.response_schema is for_gemini(ClipTranscript) and gemini3.temperature == 0.0
     gemini2 = transcription_config("gemini-2.5-flash")
     assert gemini2.thinking_config is not None and gemini2.thinking_config.thinking_budget == 0
 

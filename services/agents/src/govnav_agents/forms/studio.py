@@ -19,6 +19,7 @@ from typing import Literal
 import pymupdf
 from pydantic import BaseModel, Field, ValidationError
 
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
     BBox,
     FieldType,
@@ -181,7 +182,9 @@ def gemini_detector(api_key: str, model_id: str) -> Detector:
             model=model_id,
             contents=parts,
             config=types.GenerateContentConfig(
-                temperature=0.0, response_mime_type="application/json", response_schema=DetectionResult
+                temperature=0.0,
+                response_mime_type="application/json",
+                response_schema=for_gemini(DetectionResult),
             ),
         )
         return DetectionResult.model_validate_json(resp.text or "{}")

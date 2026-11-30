@@ -17,6 +17,7 @@ import logging
 import re
 from collections.abc import Awaitable, Callable
 
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
     DocumentExtraction,
     DocumentType,
@@ -86,7 +87,7 @@ def gemini_extractor(api_key: str, model_id: str) -> Extractor:
             config=types.GenerateContentConfig(
                 temperature=0.0,
                 response_mime_type="application/json",
-                response_schema=DocumentExtraction,
+                response_schema=for_gemini(DocumentExtraction),
             ),
         )
         return DocumentExtraction.model_validate_json(resp.text or "{}")
