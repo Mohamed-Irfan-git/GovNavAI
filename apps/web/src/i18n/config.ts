@@ -21,9 +21,14 @@ export type TextScale = (typeof TEXT_SCALES)[number];
 export const OFFICER_NAMESPACES = ["counter", "editor", "insights", "officer"] as const;
 export type OfficerNamespace = (typeof OFFICER_NAMESPACES)[number];
 
-/** URL of one language's full messages (served by app/i18n/[lang]/route.ts). */
+/**
+ * URL of one language's full messages (served by app/i18n/[lang]/route.ts). The `v` query is
+ * a hash of the dictionaries (next.config.ts), so each build's messages have their own URL in
+ * the browser cache; the service worker keeps one offline copy per language, whatever `v` is.
+ */
 export function messagesUrl(lang: Lang): string {
-  return `/i18n/${lang}`;
+  const v = process.env.NEXT_PUBLIC_I18N_VERSION;
+  return v ? `/i18n/${lang}?v=${v}` : `/i18n/${lang}`;
 }
 
 export function isLang(v: unknown): v is Lang {

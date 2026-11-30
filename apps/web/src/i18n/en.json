@@ -301,7 +301,8 @@
     "saved": "Form saved to your phone.",
     "error": "Could not prepare the form. Please try again.",
     "noForm": "There is no official form for this procedure yet. Ask at the office.",
-    "previewFallback": "Preview is not available on this phone. Use Download to open the PDF."
+    "previewFallback": "Preview is not available on this phone. Use Download to open the PDF.",
+    "previewAlt": "Preview of your filled form, page 1"
   },
   "studio": {
     "title": "Form Studio",
@@ -343,5 +344,16 @@
     "valid": "No problems found.",
     "selectHint": "Select a box to edit it. Drag to move; drag the corner to resize.",
     "fields": "{count} fields"
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "This page is not saved on this phone yet. Checklists and Visit packs you opened before still open without internet.",
+    "saved": "Saved on this phone",
+    "none": "Nothing is saved yet. Open a checklist or a Visit pack once while online to keep it.",
+    "checklist": "Checklist",
+    "visitPack": "Visit pack",
+    "retry": "Try again",
+    "home": "Go to Home",
+    "banner": "No internet. Showing what is saved on this phone."
   }
 }

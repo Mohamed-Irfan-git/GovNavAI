@@ -3,6 +3,7 @@
 import { TEXT_SCALES, type TextScale } from "@/i18n/config";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
+import { radioGroupKeyDown } from "@/lib/radio-keys";
 
 const GLYPH: Record<TextScale, string> = { md: "A", lg: "A+", xl: "A++" };
 
@@ -26,13 +27,19 @@ export function TextSizeControl({ tone = "light", compact = false }: { tone?: "l
     );
   }
   return (
-    <div role="radiogroup" aria-label={t("textSize.label")} className="inline-flex gap-1">
+    <div
+      role="radiogroup"
+      aria-label={t("textSize.label")}
+      onKeyDown={(e) => radioGroupKeyDown(e, TEXT_SCALES, textScale, setTextScale)}
+      className="inline-flex gap-1"
+    >
       {TEXT_SCALES.map((s) => (
         <button
           key={s}
           type="button"
           role="radio"
           aria-checked={textScale === s}
+          tabIndex={textScale === s ? 0 : -1}
           aria-label={t(`textSize.${s}` as const)}
           title={t(`textSize.${s}` as const)}
           onClick={() => setTextScale(s)}

@@ -63,6 +63,15 @@ cd services/agents && uv run pytest && uv run mypy src && uv run ruff check src 
 pnpm --filter @govnav/web test && pnpm --filter @govnav/web typecheck && pnpm --filter @govnav/web lint
 ```
 
+End-to-end (Playwright, Chromium): Kumari's full journey (`apps/web/e2e/kumari.spec.ts`: Sinhala Home, a Singlish question, checklist ticks that survive a reload, profile with NIC parsing, filled form preview and PDF download, Visit pack with QR that reloads offline, Tamil UI, an honest decline), axe WCAG 2.1 AA scans on each of those screens, and the offline PWA checks. The config builds the web app and starts it on port 3100, with the agent service in offline mode on 8797, so no keys are needed:
+
+```bash
+pnpm --filter @govnav/web exec playwright install chromium   # once; or set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome
+pnpm e2e                                                      # all specs; `pnpm e2e e2e/kumari.spec.ts` for one
+```
+
+`E2E_REUSE=1` reuses servers you already started on those ports (`E2E_WEB_PORT` / `E2E_API_PORT` change them; the web build must have `NEXT_PUBLIC_AGENT_API_URL` pointing at the agent service).
+
 Shared contracts: after editing `services/agents/src/govnav_agents/schemas.py`, run `pnpm schemas` to regenerate the JSON Schemas and TypeScript types.
 
 ## Deploy
@@ -73,7 +82,7 @@ Both services run on **Cloud Run** in `asia-south1`. Firebase provides officer G
 PROJECT_ID=your-project GOVNAV_OFFICER_EMAILS=officer@gmail.com ./scripts/deploy/deploy.sh
 ```
 
-With no Gemini key it deploys in offline mode. [`docs/DEPLOY.md`](docs/DEPLOY.md) covers the team setup (project, billing, Gemini credits, Maps keys, Firebase), costs, what persists on Cloud Run, and rollback. CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, offline evals and both Docker builds on every PR.
+With no Gemini key it deploys in offline mode. [`docs/DEPLOY.md`](docs/DEPLOY.md) covers the team setup (project, billing, Gemini credits, Maps keys, Firebase), costs, what persists on Cloud Run, and rollback. CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the Playwright end-to-end suite, offline evals and both Docker builds on every PR.
 
 ## Milestones
 

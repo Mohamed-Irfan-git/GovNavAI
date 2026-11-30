@@ -18,11 +18,14 @@ export function PdfPreview({
   markers,
   page = 0,
   fallback,
+  label,
 }: {
   pdf: Blob;
   markers: Marker[];
   page?: number;
   fallback: string;
+  /** Accessible name: the canvas is a picture of the page, so it is announced as one image. */
+  label: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -61,7 +64,12 @@ export function PdfPreview({
   if (state === "failed") return <p className="rounded-xl bg-surface-2 p-4 text-sm text-muted">{fallback}</p>;
 
   return (
-    <div className="relative overflow-hidden rounded-lg bg-[#fffdf8] shadow-md ring-1 ring-line">
+    <div
+      role="img"
+      aria-label={label}
+      aria-busy={state === "loading"}
+      className="relative overflow-hidden rounded-lg bg-[#fffdf8] shadow-md ring-1 ring-line"
+    >
       <canvas ref={canvasRef} className="block h-auto w-full" aria-hidden />
       {state === "ready" &&
         markers
