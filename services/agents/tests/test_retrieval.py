@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from govnav_agents.agents.deps import Deps, build_deps
@@ -149,8 +151,14 @@ def test_gemini_embedder_waits_out_rate_limits(monkeypatch: pytest.MonkeyPatch) 
     assert slept == [4.0]
 
 
-def test_service_starts_on_ngram_when_gemini_embeddings_fail(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_service_starts_on_ngram_when_gemini_embeddings_fail(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from govnav_agents.agents import deps as deps_module
     from govnav_agents.retrieval import embeddings
+
+    monkeypatch.setattr(deps_module, "INDEX_DIR", tmp_path)  # no cached vectors to fall back on
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
     def boom(self: object, texts: list[str], task: str) -> None:
         raise RuntimeError("quota")
@@ -158,3 +166,18 @@ def test_service_starts_on_ngram_when_gemini_embeddings_fail(monkeypatch: pytest
     monkeypatch.setattr(embeddings.GeminiEmbedder, "embed", boom)
     deps = build_deps(Settings(GOVNAV_LLM_MODE="gemini", GEMINI_API_KEY="test-key"))
     assert deps.retriever.embedder.model_id.startswith("ngram")
+
+
+def test_gemini_mode_hands_the_settings_key_to_adk(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import os
+
+    from govnav_agents.agents import deps as deps_module
+    from govnav_agents.retrieval import embeddings
+
+    monkeypatch.setattr(deps_module, "INDEX_DIR", tmp_path)
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.setattr(embeddings.GeminiEmbedder, "embed", lambda *a: (_ for _ in ()).throw(RuntimeError()))
+    build_deps(Settings(GOVNAV_LLM_MODE="gemini", GEMINI_API_KEY="key-from-dotenv"))
+    assert os.environ["GEMINI_API_KEY"] == "key-from-dotenv"
