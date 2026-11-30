@@ -53,11 +53,16 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Long Sinhala and Tamil words (and every word at A++) wrap instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 /* Sinhala and Tamil scripts need a slightly larger size and more leading.
    Applied once at the page level (an `em` rule on :lang() would compound per element). */
 html:lang(si) body, html:lang(ta) body { font-size: 1.0625rem; line-height: 1.75; }
+/* Tamil words are long, and every word is wider at A++: let them break wherever needed so a
+   flex row never grows wider than a 320px phone. */
+html:lang(ta) body, html[data-text-scale="xl"] body { overflow-wrap: anywhere; }
 [lang="si"]:not(html), [lang="ta"]:not(html) { line-height: 1.7; }
 html:lang(si) h1, html:lang(si) .display { font-family: var(--font-display-si); }
 

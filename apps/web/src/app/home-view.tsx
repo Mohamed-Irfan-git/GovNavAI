@@ -124,25 +124,25 @@ function ProcedureCards({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 lg:px-10">
-      <div className="mb-3 flex items-baseline justify-between">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-bold tracking-wide text-muted uppercase">{t("home.common")}</h2>
         {procedures && (
-          <Link href="/procedures" className="min-h-12 py-2 text-sm font-semibold text-primary">
+          <Link href="/procedures" className="-mr-2 inline-flex min-h-12 min-w-12 items-center justify-center px-2 text-sm font-semibold text-primary">
             {t("home.all", { count: procedures.length })}
           </Link>
         )}
       </div>
       <ul className="grid grid-cols-2 gap-3">
         {featured.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="min-w-0">
             <Link
               href={`/procedures/${p.id}`}
-              className="flex h-full min-h-32 flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-primary/40"
+              className="flex h-full min-h-32 min-w-0 flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-primary/40"
             >
               <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
                 <ProcedureIcon id={p.id} className="size-5" />
               </span>
-              <span>
+              <span className="min-w-0 break-words">
                 <span className="block leading-snug font-bold">{p.name[lang]}</span>
                 <span className="mt-0.5 block text-xs text-muted" lang={SECOND_LANG[lang]}>
                   {p.name[SECOND_LANG[lang]]}

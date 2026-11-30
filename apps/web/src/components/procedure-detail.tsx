@@ -161,7 +161,7 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
                       </span>
                     </span>
                     {d.aiCanPrefill && (
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold/25 px-2 py-0.5 text-xs font-bold text-primary-deep">
+                      <span className="flex max-w-[40%] shrink-0 items-center gap-1 rounded-2xl bg-gold/25 px-2 py-0.5 text-xs font-bold text-primary-deep">
                         <Sparkles aria-hidden className="size-3" />
                         {t("procedures.aiCanPrefill")}
                       </span>

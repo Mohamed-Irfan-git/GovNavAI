@@ -59,6 +59,32 @@ for (const width of [375, 1280]) {
   });
 }
 
+// The default run above is Sinhala at A. Long Tamil words, English labels and the larger
+// text sizes change every width, so each language and size gets the layout checks too.
+for (const lang of ["si", "ta", "en"] as const) {
+  for (const scale of ["md", "lg", "xl"] as const) {
+    test(`${lang} at text size ${scale}: no sideways scroll and 48px targets at 320 and 375px`, async ({ page, context, baseURL }) => {
+      test.setTimeout(240_000);
+      await context.addCookies([
+        { name: "govnav-lang", value: lang, url: baseURL ?? "http://localhost:3100" },
+        { name: "govnav-text", value: scale, url: baseURL ?? "http://localhost:3100" },
+      ]);
+      const problems: string[] = [];
+      for (const width of [320, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const path of CITIZEN) {
+          await page.goto(path, { waitUntil: "networkidle" });
+          await expect(page.locator("html")).toHaveAttribute("data-text-scale", scale);
+          const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+          if (scroll > width) problems.push(`${width}px ${path}: page is ${scroll}px wide`);
+          for (const small of await smallTargets(page, 48)) problems.push(`${width}px ${path}: ${small}`);
+        }
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+}
+
 test("an answer card has read-aloud and passes axe", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/ask");
