@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from google.genai import types
 from pydantic import Field
 
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import InputVariety, Lang, StrictModel
 
 LIVE_API_VERSION = os.environ.get("GOVNAV_LIVE_API_VERSION", "v1beta")
@@ -167,7 +168,7 @@ def transcription_config(model_id: str) -> types.GenerateContentConfig:
         max_output_tokens=TRANSCRIBE_MAX_OUTPUT_TOKENS,
         thinking_config=thinking,
         response_mime_type="application/json",
-        response_schema=ClipTranscript,
+        response_schema=for_gemini(ClipTranscript),
     )
 
 

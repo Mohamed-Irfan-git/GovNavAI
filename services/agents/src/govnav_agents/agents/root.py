@@ -70,6 +70,7 @@ from govnav_agents.agents.offline_handlers import (
 )
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import Handler, OfflineLlm, ToolHandler
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.retrieval.hybrid import NOVELTY_LIMIT
 from govnav_agents.schemas import (
     AnswerCard,
@@ -158,7 +159,7 @@ def build_router_agent(deps: Deps) -> LlmAgent:
         description="Detects language/variety and intent, and picks a procedure from retrieved candidates.",
         model=_model(deps, MODELS.flash, offline_route),
         instruction=_router_instruction,
-        output_schema=RouteDecision,
+        output_schema=for_gemini(RouteDecision),
         output_key=S_ROUTE,
         generate_content_config=types.GenerateContentConfig(temperature=0.0),
         disallow_transfer_to_parent=True,
@@ -173,7 +174,7 @@ def build_info_agent(deps: Deps) -> LlmAgent:
         model=_model(deps, MODELS.flash, offline_info),
         instruction=_info_instruction,
         include_contents="none",  # sees only the record + question, never other turns
-        output_schema=InfoAnswer,
+        output_schema=for_gemini(InfoAnswer),
         output_key=S_INFO,
         generate_content_config=types.GenerateContentConfig(temperature=0.3),
         disallow_transfer_to_parent=True,
@@ -188,7 +189,7 @@ def build_checklist_agent(deps: Deps) -> LlmAgent:
         model=_model(deps, MODELS.flash, offline_checklist),
         instruction=_checklist_instruction,
         include_contents="none",
-        output_schema=ChecklistTips,
+        output_schema=for_gemini(ChecklistTips),
         output_key=S_TIPS,
         generate_content_config=types.GenerateContentConfig(temperature=0.2),
         disallow_transfer_to_parent=True,
@@ -205,7 +206,7 @@ def build_office_agent(deps: Deps) -> LlmAgent:
         include_contents="none",
         tools=[FunctionTool(make_find_offices(deps.kb))],
         before_model_callback=office_call_budget,
-        output_schema=OfficeChoice,
+        output_schema=for_gemini(OfficeChoice),
         output_key=S_OFFICE_CHOICE,
         generate_content_config=types.GenerateContentConfig(temperature=0.0),
         disallow_transfer_to_parent=True,
