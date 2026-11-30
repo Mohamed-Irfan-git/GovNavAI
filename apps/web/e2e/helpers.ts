@@ -2,6 +2,9 @@ import { expect, type Page } from "@playwright/test";
 
 export const PROCEDURE = "birth-certificate-copy";
 
+/** Port of offline.spec's deploy proxy; playwright.config.ts lets the API accept it (CORS). */
+export const PROXY_PORT = Number(process.env.E2E_PROXY_PORT ?? Number(process.env.E2E_WEB_PORT ?? 3100) + 2);
+
 /** Waits until the service worker controls the page and has saved `path` for offline use. */
 export async function waitForOfflineCopy(page: Page, path: string): Promise<void> {
   await expect

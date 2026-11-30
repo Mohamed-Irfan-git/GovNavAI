@@ -1,5 +1,48 @@
+import { createServer, request as httpRequest, type Server } from "node:http";
 import { expect, test } from "@playwright/test";
-import { installServiceWorker, PROCEDURE, waitForOfflineCopy } from "./helpers";
+import { installServiceWorker, PROCEDURE, PROXY_PORT, waitForOfflineCopy } from "./helpers";
+
+/**
+ * A proxy in front of the web server that can pretend a deploy happened: once `deployed`
+ * is set it serves /sw.js with a new VERSION, as the next release would.
+ */
+async function deployProxy(target: string, port: number) {
+  const state = { deployed: false, version: "" };
+  const upstream = new URL(target);
+  const server: Server = createServer((req, res) => {
+    const out = httpRequest(
+      { host: upstream.hostname, port: upstream.port, path: req.url, method: req.method, headers: { ...req.headers, host: upstream.host, "accept-encoding": "identity" } },
+      (up) => {
+        if (state.deployed && req.url?.split("?")[0] === "/sw.js") {
+          const chunks: Buffer[] = [];
+          up.on("data", (c: Buffer) => chunks.push(c));
+          up.on("end", () => {
+            const body = Buffer.concat(chunks)
+              .toString("utf8")
+              .replace(/const VERSION = "([^"]+)";/, (_m, v: string) => {
+                state.version = `${v}-next`;
+                return `const VERSION = "${state.version}";`;
+              });
+            const headers = { ...up.headers };
+            delete headers["content-length"];
+            res.writeHead(up.statusCode ?? 200, headers);
+            res.end(body);
+          });
+          return;
+        }
+        res.writeHead(up.statusCode ?? 502, up.headers);
+        up.pipe(res);
+      },
+    );
+    out.on("error", () => {
+      res.writeHead(502);
+      res.end();
+    });
+    req.pipe(out);
+  });
+  await new Promise<void>((resolve) => server.listen(port, "localhost", resolve));
+  return { url: `http://localhost:${port}`, state, close: () => new Promise<void>((r) => server.close(() => r())) };
+}
 
 test.describe("offline PWA", () => {
   test("a saved checklist and Visit pack open with no connection", async ({ page, context }) => {
@@ -41,6 +84,52 @@ test.describe("offline PWA", () => {
     await expect(page.locator("img[src^='data:image/png']")).toBeVisible();
 
     await context.setOffline(false);
+  });
+
+  test("a deploy (new worker VERSION) keeps the saved checklist and Visit pack", async ({ page, context, baseURL }) => {
+    const proxy = await deployProxy(baseURL ?? "http://localhost:3100", PROXY_PORT);
+    try {
+      const at = (path: string) => `${proxy.url}${path}`;
+      await page.goto(at("/"));
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.reload();
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+      await page.goto(at(`/procedures/${PROCEDURE}`));
+      await waitForOfflineCopy(page, `/procedures/${PROCEDURE}`);
+      await page.goto(at(`/visit-pack/${PROCEDURE}`));
+      await expect(page.locator("img[src^='data:image/png']")).toBeVisible();
+      await waitForOfflineCopy(page, `/visit-pack/${PROCEDURE}`);
+
+      // The next release: one online visit to Home picks up the new worker.
+      proxy.state.deployed = true;
+      await page.goto(at("/"));
+      await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      });
+      await expect
+        .poll(() => page.evaluate(() => caches.keys()), { timeout: 30_000, intervals: [500] })
+        .toContain(`govnav-static-${proxy.state.version}`);
+      // The old worker's static cache is gone, so the saved pages must not depend on it.
+      await expect
+        .poll(async () => (await page.evaluate(() => caches.keys())).filter((k) => k.startsWith("govnav-static-")).length, {
+          timeout: 30_000,
+        })
+        .toBe(1);
+
+      await context.setOffline(true);
+      await page.goto(at(`/visit-pack/${PROCEDURE}`));
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("img[src^='data:image/png']")).toBeVisible();
+      await page.goto(at(`/procedures/${PROCEDURE}`));
+      await expect(page.getByRole("checkbox").first()).toBeVisible();
+    } finally {
+      await context.setOffline(false);
+      await proxy.close();
+    }
   });
 
   test("never caches the officer console or cross-origin API calls", async ({ page }) => {

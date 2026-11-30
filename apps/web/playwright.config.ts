@@ -12,6 +12,8 @@ import { defineConfig, devices } from "@playwright/test";
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100);
 const API_PORT = Number(process.env.E2E_API_PORT ?? 8797);
 const WEB = `http://localhost:${WEB_PORT}`;
+/** offline.spec's deploy proxy (stands in front of the web server, so the API must allow it). */
+const PROXY_PORT = Number(process.env.E2E_PROXY_PORT ?? WEB_PORT + 2);
 const API = `http://localhost:${API_PORT}`;
 const reuse = Boolean(process.env.E2E_REUSE);
 
@@ -34,7 +36,7 @@ export default defineConfig({
       command: "uv run govnav-api",
       cwd: "../../services/agents",
       url: `${API}/v1/procedures`,
-      env: { PORT: String(API_PORT), GOVNAV_LLM_MODE: "offline", GOVNAV_CORS_ORIGINS: WEB },
+      env: { PORT: String(API_PORT), GOVNAV_LLM_MODE: "offline", GOVNAV_CORS_ORIGINS: `${WEB},http://localhost:${PROXY_PORT}` },
       reuseExistingServer: reuse,
       timeout: 180_000,
     },

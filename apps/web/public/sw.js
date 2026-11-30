@@ -5,7 +5,9 @@
  * connection, and repeat visits on 3G load from the device.
  *
  * - Precache: the offline page, the three language files, icons and brand images.
- * - Static assets (/_next/static, fonts, images, /i18n): stale-while-revalidate.
+ * - Static assets (/_next/static, fonts, images): stale-while-revalidate.
+ * - Language files (/i18n/<lang>?v=<hash>): network first, then the one saved copy per
+ *   language (stored without the query), so a switch after a deploy gets the new messages.
  * - Citizen pages (GET navigations): network first with a short timeout, then the cached
  *   copy, then the offline page. Pages carry the language and text-size cookies, so a
  *   cached copy is used only when the network is slow or gone, never instead of a
@@ -15,12 +17,16 @@
  *   headers, and responses marked no-store or private. Personal data lives in the
  *   browser's IndexedDB, not in this cache.
  *
- * Bump VERSION on every deploy that changes this file or the precache list: the new
- * worker installs beside the old one and deletes the old caches when it activates.
+ * Bump VERSION on every deploy: the new worker installs beside the old one, fetches the
+ * new HTML (and its scripts) for every page the citizen saved, and deletes the old static
+ * cache when it activates. Saved pages live in a cache whose name does not change with
+ * VERSION, so a deploy never loses a checklist or Visit pack saved for the office visit.
+ * Change PAGES_FORMAT only if saved pages can no longer be read by the new build.
  */
-const VERSION = "2026-11-29.1";
+const VERSION = "2026-11-29.2";
+const PAGES_FORMAT = "v1";
 const STATIC_CACHE = `govnav-static-${VERSION}`;
-const PAGE_CACHE = `govnav-pages-${VERSION}`;
+const PAGE_CACHE = `govnav-pages-${PAGES_FORMAT}`;
 const OFFLINE_URL = "/offline";
 const PAGE_TIMEOUT_MS = 4000;
 const MAX_PAGES = 60;
@@ -52,11 +58,14 @@ function isOfficer(path) {
   return path === "/officer" || path.startsWith("/officer/");
 }
 
+function isMessages(url) {
+  return url.pathname.startsWith("/i18n/");
+}
+
 function isStaticAsset(url) {
   return (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname === "/_next/image" ||
-    url.pathname.startsWith("/i18n/") ||
     url.pathname.startsWith("/brand/") ||
     url.pathname.startsWith("/pdfjs/") ||
     /\.(?:png|webp|svg|ico|woff2?|css|js)$/.test(url.pathname)
@@ -84,6 +93,7 @@ self.addEventListener("install", (event) => {
       // The offline page must also have its scripts and styles.
       const offline = await cache.match(OFFLINE_URL);
       if (offline) await cacheAssetsOf(await offline.text(), cache).catch(() => undefined);
+      await refreshSavedPages(cache).catch(() => undefined);
       await self.skipWaiting();
     })(),
   );
@@ -93,7 +103,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keep = new Set([STATIC_CACHE, PAGE_CACHE]);
-      for (const key of await caches.keys()) {
+      const keys = await caches.keys();
+      // Pages saved by a worker from before PAGE_CACHE stopped changing with VERSION.
+      await adoptOldPages(keys.filter((k) => k.startsWith("govnav-pages-") && k !== PAGE_CACHE)).catch(() => undefined);
+      for (const key of keys) {
         if (key.startsWith("govnav-") && !keep.has(key)) await caches.delete(key);
       }
       if (self.registration.navigationPreload) await self.registration.navigationPreload.enable().catch(() => undefined);
@@ -101,6 +114,78 @@ self.addEventListener("activate", (event) => {
     })(),
   );
 });
+
+/**
+ * Install step of a new VERSION: each saved page is fetched again so its copy matches the
+ * new build, with the scripts and styles that HTML names. With no connection the old copy
+ * stays, and the files it needs are copied from the old static cache before that is deleted.
+ */
+async function refreshSavedPages(staticCache) {
+  const pages = await caches.open(PAGE_CACHE);
+  const urls = new Set();
+  for (const name of await caches.keys()) {
+    if (!name.startsWith("govnav-pages-")) continue;
+    for (const req of await (await caches.open(name)).keys()) urls.add(req.url);
+  }
+  for (const url of urls) {
+    const res = await fetch(new Request(url, { credentials: "same-origin", cache: "no-store" })).catch(() => null);
+    if (pageCacheable(res)) {
+      const html = await res.clone().text();
+      await pages.put(url, res);
+      await cacheAssetsOf(html, staticCache).catch(() => undefined);
+      continue;
+    }
+    const old = await pages.match(url);
+    if (old) await copyAssetsOf(await old.text(), staticCache).catch(() => undefined);
+  }
+}
+
+/** Moves pages from caches named after an older VERSION into PAGE_CACHE (with their files). */
+async function adoptOldPages(names) {
+  if (!names.length) return;
+  const pages = await caches.open(PAGE_CACHE);
+  const staticCache = await caches.open(STATIC_CACHE);
+  for (const name of names) {
+    const old = await caches.open(name);
+    for (const req of await old.keys()) {
+      if (await pages.match(req.url)) continue;
+      const res = await old.match(req);
+      if (!res) continue;
+      await pages.put(req.url, res.clone());
+      await copyAssetsOf(await res.text(), staticCache).catch(() => undefined);
+    }
+  }
+  await trim(PAGE_CACHE, MAX_PAGES);
+}
+
+/** Copies the /_next/static files an HTML page names from any older cache into `cache`. */
+async function copyAssetsOf(html, cache) {
+  for (const path of assetPaths(html)) {
+    const href = new URL(path, self.location.origin).href;
+    if (await cache.match(href)) continue;
+    const res = (await caches.match(href)) || (await fetch(href).catch(() => null));
+    if (res && res.ok) await cache.put(href, res);
+  }
+}
+
+/** /i18n/<lang>?v=…: network first (short timeout), saved once per language without the query. */
+function networkFirstMessages(event, request) {
+  const key = new URL(request.url);
+  key.search = "";
+  return (async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    const network = fetch(request).then((res) => {
+      if (cacheable(res)) event.waitUntil(cache.put(key.href, res.clone()).catch(() => undefined));
+      return res;
+    });
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), PAGE_TIMEOUT_MS));
+    const first = await Promise.race([network.catch(() => null), timeout]);
+    if (first && first.ok) return first;
+    const cached = await cache.match(key.href);
+    if (cached) return cached;
+    return first || (await network.catch(() => null)) || Response.error();
+  })();
+}
 
 function staleWhileRevalidate(event, request) {
   return caches.open(STATIC_CACHE).then(async (cache) => {
@@ -173,13 +258,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirstPage(event));
     return;
   }
+  if (isMessages(url)) {
+    event.respondWith(networkFirstMessages(event, request));
+    return;
+  }
   if (isStaticAsset(url)) event.respondWith(staleWhileRevalidate(event, request));
 });
 
+/** The /_next/static files (scripts, styles, fonts) a page's HTML refers to. */
+function assetPaths(html) {
+  return new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || []);
+}
+
 /** Caches the /_next/static files a page's HTML refers to (scripts, styles, fonts). */
 async function cacheAssetsOf(html, cache) {
-  const found = new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || []);
-  for (const path of found) {
+  for (const path of assetPaths(html)) {
     const href = new URL(path, self.location.origin).href;
     if (await cache.match(href)) continue;
     const res = await fetch(href).catch(() => null);
@@ -205,7 +298,8 @@ self.addEventListener("message", (event) => {
           continue;
         }
         if (url.origin !== self.location.origin || isOfficer(url.pathname)) continue;
-        if (isStaticAsset(url)) {
+        if (isMessages(url)) url.search = "";
+        if (isStaticAsset(url) || isMessages(url)) {
           if (!(await staticCache.match(url.href))) {
             const res = await fetch(url.href).catch(() => null);
             if (cacheable(res)) await staticCache.put(url.href, res);
