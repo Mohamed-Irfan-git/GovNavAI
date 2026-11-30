@@ -102,3 +102,20 @@ async def test_out_of_scope_follow_up_does_not_inherit_procedure(service: AskSer
     assert first.card.kind == "answer"
     oos = await service.ask(AskRequest(message="How do I renew my passport?", sessionId=first.session_id))
     assert oos.card.kind == "decline"
+
+
+async def test_gemini_outage_falls_back_to_the_rule_based_router(
+    deps: Deps, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With Gemini unreachable (here: no API key), questions are still routed, gated and grounded."""
+    import dataclasses
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    service = AskService(dataclasses.replace(deps, mode="gemini"))
+    resp = await service.ask(AskRequest(message="I need an income certificate"))
+    assert resp.card.kind == "answer"
+    assert resp.card.procedure_id == "income-certificate"  # type: ignore[union-attr]
+    assert any(t.label == "FALLBACK" for t in resp.trace)
+    out = await service.ask(AskRequest(message="How do I renew my passport?"))
+    assert out.card.kind == "decline"

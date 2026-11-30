@@ -338,10 +338,23 @@ class GovNavRoot(BaseAgent):
         try:
             async for ev in self.router_agent.run_async(ctx):
                 yield ev
-        except Exception as exc:  # model/schema failure -> falls through to a safe decline
+        except Exception as exc:  # model/schema failure -> deterministic router below
             log.warning("router_agent failed: %s", type(exc).__name__)
+        raw_route = ctx.session.state.get(S_ROUTE)
+        if not raw_route and deps.mode == "gemini":
+            # Gemini unavailable (503, quota, timeout): route with the deterministic router
+            # instead of declining everything. The gate and grounding checks below still apply.
+            raw_route = offline_route(prompts.router_instruction(candidates, current), query)
+            trace.append(
+                TraceStep(
+                    agent="router_agent",
+                    label="FALLBACK",
+                    ms=0,
+                    detail="Gemini unavailable; rule-based router",
+                ).model_dump(by_alias=True)
+            )
         try:
-            route = RouteDecision.model_validate(ctx.session.state.get(S_ROUTE) or {})
+            route = RouteDecision.model_validate(raw_route or {})
         except ValidationError as exc:
             log.warning("router output failed validation: %s", redact(str(exc))[:300])
             route = RouteDecision(
