@@ -108,11 +108,14 @@ test("Kumari gets her daughter's income certificate form and Visit pack", async 
   const looksRight = page.getByRole("button", { name: t("si", "form.looksRight") });
   while ((await looksRight.count()) > 0) await looksRight.first().click();
   await confirmAll.check();
-  await page.getByRole("button", { name: new RegExp(`^${t("si", "form.preview")}`) }).click();
+  // From the keyboard: the ready screen takes focus, so a screen reader announces it.
+  const previewButton = page.getByRole("button", { name: new RegExp(`^${t("si", "form.preview")}`) });
+  await previewButton.focus();
+  await page.keyboard.press("Enter");
 
-  await expect(page.getByRole("heading", { level: 1, name: t("si", "form.readyTitle") })).toBeVisible({
-    timeout: 30_000,
-  });
+  const readyHeading = page.getByRole("heading", { level: 1, name: t("si", "form.readyTitle") });
+  await expect(readyHeading).toBeVisible({ timeout: 30_000 });
+  await expect(readyHeading).toBeFocused();
   const preview = page.getByRole("img", { name: t("si", "form.previewAlt") });
   await expect(preview).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
   await expectNoSeriousA11yIssues(page, "form preview");

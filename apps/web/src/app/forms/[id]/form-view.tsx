@@ -17,7 +17,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PdfPreview } from "@/components/form/pdf-preview";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { api } from "@/lib/api";
@@ -52,6 +52,11 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   const [confirmAll, setConfirmAll] = useState(false);
   const [formId, setFormId] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  // Where focus goes after the screen changes (WCAG 2.4.3): the ready screen's heading, or
+  // back to the preview button. Set only by the citizen's own actions, never on first load.
+  const focusNext = useRef<"ready" | "preview" | null>(null);
+  const readyHeading = useRef<HTMLHeadingElement>(null);
+  const previewButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => () => {
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
@@ -99,6 +104,14 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   }, [formIds, lang, procedureId]);
 
   useEffect(() => {
+    const target = focusNext.current;
+    if (target === "ready" && stage.kind === "ready") readyHeading.current?.focus();
+    else if (target === "preview" && stage.kind === "edit") previewButton.current?.focus();
+    else return;
+    focusNext.current = null;
+  }, [stage.kind]);
+
+  useEffect(() => {
     // Deferred so state updates happen after mount, not in the effect body.
     queueMicrotask(() => void load());
   }, [load]);
@@ -117,7 +130,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   };
 
   const preview = async () => {
-    if (!plan || !formId) return;
+    if (!plan || !formId || stage.kind === "preparing") return;
     setStage({ kind: "preparing", plan });
     const printable = Object.fromEntries(
       fields
@@ -135,6 +148,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
         status: "form_ready",
       });
       setPdfUrl(URL.createObjectURL(pdf));
+      focusNext.current = "ready";
       setStage({ kind: "ready", plan, pdf, pct });
     } catch {
       setStage({ kind: "error" });
@@ -196,13 +210,18 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setStage({ kind: "edit", plan: p })}
+              onClick={() => {
+                focusNext.current = "preview";
+                setStage({ kind: "edit", plan: p });
+              }}
               className="flex min-h-12 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-white/90 hover:bg-white/10"
             >
               <ArrowLeft aria-hidden className="size-4" />
               {t("form.back")}
             </button>
-            <h1 className="text-lg font-extrabold">{t("form.readyTitle")}</h1>
+            <h1 ref={readyHeading} tabIndex={-1} className="text-lg font-extrabold focus:outline-none">
+              {t("form.readyTitle")}
+            </h1>
             <span className="rounded-full bg-green px-3 py-1 text-sm font-bold">{t("form.filledBadge", { pct: stage.pct })}</span>
           </div>
           <div className="mt-4">
@@ -421,15 +440,21 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
           <span className="text-sm font-semibold">{t("form.confirmAll")}</span>
         </label>
         {needsCheck.length > 0 && <p className="mt-2 text-sm font-semibold text-saffron-ink">{t("form.confirmFirst")}</p>}
+        {/* Not disabled while preparing, so keyboard focus stays on it until the ready screen takes it. */}
         <button
+          ref={previewButton}
           type="button"
-          disabled={!confirmAll || needsCheck.length > 0 || stage.kind === "preparing"}
+          disabled={!confirmAll || needsCheck.length > 0}
+          aria-busy={stage.kind === "preparing"}
           onClick={() => void preview()}
-          className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary-deep text-lg font-bold text-white disabled:opacity-50"
+          className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary-deep text-lg font-bold text-white disabled:opacity-50 aria-busy:opacity-80"
         >
           {stage.kind === "preparing" ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : null}
           {stage.kind === "preparing" ? t("form.preparing") : `${t("form.preview")} · ${pct}%`}
         </button>
+        <p role="status" className="sr-only">
+          {stage.kind === "preparing" ? t("form.preparing") : ""}
+        </p>
       </div>
     </div>
   );
