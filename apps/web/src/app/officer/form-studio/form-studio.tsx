@@ -225,7 +225,7 @@ export function FormStudio() {
           >
             <option value="">{t("studio.openExisting")}</option>
             {existing.map((f) => (
-              <option key={f.id} value={f.id}>
+              <option key={f.id} value={f.id} lang="en">
                 {f.code} · {f.name.en}
               </option>
             ))}
@@ -301,7 +301,7 @@ export function FormStudio() {
                         )}
                         style={{ left: `${f.bbox.x * 100}%`, top: `${f.bbox.y * 100}%`, width: `${f.bbox.w * 100}%`, height: `${f.bbox.h * 100}%` }}
                       >
-                        <span className="pointer-events-none absolute -top-4 left-0 max-w-full truncate rounded bg-ink/80 px-1 text-[0.6rem] font-bold text-white">
+                        <span lang="en" className="pointer-events-none absolute -top-4 left-0 max-w-full truncate rounded bg-ink/80 px-1 text-[0.6rem] font-bold text-white">
                           {f.number ? `${f.number} ` : ""}
                           {f.label.en}
                         </span>
@@ -402,7 +402,7 @@ export function FormStudio() {
                     onChange={(e) => setForm({ ...form, procedureIds: (e.target.value ? [e.target.value] : []) as FormMap["procedureIds"] })}
                   >
                     <option value="">—</option>
-                    {procedures.map((p) => <option key={p.id} value={p.id}>{p.name.en}</option>)}
+                    {procedures.map((p) => <option key={p.id} value={p.id} lang="en">{p.name.en}</option>)}
                   </select>
                 </label>
                 <label>

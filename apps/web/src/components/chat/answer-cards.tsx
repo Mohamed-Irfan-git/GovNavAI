@@ -47,7 +47,7 @@ export function SourceChip({ source }: { source: AnswerCardT["source"] }) {
             {t("chat.source")}: <span className="font-medium break-words">{source.title}</span>
           </p>
           {date && (
-            <p className="text-xs text-green/90">
+            <p className="text-xs text-green">
               {t("chat.verifiedOn", { date })}
               {source.verifiedBy ? ` ${t("chat.verifiedBy", { name: source.verifiedBy })}` : ""}
             </p>
@@ -59,7 +59,7 @@ export function SourceChip({ source }: { source: AnswerCardT["source"] }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("chat.openSource")}
-            className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-green/10"
+            className="ml-auto flex size-12 shrink-0 items-center justify-center rounded-lg hover:bg-green/10"
           >
             <ExternalLink aria-hidden className="size-4" />
           </a>
@@ -150,10 +150,10 @@ function ChecklistSummary({ card, answerLang }: { card: AnswerCardT; answerLang:
   const titleId = useId();
   return (
     <section className="mt-3 rounded-xl bg-surface-2 p-3" aria-labelledby={titleId}>
-      <h4 id={titleId} className="flex items-baseline justify-between gap-2 text-sm font-extrabold">
+      <h3 id={titleId} className="flex items-baseline justify-between gap-2 text-sm font-extrabold">
         {t("answer.checklistTitle")}
         <span className="text-xs font-semibold text-muted">{t("answer.checklistCount", { count: items.length })}</span>
-      </h4>
+      </h3>
       <ul className="mt-2 divide-y divide-line">
         {shown.map((item) => (
           <ChecklistRow key={item.id} item={item} answerLang={answerLang} />
@@ -213,7 +213,7 @@ function OfficeChipCard({ office, now, answerLang }: { office: OfficeChip; now: 
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t("answer.directionsLabel", { name: office.name })}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary/8 px-3 text-sm font-semibold text-primary ring-1 ring-primary/20 hover:bg-primary/12"
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-primary/8 px-3 text-sm font-semibold text-primary ring-1 ring-primary/20 hover:bg-primary/12"
         >
           <Navigation aria-hidden className="size-4" />
           {t("answer.directions")}
@@ -222,7 +222,7 @@ function OfficeChipCard({ office, now, answerLang }: { office: OfficeChip; now: 
           <a
             href={tel}
             aria-label={t("answer.callLabel", { name: office.name })}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary/40"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary/40"
           >
             <Phone aria-hidden className="size-4" />
             {t("answer.call")}
@@ -241,9 +241,9 @@ function OfficeChips({ card, answerLang }: { card: AnswerCardT; answerLang: Lang
   const titleId = useId();
   return (
     <section className="mt-3" aria-labelledby={titleId}>
-      <h4 id={titleId} className="text-sm font-extrabold">
+      <h3 id={titleId} className="text-sm font-extrabold">
         {t("answer.officesTitle")}
-      </h4>
+      </h3>
       <ul className="mt-2 space-y-2">
         {offices.map((o) => (
           <OfficeChipCard key={o.id} office={o} now={now} answerLang={answerLang} />
@@ -260,7 +260,7 @@ export function TraceExpander({ response }: { response: AskResponse }) {
   const grounded = card.kind === "answer" ? card.grounded : null;
   return (
     <details className="group mt-3 text-sm">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-muted hover:text-ink">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-muted hover:text-ink">
         <span className="flex flex-wrap items-center gap-1" aria-hidden>
           {response.trace
             .filter((s) => s.agent !== "retriever")
@@ -295,25 +295,38 @@ export function TraceExpander({ response }: { response: AskResponse }) {
   );
 }
 
-interface ReadAloudProps {
+export interface ReadAloudProps {
   onToggle: () => void;
   speaking: boolean;
   supported: boolean;
 }
 
-function ReadAloudButton({ onToggle, speaking, supported }: ReadAloudProps) {
+/**
+ * Read-aloud for one answer. It is always shown, so citizens learn where it is: when this
+ * device has no voice for the answer's language it is disabled and says why.
+ */
+export function ReadAloudButton({ onToggle, speaking, supported }: ReadAloudProps) {
   const { t } = useI18n();
-  if (!supported) return null;
+  const noteId = useId();
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={speaking}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/5"
-    >
-      {speaking ? <VolumeX aria-hidden className="size-4" /> : <Volume2 aria-hidden className="size-4" />}
-      {speaking ? t("chat.stopReading") : t("chat.readAloud")}
-    </button>
+    <div className="flex flex-wrap items-center gap-x-2">
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={!supported}
+        aria-pressed={supported ? speaking : undefined}
+        aria-describedby={supported ? undefined : noteId}
+        className="inline-flex min-h-12 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
+      >
+        {speaking ? <VolumeX aria-hidden className="size-4" /> : <Volume2 aria-hidden className="size-4" />}
+        {speaking ? t("chat.stopReading") : t("chat.readAloud")}
+      </button>
+      {!supported && (
+        <p id={noteId} className="text-xs text-muted">
+          {t("voice.readUnavailable")}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -333,9 +346,9 @@ export function AnswerCard({
   const officesFirst = response.intent === "office";
   return (
     <article className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line" aria-label={card.procedureName}>
-      <h3 className="text-lg font-extrabold text-primary" lang={answerLang}>
+      <h2 className="text-lg font-extrabold text-primary" lang={answerLang}>
         {card.procedureName}
-      </h3>
+      </h2>
       <p className="mt-2 leading-relaxed" lang={answerLang}>
         {card.text}
       </p>
@@ -377,21 +390,28 @@ export function DeclineCard({
   card,
   response,
   onSuggest,
+  readAloud,
 }: {
   card: DeclineCardT;
   response: AskResponse;
   onSuggest: (name: string) => void;
+  readAloud?: ReadAloudProps;
 }) {
   const { t } = useI18n();
   return (
     <article className="rounded-2xl bg-surface p-4 ring-1 ring-saffron/40" aria-label={t("chat.declineTitle")}>
-      <h3 className="flex items-center gap-2 font-extrabold text-saffron-ink">
+      <h2 className="flex items-center gap-2 font-extrabold text-saffron-ink">
         <CircleAlert aria-hidden className="size-5" />
         {t("chat.declineTitle")}
-      </h3>
+      </h2>
       <p className="mt-2 leading-relaxed" lang={response.language}>
         {card.text}
       </p>
+      {readAloud && (
+        <div className="mt-1">
+          <ReadAloudButton {...readAloud} />
+        </div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <a
           href={`tel:${card.hotline}`}
@@ -417,7 +437,7 @@ export function DeclineCard({
                 key={s.procedureId}
                 type="button"
                 onClick={() => onSuggest(s.name)}
-                className="min-h-11 rounded-full bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary/40"
+                className="min-h-12 rounded-full bg-surface-2 px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary/40"
               >
                 {s.name}
               </button>

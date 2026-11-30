@@ -52,7 +52,7 @@ function PlacesBlock({ places }: { places: PlacesInfo }) {
       </ul>
       {places.weekdayDescriptions.length > 0 && (
         <details className="mt-2 text-sm">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t("offices.google.hours")}</summary>
+          <summary className="min-h-12 cursor-pointer py-2 font-semibold">{t("offices.google.hours")}</summary>
           <ul className="space-y-0.5 text-muted">
             {places.weekdayDescriptions.map((d) => (
               <li key={d}>{d}</li>
@@ -67,7 +67,7 @@ function PlacesBlock({ places }: { places: PlacesInfo }) {
             href={places.googleMapsUri}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 font-bold text-primary"
+            className="inline-flex min-h-12 items-center gap-1 font-bold text-primary"
           >
             <ExternalLink aria-hidden className="size-3.5" />
             {t("offices.google.view")}
@@ -106,7 +106,7 @@ export function OfficeDetailView({
   if (!office) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-6">
-        <Link href="/offices" className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
+        <Link href="/offices" className="inline-flex min-h-12 items-center gap-1 font-semibold text-primary">
           <ArrowLeft aria-hidden className="size-4" />
           {t("offices.allOffices")}
         </Link>
@@ -124,7 +124,7 @@ export function OfficeDetailView({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <Link href="/offices" className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
+      <Link href="/offices" className="inline-flex min-h-12 items-center gap-1 font-semibold text-primary">
         <ArrowLeft aria-hidden className="size-4" />
         {t("offices.allOffices")}
       </Link>
@@ -216,7 +216,7 @@ export function OfficeDetailView({
                       {t("offices.phone")}
                     </dt>
                     <dd>
-                      <a href={telHref(office.phone)} className="inline-flex min-h-11 items-center font-semibold text-primary">
+                      <a href={telHref(office.phone)} className="inline-flex min-h-12 items-center font-semibold text-primary">
                         {office.phone}
                       </a>
                     </dd>
@@ -229,7 +229,7 @@ export function OfficeDetailView({
                       {t("offices.email")}
                     </dt>
                     <dd className="min-w-0 break-all">
-                      <a href={`mailto:${office.email}`} className="inline-flex min-h-11 items-center font-semibold text-primary">
+                      <a href={`mailto:${office.email}`} className="inline-flex min-h-12 items-center font-semibold text-primary">
                         {office.email}
                       </a>
                     </dd>
@@ -246,7 +246,7 @@ export function OfficeDetailView({
                         href={office.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center font-semibold text-primary"
+                        className="inline-flex min-h-12 items-center font-semibold text-primary"
                       >
                         {hostOf(office.website)}
                       </a>
@@ -291,7 +291,7 @@ export function OfficeDetailView({
           )}
           {office.sources.length > 1 && (
             <details className="text-sm">
-              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-muted">
+              <summary className="min-h-12 cursor-pointer py-2 font-semibold text-muted">
                 {t("offices.sources")} ({office.sources.length})
               </summary>
               <ul className="space-y-1">

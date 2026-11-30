@@ -18,11 +18,14 @@ export function PdfPreview({
   markers,
   page = 0,
   fallback,
+  label,
 }: {
   pdf: Blob;
   markers: Marker[];
   page?: number;
   fallback: string;
+  /** Accessible name: the canvas is a picture of the page, so it is announced as one image. */
+  label: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -61,7 +64,12 @@ export function PdfPreview({
   if (state === "failed") return <p className="rounded-xl bg-surface-2 p-4 text-sm text-muted">{fallback}</p>;
 
   return (
-    <div className="relative overflow-hidden rounded-lg bg-[#fffdf8] shadow-md ring-1 ring-line">
+    <div
+      role="img"
+      aria-label={label}
+      aria-busy={state === "loading"}
+      className="relative overflow-hidden rounded-lg bg-[#fffdf8] shadow-md ring-1 ring-line"
+    >
       <canvas ref={canvasRef} className="block h-auto w-full" aria-hidden />
       {state === "ready" &&
         markers
@@ -77,7 +85,7 @@ export function PdfPreview({
                 height: `${Math.max(field.bbox.h * 100, 2.2)}%`,
               }}
             >
-              <span className="absolute -top-7 right-0 flex items-center gap-1 rounded-md bg-saffron px-1.5 py-0.5 text-[0.65rem] font-bold whitespace-nowrap text-white">
+              <span className="absolute -top-7 right-0 flex items-center gap-1 rounded-md bg-saffron px-1.5 py-0.5 text-[0.65rem] font-bold whitespace-nowrap text-ink">
                 <PenLine aria-hidden className="size-3" />
                 {label}
               </span>

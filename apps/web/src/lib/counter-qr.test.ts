@@ -39,40 +39,40 @@ function qrImage(text: string, scale = 4, quiet = 4): ImageLike {
 }
 
 describe("counter QR reading", () => {
-  it("round-trips a Visit pack: encode → QR pixels → jsQR → decodePayload", () => {
+  it("round-trips a Visit pack: encode → QR pixels → jsQR → decodePayload", async () => {
     const text = encodePayload(payload);
-    const read = readQr(qrImage(text));
+    const read = await readQr(qrImage(text));
     expect(read).toBe(text);
     expect(interpret(read)).toEqual({ kind: "ok", payload });
   });
 
-  it("reads a light-on-dark (inverted) code too", () => {
+  it("reads a light-on-dark (inverted) code too", async () => {
     const img = qrImage(encodePayload(payload));
     for (let i = 0; i < img.data.length; i += 4) {
       img.data[i] = 255 - img.data[i]!;
       img.data[i + 1] = 255 - img.data[i + 1]!;
       img.data[i + 2] = 255 - img.data[i + 2]!;
     }
-    expect(interpret(readQr(img))).toEqual({ kind: "ok", payload });
+    expect(interpret(await readQr(img))).toEqual({ kind: "ok", payload });
   });
 
-  it("rejects QR codes that are not GovNavAI Visit packs", () => {
+  it("rejects QR codes that are not GovNavAI Visit packs", async () => {
     for (const text of ["https://example.com/pay", "WIFI:S:office;T:WPA;P:secret;;", "GNV2:e30"]) {
-      const read = readQr(qrImage(text));
+      const read = await readQr(qrImage(text));
       expect(read).toBe(text);
       expect(interpret(read)).toEqual({ kind: "foreign" });
     }
   });
 
-  it("finds nothing in a blank frame", () => {
+  it("finds nothing in a blank frame", async () => {
     const blank: ImageLike = { data: new Uint8ClampedArray(64 * 64 * 4).fill(255), width: 64, height: 64 };
-    expect(readQr(blank)).toBeNull();
-    expect(interpret(readQr(blank))).toEqual({ kind: "none" });
+    expect(await readQr(blank)).toBeNull();
+    expect(interpret(await readQr(blank))).toEqual({ kind: "none" });
   });
 
-  it("ignores malformed pixel buffers", () => {
-    expect(readQr({ data: new Uint8ClampedArray(10), width: 64, height: 64 })).toBeNull();
-    expect(readQr({ data: new Uint8ClampedArray(0), width: 0, height: 0 })).toBeNull();
+  it("ignores malformed pixel buffers", async () => {
+    expect(await readQr({ data: new Uint8ClampedArray(10), width: 64, height: 64 })).toBeNull();
+    expect(await readQr({ data: new Uint8ClampedArray(0), width: 0, height: 0 })).toBeNull();
   });
 
   it("accepts pasted codes with line breaks or spaces", () => {

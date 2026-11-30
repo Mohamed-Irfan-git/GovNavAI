@@ -12,7 +12,7 @@ import { BusyPill, DemoLabel, OpenStatus, TypeBadge } from "./office-bits";
 type L10n = Record<Lang, string>;
 
 const action =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold transition";
+  "inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold transition";
 
 export function OfficeCard({
   office,
@@ -70,7 +70,7 @@ export function OfficeCard({
             <Link
               key={id}
               href={`/procedures/${id}`}
-              className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-3.5 font-semibold ring-1 ring-line hover:ring-primary/40"
+              className="inline-flex min-h-12 items-center rounded-full bg-surface-2 px-3.5 font-semibold ring-1 ring-line hover:ring-primary/40"
             >
               {procedureNames.get(id)?.[lang]}
             </Link>

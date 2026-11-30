@@ -5,8 +5,8 @@
  * Camera frames use the native BarcodeDetector when the browser has one (fast, Chrome/Android),
  * otherwise jsQR on a downscaled canvas. Every decoded text goes through the strict
  * decodePayload() from the Visit pack, so only well-formed GNV1 payloads are accepted.
+ * jsQR is loaded on first use, so it is not in the Counter page's first load.
  */
-import jsQR from "jsqr";
 import { decodePayload, type QrPayload } from "@/lib/visit-pack";
 
 /** About 8 frames a second is plenty for a QR held up to a counter camera. */
@@ -38,9 +38,19 @@ export function interpret(text: string | null | undefined): ScanResult {
   return payload ? { kind: "ok", payload } : { kind: "foreign" };
 }
 
+type JsQr = typeof import("jsqr").default;
+let jsQrModule: Promise<JsQr> | null = null;
+
+/** jsQR, loaded once on first use (about 40 KB that a phone with BarcodeDetector never needs). */
+function loadJsQr(): Promise<JsQr> {
+  jsQrModule ??= import("jsqr").then((m) => m.default);
+  return jsQrModule;
+}
+
 /** Reads QR text from RGBA pixels with jsQR. Returns null when no QR is found. */
-export function readQr(img: ImageLike): string | null {
+export async function readQr(img: ImageLike): Promise<string | null> {
   if (img.width <= 0 || img.height <= 0 || img.data.length < img.width * img.height * 4) return null;
+  const jsQR = await loadJsQr();
   const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
   return code ? code.data : null;
 }
@@ -97,7 +107,12 @@ export async function readVideoFrame(
   return readFromDrawable(video, width, height, canvas);
 }
 
-function readFromDrawable(source: CanvasImageSource, width: number, height: number, canvas: HTMLCanvasElement): string | null {
+function readFromDrawable(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  canvas: HTMLCanvasElement,
+): Promise<string | null> | null {
   if (!width || !height) return null;
   canvas.width = width;
   canvas.height = height;

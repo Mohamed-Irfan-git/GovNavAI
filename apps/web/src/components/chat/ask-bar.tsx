@@ -118,7 +118,10 @@ export function AskBar({ onSubmit, variant = "hero", disabled, autoFocus }: AskB
       onSubmit={onFormSubmit}
       onKeyDown={onKeyDown}
       role="search"
-      className={cn("rounded-2xl bg-surface p-2", hero ? "shadow-lg shadow-black/20" : "ring-1 ring-line")}
+      className={cn(
+        "rounded-2xl bg-surface p-2 has-[input:focus]:ring-2 has-[input:focus]:ring-primary",
+        hero ? "shadow-lg shadow-black/20" : "ring-1 ring-line",
+      )}
     >
       <div className="flex items-center gap-2">
         {hero && <Search aria-hidden className="ml-2 size-5 shrink-0 text-primary" />}
@@ -150,7 +153,7 @@ export function AskBar({ onSubmit, variant = "hero", disabled, autoFocus }: AskB
           aria-label={micLabel}
           title={micLabel}
           className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-40",
+            "flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40",
             recording
               ? "bg-saffron text-white hover:bg-saffron/90"
               : voice.status === "transcribing"
@@ -171,7 +174,7 @@ export function AskBar({ onSubmit, variant = "hero", disabled, autoFocus }: AskB
             type="submit"
             disabled={disabled}
             aria-label={t("chat.send")}
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50"
+            className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-strong disabled:opacity-50"
           >
             <SendHorizontal aria-hidden className="size-5" />
           </button>
@@ -197,7 +200,7 @@ export function AskBar({ onSubmit, variant = "hero", disabled, autoFocus }: AskB
               type="button"
               onClick={voice.dismissError}
               aria-label={t("voice.dismiss")}
-              className="-my-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2"
+              className="-my-2 -mr-2 flex size-12 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2"
             >
               <X aria-hidden className="size-4" />
             </button>

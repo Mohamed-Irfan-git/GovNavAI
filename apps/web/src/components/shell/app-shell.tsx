@@ -9,6 +9,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
 import { LanguageToggle } from "./language-toggle";
 import { NAV_ITEMS } from "./nav-items";
+import { ServiceWorker } from "./service-worker";
 import { TextSizeControl } from "./text-size-control";
 
 /**
@@ -30,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop rail */}
-      <aside className="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-line lg:bg-surface">
+      <header className="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-line lg:bg-surface">
         <div className="px-5 pt-6 pb-4">
           <Link href="/" aria-label={t("app.name")}>
             <Image src="/brand/wordmark.webp" alt={t("app.name")} width={192} height={34} priority />
@@ -76,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <TextSizeControl />
           <p className="text-xs leading-snug text-muted">{t("app.limits")}</p>
         </div>
-      </aside>
+      </header>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         {/* Mobile header */}
@@ -86,8 +87,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             darkHeader ? "bg-primary-deep text-white" : "bg-surface/95 backdrop-blur",
           )}
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-2">
-            <Link href="/" aria-label={t("app.name")} className="flex shrink-0 items-center gap-2">
+          {/* Wraps onto two rows when the larger text sizes make the controls too wide for the phone. */}
+          <div className="flex flex-wrap items-center justify-between gap-1 px-2 py-2 min-[360px]:gap-2 min-[360px]:px-3 min-[400px]:px-4">
+            <Link href="/" aria-label={t("app.name")} className="flex min-h-12 min-w-12 shrink-0 items-center gap-2">
               <Image src="/brand/mark.png" alt="" width={30} height={30} priority />
               <span
                 className={cn(
@@ -98,14 +100,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 GovNav<span className="text-gold">AI</span>
               </span>
             </Link>
-            <div className="flex items-center gap-1">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
               <TextSizeControl compact tone={darkHeader ? "dark" : "light"} />
               <LanguageToggle tone={darkHeader ? "dark" : "light"} />
               <Link
                 href="/profile"
                 aria-label={t("nav.profile")}
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full",
+                  "flex size-12 items-center justify-center rounded-full",
                   darkHeader ? "text-white ring-1 ring-white/25 hover:bg-white/10" : "text-primary ring-1 ring-line hover:bg-surface-2",
                 )}
               >
@@ -116,7 +118,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="tricolour" aria-hidden />
         </header>
 
-        <main id="main" className="flex-1 pb-24 print:pb-0 lg:pb-0">
+        <ServiceWorker />
+        <main id="main" tabIndex={-1} className="flex-1 pb-24 focus:outline-none print:pb-0 lg:pb-0">
           {children}
         </main>
 
@@ -134,14 +137,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-center text-xs font-semibold leading-tight",
+                      "flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs font-semibold leading-tight",
                       active ? "text-primary" : "text-muted",
                     )}
                   >
                     <span className={cn("rounded-full px-4 py-1", active && "bg-primary/10")}>
                       <Icon aria-hidden className="size-5" />
                     </span>
-                    {t(label)}
+                    {/* Long Tamil labels, and every language at A++, may break rather than run into the next one. */}
+                    <span className="max-w-full [overflow-wrap:anywhere]">{t(label)}</span>
                   </Link>
                 </li>
               );

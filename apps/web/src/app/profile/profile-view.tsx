@@ -49,9 +49,13 @@ function Field({
         )}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="mt-1 text-xs font-semibold text-primary">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-xs font-semibold text-primary">
           {error}
         </p>
       )}
@@ -60,7 +64,7 @@ function Field({
 }
 
 const inputCls =
-  "mt-1 min-h-12 w-full rounded-lg bg-surface-2 px-3 text-base focus:outline-none focus:ring-2 focus:ring-gold";
+  "mt-1 min-h-12 w-full rounded-lg bg-surface-2 px-3 text-base focus:outline-none focus:ring-2 focus:ring-primary";
 
 export function ProfileView() {
   const { t, lang } = useI18n();
@@ -162,6 +166,7 @@ export function ProfileView() {
           inputMode={opts.inputMode}
           autoComplete="off"
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : opts.hint ? `${id}-hint` : undefined}
           onChange={(e) => set({ [key]: opts.caps ? e.target.value.toUpperCase() : e.target.value }, [key])}
           className={cn(inputCls, opts.caps && "uppercase")}
         />
@@ -282,7 +287,7 @@ export function ProfileView() {
           </p>
         )}
         {scan.warnings?.map((w) => (
-          <p key={w} role="alert" className="mt-2 flex items-start gap-1.5 rounded-lg bg-saffron/90 p-2 text-sm font-semibold text-white">
+          <p key={w} role="alert" className="mt-2 flex items-start gap-1.5 rounded-lg bg-saffron p-2 text-sm font-semibold text-ink">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {WARNING_KEYS[w] ? t(WARNING_KEYS[w]) : w}
           </p>

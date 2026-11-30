@@ -25,7 +25,7 @@ export function ProceduresView({ items }: { items: ProcedureSummary[] | null }) 
     <div className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-2xl font-extrabold">{t("procedures.title")}</h1>
       <p className="text-muted">{t("procedures.subtitle")}</p>
-      <label className="mt-4 flex items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-gold">
+      <label className="mt-4 flex items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">
         <Search aria-hidden className="size-5 text-muted" />
         <span className="sr-only">{t("procedures.search")}</span>
         <input

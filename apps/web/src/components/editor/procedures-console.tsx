@@ -19,6 +19,7 @@ import {
 import { useOfficer } from "@/lib/officer-session";
 import { formatSlDate } from "@/lib/sl";
 import { NewDraftForm } from "./new-draft-form";
+import { scrollBehavior } from "@/lib/motion";
 
 const STATUS: Record<DraftSummary["status"], { key: MessageKey; cls: string }> = {
   draft: { key: "editor.statusDraft", cls: "bg-gold/25 text-ink" },
@@ -52,7 +53,7 @@ export function ProceduresConsole() {
 
   const revise = (id: string) => {
     setChoice(id);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    formRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     formRef.current?.focus({ preventScroll: true });
   };
 

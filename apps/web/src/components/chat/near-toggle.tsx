@@ -68,7 +68,7 @@ export function NearToggle({ onChange }: { onChange: (near: GeoPoint | null) => 
         onClick={toggle}
         aria-pressed={active}
         className={cn(
-          "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1",
+          "inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1",
           active ? "bg-green/10 text-green ring-green/30" : "bg-surface text-muted ring-line hover:text-ink",
         )}
       >

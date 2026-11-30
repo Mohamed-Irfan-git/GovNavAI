@@ -5,7 +5,7 @@ import { ChevronLeft, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AskBar } from "@/components/chat/ask-bar";
-import { AnswerCard, DeclineCard } from "@/components/chat/answer-cards";
+import { AnswerCard, DeclineCard, ReadAloudButton } from "@/components/chat/answer-cards";
 import { NearToggle } from "@/components/chat/near-toggle";
 import { ProcedurePanel } from "@/components/procedure-panel";
 import { useI18n } from "@/components/providers/i18n-provider";
@@ -13,6 +13,7 @@ import type { Lang, MessageKey } from "@/i18n/dictionaries";
 import { api, ApiError } from "@/lib/api";
 import { useReadAloud } from "@/lib/speech";
 import { takePendingQuestion, touchRequest } from "@/lib/store";
+import { scrollBehavior } from "@/lib/motion";
 
 type Msg =
   | { id: string; role: "user"; text: string }
@@ -29,7 +30,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
   const [near, setNear] = useState<GeoPoint | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
-  const { speak, speakingId, supported } = useReadAloud();
+  const { speak, speakingId, supportedFor } = useReadAloud();
 
   const send = useCallback(
     async (text: string) => {
@@ -75,7 +76,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
   }, [send]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    endRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "end" });
   }, [messages, pending]);
 
   const reset = () => {
@@ -91,7 +92,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
           <Link
             href="/"
             aria-label={t("common.back")}
-            className="flex size-11 items-center justify-center rounded-xl bg-surface-2 lg:hidden"
+            className="flex size-12 items-center justify-center rounded-xl bg-surface-2 lg:hidden"
           >
             <ChevronLeft aria-hidden className="size-5" />
           </Link>
@@ -108,7 +109,8 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
             <button
               type="button"
               onClick={reset}
-              className="flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-primary/5"
+              aria-label={t("chat.newChat")}
+              className="flex min-h-12 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <RotateCcw aria-hidden className="size-4" />
               <span className="hidden sm:inline">{t("chat.newChat")}</span>
@@ -116,7 +118,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
           )}
         </header>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5" aria-live="polite" aria-busy={pending}>
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5" role="log" aria-live="polite" aria-busy={pending}>
           {messages.length === 0 && !pending && (
             <div className="mx-auto max-w-md rounded-2xl bg-surface p-5 text-center ring-1 ring-line">
               <Sparkles aria-hidden className="mx-auto size-6 text-gold" />
@@ -141,7 +143,7 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
                   <button
                     type="button"
                     onClick={() => void send(m.retry)}
-                    className="mt-2 min-h-11 rounded-xl bg-surface px-4 font-semibold ring-1 ring-line"
+                    className="mt-2 min-h-12 rounded-xl bg-surface px-4 font-semibold ring-1 ring-line"
                   >
                     {t("chat.retry")}
                   </button>
@@ -157,19 +159,33 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
                     card={card}
                     response={m.response}
                     readAloud={{
-                      supported,
+                      supported: supportedFor(lang),
                       speaking: speakingId === m.id,
                       onToggle: () => speak(m.id, `${card.procedureName}. ${card.text}`, lang),
                     }}
                   />
                 )}
                 {card.kind === "decline" && (
-                  <DeclineCard card={card} response={m.response} onSuggest={(name) => void send(name)} />
+                  <DeclineCard
+                    card={card}
+                    response={m.response}
+                    onSuggest={(name) => void send(name)}
+                    readAloud={{
+                      supported: supportedFor(lang),
+                      speaking: speakingId === m.id,
+                      onToggle: () => speak(m.id, card.text, lang),
+                    }}
+                  />
                 )}
                 {card.kind === "greeting" && (
-                  <p className="rounded-2xl bg-surface p-4 ring-1 ring-line" lang={lang}>
-                    {card.text}
-                  </p>
+                  <div className="rounded-2xl bg-surface p-4 ring-1 ring-line">
+                    <p lang={lang}>{card.text}</p>
+                    <ReadAloudButton
+                      supported={supportedFor(lang)}
+                      speaking={speakingId === m.id}
+                      onToggle={() => speak(m.id, card.text, lang)}
+                    />
+                  </div>
                 )}
               </div>
             );

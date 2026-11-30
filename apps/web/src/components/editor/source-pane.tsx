@@ -7,6 +7,7 @@ import { PdfPage } from "@/components/form/pdf-page";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
 import { highlight, isTranscriptCitation, sortCitations, sourceType, textPages, type EditorApi } from "@/lib/editor";
+import { scrollBehavior } from "@/lib/motion";
 
 type Loaded =
   | { kind: "pdf"; data: ArrayBuffer }
@@ -182,7 +183,7 @@ function TextPage({ text, quote }: { text: string; quote: string | null }) {
   const markRef = useRef<HTMLElement>(null);
   const found = parts !== null;
   useEffect(() => {
-    if (found) markRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (found) markRef.current?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   }, [found, quote]);
   return (
     <pre className="bg-white p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink shadow-md ring-1 ring-line">
