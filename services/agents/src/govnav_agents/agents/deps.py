@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
@@ -31,6 +32,10 @@ def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None =
     settings = settings or get_settings()
     kb = kb or LocalKnowledgeBase()
     mode = settings.effective_llm_mode
+    if mode == "gemini" and settings.gemini_api_key and not os.environ.get("GOOGLE_API_KEY"):
+        # ADK builds its own Gemini client from the process environment, while Settings may
+        # have read the key from .env. Hand it over so the agents use the same key.
+        os.environ.setdefault("GEMINI_API_KEY", settings.gemini_api_key)
     embedder: Embedder
     if mode == "gemini" and settings.gemini_api_key:
         embedder = CachedEmbedder(
