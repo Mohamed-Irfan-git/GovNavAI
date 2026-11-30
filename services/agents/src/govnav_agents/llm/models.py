@@ -4,13 +4,19 @@ Confirmed against the Gemini API model list on 2026-11-24 (re-check with
 ``uv run python -m govnav_agents.scripts.list_models`` once a key is available).
 Voice model IDs re-checked on 2026-11-28 against the Gemini API docs (Live API
 capabilities, speech generation and the model pages). Each ID can be overridden
-with an environment variable for quick swaps.
+with an environment variable, or the same name in the repo's ``.env``, for quick swaps
+(for example ``GOVNAV_MODEL_FLASH`` when a model is overloaded).
 """
 
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
+
+from dotenv import dotenv_values
+
+from govnav_agents.paths import REPO_ROOT
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,14 +39,27 @@ class ModelConfig:
     list Sinhala or Tamil yet, while Flash audio understanding handles all three."""
 
 
-_FLASH = os.environ.get("GOVNAV_MODEL_FLASH", "gemini-3.8-flash")
+def _env(name: str, default: str) -> str:
+    """An override from the environment, else from the repo's .env (like Settings), else the default."""
+    if name in os.environ:
+        return os.environ[name]
+    return _DOTENV.get(name) or default
+
+
+# Tests stay independent of a developer's .env (see tests/conftest.py).
+_DOTENV = (
+    {}
+    if "pytest" in sys.modules
+    else {k: v for k, v in dotenv_values(REPO_ROOT / ".env").items() if k.startswith("GOVNAV_") and v}
+)
+_FLASH = _env("GOVNAV_MODEL_FLASH", "gemini-3.8-flash")
 
 MODELS = ModelConfig(
     flash=_FLASH,
-    pro=os.environ.get("GOVNAV_MODEL_PRO", "gemini-3.1-pro-preview"),
-    embedding=os.environ.get("GOVNAV_MODEL_EMBEDDING", "gemini-embedding-001"),
-    embedding_dim=int(os.environ.get("GOVNAV_EMBEDDING_DIM", "768")),
-    live=os.environ.get("GOVNAV_MODEL_LIVE", "gemini-3.8-live"),
-    tts=os.environ.get("GOVNAV_MODEL_TTS", "gemini-3.8-flash-tts"),
-    transcribe=os.environ.get("GOVNAV_MODEL_TRANSCRIBE", _FLASH),
+    pro=_env("GOVNAV_MODEL_PRO", "gemini-3.1-pro-preview"),
+    embedding=_env("GOVNAV_MODEL_EMBEDDING", "gemini-embedding-001"),
+    embedding_dim=int(_env("GOVNAV_EMBEDDING_DIM", "768")),
+    live=_env("GOVNAV_MODEL_LIVE", "gemini-3.8-live"),
+    tts=_env("GOVNAV_MODEL_TTS", "gemini-3.8-flash-tts"),
+    transcribe=_env("GOVNAV_MODEL_TRANSCRIBE", _FLASH),
 )
