@@ -1,0 +1,498 @@
+{
+  "id": "rgd-b121-marriage-copy-application",
+  "code": "B 121",
+  "name": {
+    "en": "Application for a marriage certificate (General or Kandyan) and/or search of registers",
+    "si": "විවාහ (සාමාන්‍ය හෝ උඩරට) සහතිකයක් ගැනීමේ සහ / නොහොත් ලේකම් පොත් සොයා බැලීමේ ඉල්ලුම් පත්‍රය",
+    "ta": "பொது அல்லது கண்டியத் திருமணச் சான்றிதழுக்கும் அல்லது பதிவேடுகளைத் தேடுவதற்குமான விண்ணப்பம்"
+  },
+  "procedureIds": [
+    "marriage-certificate-copy"
+  ],
+  "pdfPath": "data/forms/rgd-b121-marriage-copy-application/official.pdf",
+  "pageCount": 2,
+  "pageSizes": [
+    {
+      "width": 592.92,
+      "height": 841.68
+    },
+    {
+      "width": 592.92,
+      "height": 841.68
+    }
+  ],
+  "verifiedYear": 2007,
+  "language": [
+    "si",
+    "ta",
+    "en"
+  ],
+  "sources": [
+    {
+      "id": "rgd-b121-form",
+      "title": "Form B 121: Application for Certificate of Marriage (General or Kandyan) and/or for Search of Registers - Registrar General's Department",
+      "url": "https://rgd.gov.lk/web/images/pdf/marriage/b121.pdf",
+      "kind": "form",
+      "publisher": "Registrar General's Department",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "rgd-b121-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "applicant-name",
+      "number": "1",
+      "label": {
+        "en": "Your full name (the applicant)",
+        "si": "ඉල්ලුම්කරුගේ නම",
+        "ta": "விண்ணப்பதாரரின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.495,
+        "y": 0.168,
+        "w": 0.415,
+        "h": 0.018
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "applicant-address",
+      "number": "1",
+      "label": {
+        "en": "Your address",
+        "si": "ඉල්ලුම්කරුගේ ලිපිනය",
+        "ta": "விண்ணப்பதாரரின் முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.495,
+        "y": 0.188,
+        "w": 0.415,
+        "h": 0.019
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 110,
+      "fontSize": 10
+    },
+    {
+      "id": "marriage-type",
+      "number": "2",
+      "label": {
+        "en": "General or Kandyan marriage",
+        "si": "සාමාන්‍ය හෝ උඩරට විවාහය",
+        "ta": "பொது அல்லது கண்டியத் திருமணம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.495,
+        "y": 0.231,
+        "w": 0.17,
+        "h": 0.027
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Most marriages are General. Muslim marriages are registered differently and use another form.",
+        "si": "බොහෝ විවාහ සාමාන්‍ය විවාහ වේ. මුස්ලිම් විවාහ වෙනත් ආකාරයකට ලියාපදිංචි වන අතර වෙනත් පෝරමයක් භාවිත කරයි.",
+        "ta": "பெரும்பாலான திருமணங்கள் பொதுத் திருமணங்கள். முஸ்லிம் திருமணங்கள் வேறு முறையில் பதிவு செய்யப்படுகின்றன, வேறு படிவம் உண்டு."
+      },
+      "fontSize": 10,
+      "options": [
+        {
+          "value": "general",
+          "label": {
+            "en": "General marriage",
+            "si": "සාමාන්‍ය විවාහය",
+            "ta": "பொதுத் திருமணம்"
+          },
+          "print": {
+            "en": "General",
+            "si": "සාමාන්‍ය",
+            "ta": "பொது"
+          }
+        },
+        {
+          "value": "kandyan",
+          "label": {
+            "en": "Kandyan marriage",
+            "si": "උඩරට විවාහය",
+            "ta": "கண்டியத் திருமணம்"
+          },
+          "print": {
+            "en": "Kandyan",
+            "si": "උඩරට",
+            "ta": "கண்டிய"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copies",
+      "number": "3",
+      "label": {
+        "en": "Number of copies you need",
+        "si": "අවශ්‍ය පිටපත් ගණන",
+        "ta": "தேவையான பிரதிகளின் எண்ணிக்கை"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.835,
+        "y": 0.231,
+        "w": 0.075,
+        "h": 0.027
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Usually 1. Each copy has a fee.",
+        "si": "සාමාන්‍යයෙන් 1. සෑම පිටපතකටම ගාස්තුවක් ඇත.",
+        "ta": "பொதுவாக 1. ஒவ்வொரு பிரதிக்கும் கட்டணம் உண்டு."
+      },
+      "maxChars": 3,
+      "fontSize": 11
+    },
+    {
+      "id": "male-name",
+      "number": "4",
+      "label": {
+        "en": "Full name of the husband",
+        "si": "පුරුෂ පාර්ශවයේ සම්පූර්ණ නම",
+        "ta": "மணமகனின் முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.288,
+        "w": 0.413,
+        "h": 0.026
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "female-name",
+      "number": "5",
+      "label": {
+        "en": "Full name of the wife",
+        "si": "ස්ත්‍රී පාර්ශවයේ සම්පූර්ණ නම",
+        "ta": "மணமகளின் முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.331,
+        "w": 0.413,
+        "h": 0.025
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "registrar-name",
+      "number": "6",
+      "label": {
+        "en": "Registrar's name",
+        "si": "රෙජිස්ට්‍රාර්වරයාගේ නම",
+        "ta": "பதிவாளரின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.369,
+        "w": 0.413,
+        "h": 0.025
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if a registrar solemnized the marriage. Leave empty if a minister of a church did.",
+        "si": "විවාහය රෙජිස්ට්‍රාර්වරයෙකු විසින් සිදු කළේ නම් පමණි. දේවගැතිවරයෙකු සිදු කළේ නම් හිස්ව තබන්න.",
+        "ta": "பதிவாளர் திருமணத்தை நடத்தியிருந்தால் மட்டும். மதகுரு நடத்தியிருந்தால் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 80,
+      "fontSize": 10
+    },
+    {
+      "id": "registrar-office",
+      "number": "6",
+      "label": {
+        "en": "Where the registrar's main office is",
+        "si": "රෙජිස්ට්‍රාර්වරයාගේ ප්‍රධාන කාර්යාලය පිහිටි ස්ථානය",
+        "ta": "பதிவாளரின் பிரதான அலுவலகம் அமைந்துள்ள இடம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.408,
+        "w": 0.413,
+        "h": 0.025
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if a registrar solemnized the marriage. Leave empty if a minister of a church did.",
+        "si": "විවාහය රෙජිස්ට්‍රාර්වරයෙකු විසින් සිදු කළේ නම් පමණි. දේවගැතිවරයෙකු සිදු කළේ නම් හිස්ව තබන්න.",
+        "ta": "பதிவாளர் திருமணத்தை நடத்தியிருந்தால் மட்டும். மதகுரு நடத்தியிருந்தால் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 80,
+      "fontSize": 10
+    },
+    {
+      "id": "registration-division",
+      "number": "6",
+      "label": {
+        "en": "Registration division",
+        "si": "ලියාපදිංචි කිරීමේ කොට්ඨාසය",
+        "ta": "பதிவுப் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.449,
+        "w": 0.413,
+        "h": 0.026
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if a registrar solemnized the marriage. Leave empty if a minister of a church did.",
+        "si": "විවාහය රෙජිස්ට්‍රාර්වරයෙකු විසින් සිදු කළේ නම් පමණි. දේවගැතිවරයෙකු සිදු කළේ නම් හිස්ව තබන්න.",
+        "ta": "பதிவாளர் திருமணத்தை நடத்தியிருந்தால் மட்டும். மதகுரு நடத்தியிருந்தால் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 60,
+      "fontSize": 10
+    },
+    {
+      "id": "solemnized-place",
+      "number": "6",
+      "label": {
+        "en": "Place where the marriage took place",
+        "si": "විවාහය සිදු කළ ස්ථානය",
+        "ta": "திருமணம் நடைபெற்ற இடம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.497,
+        "y": 0.488,
+        "w": 0.413,
+        "h": 0.025
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if a registrar solemnized the marriage. Leave empty if a minister of a church did.",
+        "si": "විවාහය රෙජිස්ට්‍රාර්වරයෙකු විසින් සිදු කළේ නම් පමණි. දේවගැතිවරයෙකු සිදු කළේ නම් හිස්ව තබන්න.",
+        "ta": "பதிவாளர் திருமணத்தை நடத்தியிருந்தால் மட்டும். மதகுரு நடத்தியிருந்தால் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 80,
+      "fontSize": 10
+    },
+    {
+      "id": "church",
+      "number": "7",
+      "label": {
+        "en": "Minister's name and the church",
+        "si": "විවාහය සිදු කළ දේවගැතිවරයාගේ නම සහ දේවස්ථානය",
+        "ta": "திருமணம் நடத்திய மதகுருவின் பெயரும் தேவாலயமும்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.5,
+        "y": 0.527,
+        "w": 0.41,
+        "h": 0.062
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if a minister of a church solemnized the marriage.",
+        "si": "විවාහය දේවගැතිවරයෙකු විසින් සිදු කළේ නම් පමණි.",
+        "ta": "மதகுரு ஒருவர் திருமணத்தை நடத்தியிருந்தால் மட்டும்."
+      },
+      "maxChars": 100,
+      "fontSize": 10
+    },
+    {
+      "id": "district",
+      "number": "8",
+      "label": {
+        "en": "District where the marriage took place",
+        "si": "විවාහය සිදු කළ දිස්ත්‍රික්කය",
+        "ta": "திருமணம் நடைபெற்ற மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.5,
+        "y": 0.607,
+        "w": 0.41,
+        "h": 0.026
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "For example Ratnapura.",
+        "si": "උදා: රත්නපුර.",
+        "ta": "உதா: இரத்தினபுரி."
+      },
+      "maxChars": 40,
+      "fontSize": 10.5
+    },
+    {
+      "id": "marriage-date",
+      "number": "9",
+      "label": {
+        "en": "Date of marriage, if you know the exact date",
+        "si": "විවාහ වූ දිනය (නියම දිනය දන්නේ නම්)",
+        "ta": "திருமணத் திகதி (சரியான திகதி தெரிந்தால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.5,
+        "y": 0.653,
+        "w": 0.2,
+        "h": 0.026
+      },
+      "type": "date",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Write it as YYYY.MM.DD. If you don't know the exact date, leave it empty and fill the search period.",
+        "si": "YYYY.MM.DD ලෙස ලියන්න. නියම දිනය නොදන්නේ නම්, මෙය හිස්ව තබා සෙවිය යුතු කාලය පුරවන්න.",
+        "ta": "YYYY.MM.DD என எழுதுங்கள். சரியான திகதி தெரியாவிட்டால், இதை வெறுமையாக விட்டு தேடல் காலத்தை நிரப்புங்கள்."
+      },
+      "maxChars": 12,
+      "fontSize": 10.5
+    },
+    {
+      "id": "search-period",
+      "number": "10",
+      "label": {
+        "en": "Period to search, if you don't know the exact date (up to 3 months)",
+        "si": "නියම දිනය නොදන්නේ නම් ලේඛන සෙවිය යුතු කාලය (උපරිම මාස 3)",
+        "ta": "சரியான திகதி தெரியாவிட்டால் தேட வேண்டிய காலம் (அதிகபட்சம் 3 மாதங்கள்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.5,
+        "y": 0.703,
+        "w": 0.41,
+        "h": 0.05
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 60,
+      "fontSize": 10
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "දිනය",
+        "ta": "திகதி"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.155,
+        "y": 0.318,
+        "w": 0.16,
+        "h": 0.018
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "ඉල්ලුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.66,
+        "y": 0.312,
+        "w": 0.21,
+        "h": 0.018
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign here when you hand in the form.",
+        "si": "පෝරමය භාර දෙන විට මෙහි අත්සන් කරන්න.",
+        "ta": "படிவத்தைக் கொடுக்கும்போது இங்கே கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "office-use",
+      "number": null,
+      "label": {
+        "en": "For office use only",
+        "si": "කාර්යාල ප්‍රයෝජනය සඳහා පමණි",
+        "ta": "அலுவலக உபயோகத்திற்கு மட்டும்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.11,
+        "y": 0.386,
+        "w": 0.78,
+        "h": 0.235
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+{
+  "id": "rgd-b63a-death-copy-application",
+  "code": "B 63A",
+  "name": {
+    "en": "Application for a death certificate and/or search of registers",
+    "si": "මරණ සහතිකයක් ගැනීමේ සහ / නොහොත් ලේකම් පොත් සොයා බැලීමේ ඉල්ලුම් පත්‍රය",
+    "ta": "இறப்புச் சான்றிதழுக்கும் அல்லது பதிவேடுகளைத் தேடுவதற்குமான விண்ணப்பம்"
+  },
+  "procedureIds": [
+    "death-certificate-copy"
+  ],
+  "pdfPath": "data/forms/rgd-b63a-death-copy-application/official.pdf",
+  "pageCount": 2,
+  "pageSizes": [
+    {
+      "width": 592.92,
+      "height": 841.68
+    },
+    {
+      "width": 592.92,
+      "height": 841.68
+    }
+  ],
+  "verifiedYear": 2009,
+  "language": [
+    "si",
+    "ta",
+    "en"
+  ],
+  "sources": [
+    {
+      "id": "rgd-b63a-form",
+      "title": "Form B 63A: Application for Death Certificate and/or Search of Registers - Registrar General's Department",
+      "url": "https://rgd.gov.lk/web/images/pdf/death/b63a.pdf",
+      "kind": "form",
+      "publisher": "Registrar General's Department",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "rgd-b63a-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "applicant-name",
+      "number": "1",
+      "label": {
+        "en": "Your full name (the applicant)",
+        "si": "ඉල්ලුම්කරුගේ නම",
+        "ta": "விண்ணப்பதாரரின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.33,
+        "y": 0.164,
+        "w": 0.59,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "applicant-address",
+      "number": "1",
+      "label": {
+        "en": "Your address",
+        "si": "ඉල්ලුම්කරුගේ ලිපිනය",
+        "ta": "விண்ணப்பதாரரின் முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.33,
+        "y": 0.183,
+        "w": 0.59,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 110,
+      "fontSize": 10
+    },
+    {
+      "id": "deceased-name",
+      "number": "2",
+      "label": {
+        "en": "Full name of the person who died",
+        "si": "මරණයට පත් තැනැත්තාගේ සම්පූර්ණ නම",
+        "ta": "இறந்தவரின் முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.328,
+        "y": 0.211,
+        "w": 0.345,
+        "h": 0.05
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "deceased-sex",
+      "number": "2",
+      "label": {
+        "en": "Sex",
+        "si": "ස්ත්‍රී පුරුෂ භාවය",
+        "ta": "பால்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.79,
+        "y": 0.222,
+        "w": 0.125,
+        "h": 0.026
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "fontSize": 9,
+      "options": [
+        {
+          "value": "female",
+          "label": {
+            "en": "Female",
+            "si": "ස්ත්‍රී",
+            "ta": "பெண்"
+          },
+          "print": {
+            "en": "Female",
+            "si": "ස්ත්‍රී",
+            "ta": "பெண்"
+          }
+        },
+        {
+          "value": "male",
+          "label": {
+            "en": "Male",
+            "si": "පුරුෂ",
+            "ta": "ஆண்"
+          },
+          "print": {
+            "en": "Male",
+            "si": "පුරුෂ",
+            "ta": "ஆண்"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cause-of-death",
+      "number": "3",
+      "label": {
+        "en": "Cause of death, if you know it",
+        "si": "මරණයට හේතුව (දන්නේ නම්)",
+        "ta": "இறப்பிற்கான காரணம் (தெரிந்தால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.327,
+        "y": 0.273,
+        "w": 0.32,
+        "h": 0.035
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 60,
+      "fontSize": 9.5
+    },
+    {
+      "id": "copies",
+      "number": "3",
+      "label": {
+        "en": "Number of copies you need",
+        "si": "අවශ්‍ය පිටපත් ගණන",
+        "ta": "தேவையான பிரதிகளின் எண்ணிக்கை"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.815,
+        "y": 0.279,
+        "w": 0.1,
+        "h": 0.024
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Usually 1. Each copy has a fee.",
+        "si": "සාමාන්‍යයෙන් 1. සෑම පිටපතකටම ගාස්තුවක් ඇත.",
+        "ta": "பொதுவாக 1. ஒவ்வொரு பிரதிக்கும் கட்டணம் உண்டு."
+      },
+      "maxChars": 3,
+      "fontSize": 11
+    },
+    {
+      "id": "father-name",
+      "number": "4",
+      "label": {
+        "en": "Father's full name, if you know it",
+        "si": "පියාගේ සම්පූර්ණ නම (දන්නේ නම්)",
+        "ta": "தந்தையின் முழுப் பெயர் (தெரிந்தால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.327,
+        "y": 0.321,
+        "w": 0.59,
+        "h": 0.023
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 90,
+      "fontSize": 10.5
+    },
+    {
+      "id": "mother-name",
+      "number": "5",
+      "label": {
+        "en": "Mother's full name, if you know it",
+        "si": "මවගේ සම්පූර්ණ නම (දන්නේ නම්)",
+        "ta": "தாயின் முழுப் பெயர் (தெரிந்தால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.327,
+        "y": 0.359,
+        "w": 0.59,
+        "h": 0.023
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 90,
+      "fontSize": 10.5
+    },
+    {
+      "id": "death-date",
+      "number": "6",
+      "label": {
+        "en": "Date of death",
+        "si": "මරණය සිදු වූ දිනය",
+        "ta": "இறப்பு நிகழ்ந்த திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.321,
+        "y": 0.408,
+        "w": 0.072,
+        "h": 0.026
+      },
+      "type": "date",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Write it as YYYY.MM.DD, for example 2008.03.14.",
+        "si": "YYYY.MM.DD ලෙස ලියන්න, උදා: 2008.03.14.",
+        "ta": "YYYY.MM.DD என எழுதுங்கள், உதா: 2008.03.14."
+      },
+      "maxChars": 12,
+      "fontSize": 8
+    },
+    {
+      "id": "death-place",
+      "number": "6",
+      "label": {
+        "en": "Place of death (hospital, or house number and street, town or village, or estate)",
+        "si": "මරණය සිදු වූ ස්ථානය (රෝහල, හෝ නිවස අංකය සහ වීදිය, නගරය හෝ ගම, හෝ වත්ත)",
+        "ta": "இறப்பு நிகழ்ந்த இடம் (வைத்தியசாலை, அல்லது வீட்டு இலக்கம், தெரு, நகரம் அல்லது கிராமம், அல்லது தோட்டம்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.693,
+        "y": 0.396,
+        "w": 0.226,
+        "h": 0.052
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 80,
+      "fontSize": 9
+    },
+    {
+      "id": "registrar-division",
+      "number": "7",
+      "label": {
+        "en": "Registrar's division (where the death was registered)",
+        "si": "රෙජිස්ට්‍රාර් කොට්ඨාසය (මරණය ලියාපදිංචි කළ ස්ථානය)",
+        "ta": "பதிவாளர் பிரிவு (இறப்பு பதிவு செய்யப்பட்ட இடம்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.322,
+        "y": 0.459,
+        "w": 0.16,
+        "h": 0.031
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 50,
+      "fontSize": 9.5
+    },
+    {
+      "id": "revenue-district",
+      "number": "7",
+      "label": {
+        "en": "District",
+        "si": "දිස්ත්‍රික්කය",
+        "ta": "மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.62,
+        "y": 0.462,
+        "w": 0.3,
+        "h": 0.025
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "For example Ratnapura.",
+        "si": "උදා: රත්නපුර.",
+        "ta": "உதா: இரத்தினபுரி."
+      },
+      "maxChars": 40,
+      "fontSize": 10
+    },
+    {
+      "id": "registration-entry",
+      "number": "8",
+      "label": {
+        "en": "Registration number and date, if you know them",
+        "si": "ලේඛනයේ අංකය සහ ලියාපදිංචි කළ දිනය (දන්නේ නම්)",
+        "ta": "பதிவு இலக்கமும் பதிவுத் திகதியும் (தெரிந்தால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.321,
+        "y": 0.502,
+        "w": 0.074,
+        "h": 0.06
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Knowing these makes it cheaper and faster.",
+        "si": "මේවා දන්නේ නම් ගාස්තුව අඩුයි, ඉක්මනින් ලැබේ.",
+        "ta": "இவை தெரிந்தால் கட்டணம் குறைவு, விரைவாகக் கிடைக்கும்."
+      },
+      "maxChars": 30,
+      "fontSize": 8
+    },
+    {
+      "id": "search-period",
+      "number": "8",
+      "label": {
+        "en": "Period to search, if you don't know the number (up to 3 months)",
+        "si": "ලේඛන සෙවිය යුතු කාලය, අංකය නොදන්නේ නම් (උපරිම මාස 3)",
+        "ta": "இலக்கம் தெரியாவிட்டால் தேட வேண்டிய காலம் (அதிகபட்சம் 3 மாதங்கள்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.753,
+        "y": 0.502,
+        "w": 0.165,
+        "h": 0.06
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 40,
+      "fontSize": 9
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "දිනය",
+        "ta": "திகதி"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.165,
+        "y": 0.134,
+        "w": 0.16,
+        "h": 0.018
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "ඉල්ලුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.68,
+        "y": 0.172,
+        "w": 0.22,
+        "h": 0.018
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign here when you hand in the form.",
+        "si": "පෝරමය භාර දෙන විට මෙහි අත්සන් කරන්න.",
+        "ta": "படிவத்தைக் கொடுக்கும்போது இங்கே கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "office-use",
+      "number": null,
+      "label": {
+        "en": "For office use only",
+        "si": "කාර්යාල ප්‍රයෝජනය සඳහා පමණි",
+        "ta": "அலுவலக உபயோகத்திற்கு மட்டும்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.11,
+        "y": 0.228,
+        "w": 0.78,
+        "h": 0.23
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}
