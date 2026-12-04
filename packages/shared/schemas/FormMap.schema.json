@@ -273,6 +273,29 @@
           "default": null,
           "description": "Derived: total of these MONEY fields",
           "title": "Sumof"
+        },
+        "cells": {
+          "anyOf": [
+            {
+              "maximum": 80,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Letter boxes per row: printed one letter or digit per box",
+          "title": "Cells"
+        },
+        "cellRows": {
+          "default": 1,
+          "description": "Rows of letter boxes in the bbox",
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Cellrows",
+          "type": "integer"
         }
       },
       "required": [

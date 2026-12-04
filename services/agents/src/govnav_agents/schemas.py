@@ -398,6 +398,12 @@ class FormField(StrictModel):
     sum_of: list[str] | None = Field(
         default=None, alias="sumOf", min_length=2, description="Derived: total of these MONEY fields"
     )
+    cells: int | None = Field(
+        default=None, ge=1, le=80, description="Letter boxes per row: printed one letter or digit per box"
+    )
+    cell_rows: int = Field(
+        default=1, alias="cellRows", ge=1, le=6, description="Rows of letter boxes in the bbox"
+    )
 
     @property
     def derived(self) -> bool:
@@ -433,6 +439,8 @@ class FormMap(StrictModel):
                 raise ValueError(f"field {f.id} on page {f.page} but form has {self.page_count} pages")
             if f.type is FieldType.CHOICE and not f.options:
                 raise ValueError(f"choice field {f.id} needs options")
+            if f.cells and f.type in (FieldType.MULTILINE, FieldType.SIGNATURE, FieldType.CHECKBOX):
+                raise ValueError(f"field {f.id}: letter boxes only suit single values, not {f.type.value}")
             for src in ([f.copy_of] if f.copy_of else []) + (f.sum_of or []):
                 if src not in ids or src == f.id:
                     raise ValueError(f"field {f.id} derives from unknown field {src!r}")

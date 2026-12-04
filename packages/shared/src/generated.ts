@@ -458,6 +458,14 @@ export interface FormField {
    * Derived: total of these MONEY fields
    */
   sumOf?: [string, string, ...string[]] | null;
+  /**
+   * Letter boxes per row: printed one letter or digit per box
+   */
+  cells?: number | null;
+  /**
+   * Rows of letter boxes in the bbox
+   */
+  cellRows?: number;
 }
 /**
  * Normalised bounding box, origin top-left, all values 0..1.
