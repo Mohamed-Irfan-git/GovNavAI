@@ -174,7 +174,7 @@ and share the Cloud Run URL.
 
 ### 2.2 Check it
 ```bash
-curl -s "$AGENTS_URL/healthz"        # {"ok":true,"mode":"offline"|"gemini",...}
+curl -s "$AGENTS_URL/v1/health"      # {"ok":true,"mode":"gemini","gemini":"vertex",...} (/healthz is reserved on run.app)
 curl -s -X POST "$AGENTS_URL/v1/ask" -H 'content-type: application/json' \
   -d '{"message":"How do I get a copy of my birth certificate?","uiLanguage":"en"}'
 ```
