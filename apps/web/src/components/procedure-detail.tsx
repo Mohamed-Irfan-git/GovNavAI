@@ -5,6 +5,8 @@ import { Building2, Check, Clock, FilePen, FileText, MapPin, MessageCircleQuesti
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SourceChip } from "@/components/chat/answer-cards";
+import { BackLink } from "@/components/nav/back-link";
+import { ProcedureJourney } from "@/components/nav/procedure-journey";
 import { ProcedureIcon } from "@/components/procedure-icon";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { ProcedureDetail as Detail } from "@/lib/api";
@@ -65,6 +67,12 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
 
   return (
     <div className={cn(!compact && "mx-auto max-w-3xl")}>
+      {!compact && (
+        <div className="flex flex-col gap-2 px-4 pt-3 pb-3">
+          <BackLink fallback="/procedures" className="-ml-2 self-start" />
+          <ProcedureJourney procedureId={p.id} current="service" hasForm={(p.formIds?.length ?? 0) > 0} />
+        </div>
+      )}
       <section className="bg-primary-deep px-4 py-5 text-white lg:rounded-b-none">
         <div className="flex items-center gap-4">
           <Ring pct={pct} />

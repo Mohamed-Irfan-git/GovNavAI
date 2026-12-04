@@ -1,9 +1,11 @@
 "use client";
 
 import type { Letter, LocalizedText, Profile } from "@govnav/shared";
-import { Download, FilePen, LoaderCircle, RotateCcw, Sparkles, TriangleAlert, UserRound } from "lucide-react";
+import { Download, FilePen, FileText, LoaderCircle, QrCode, RotateCcw, Sparkles, TriangleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+import { BackLink } from "@/components/nav/back-link";
+import { ProcedureJourney } from "@/components/nav/procedure-journey";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { LANGS, type Lang } from "@/i18n/config";
 import { api, ApiError } from "@/lib/api";
@@ -31,9 +33,11 @@ export function LetterView({
   procedureId,
   procedureName,
   offices,
+  hasForm = false,
 }: {
   procedureId: string;
   procedureName: LocalizedText;
+  hasForm?: boolean;
   offices: { id: string; name: LocalizedText }[];
 }) {
   const { t, lang } = useI18n();
@@ -143,6 +147,10 @@ export function LetterView({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-5">
+      <div className="mb-4 flex flex-col gap-2">
+        <BackLink fallback={`/procedures/${procedureId}`} className="-ml-2 self-start" />
+        <ProcedureJourney procedureId={procedureId} current="letter" hasForm={hasForm} />
+      </div>
       <h1 className="flex items-center gap-2 text-2xl font-extrabold">
         <FilePen aria-hidden className="size-6 text-primary" />
         {t("letter.title")}
@@ -153,7 +161,7 @@ export function LetterView({
         <div className="mt-5 rounded-2xl bg-surface p-4 ring-1 ring-line">
           <p className="font-semibold">{t("letter.needProfile")}</p>
           <Link
-            href="/profile"
+            href={`/profile?next=${encodeURIComponent(`/letters/${procedureId}`)}`}
             className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary-deep px-4 font-bold text-white"
           >
             <UserRound aria-hidden className="size-5" />
@@ -349,6 +357,25 @@ export function LetterView({
             <RotateCcw aria-hidden className="size-5" />
             {t("letter.again")}
           </button>
+          <h2 className="pt-2 text-sm font-bold tracking-wide text-muted uppercase">{t("journey.next")}</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {hasForm && (
+              <Link
+                href={`/forms/${procedureId}`}
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold font-bold text-ink hover:brightness-95"
+              >
+                <FileText aria-hidden className="size-5" />
+                {t("journey.continueTo.form")}
+              </Link>
+            )}
+            <Link
+              href={`/visit-pack/${procedureId}`}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary-strong"
+            >
+              <QrCode aria-hidden className="size-5" />
+              {t("journey.continueTo.pack")}
+            </Link>
+          </div>
         </section>
       )}
     </div>

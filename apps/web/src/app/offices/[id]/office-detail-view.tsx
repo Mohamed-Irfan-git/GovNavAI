@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { SourceChip } from "@/components/chat/answer-cards";
+import { BackLink } from "@/components/nav/back-link";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
 import type { ProcedureSummary } from "@/lib/api";
@@ -124,10 +125,8 @@ export function OfficeDetailView({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <Link href="/offices" className="inline-flex min-h-12 items-center gap-1 font-semibold text-primary">
-        <ArrowLeft aria-hidden className="size-4" />
-        {t("offices.allOffices")}
-      </Link>
+      {/* Back to wherever the citizen came from: a procedure, the chat or the offices list. */}
+      <BackLink fallback="/offices" className="-ml-2" />
 
       <header className="mt-2">
         <div className="flex flex-wrap items-center gap-1.5">
