@@ -233,7 +233,7 @@ export interface SourceRef {
 }
 
 // ---- FillPlan.schema.json ----
-export type FieldType = "text" | "multiline" | "date" | "nic" | "phone" | "checkbox" | "signature";
+export type FieldType = "text" | "multiline" | "date" | "nic" | "phone" | "checkbox" | "signature" | "money" | "choice";
 export type FillStatus = "auto" | "confirm" | "input" | "manual" | "officer" | "missing";
 
 /**
@@ -267,6 +267,9 @@ export interface FillPlanField {
   optional?: boolean;
   hint?: LocalizedText | null;
   maxChars?: number | null;
+  options?: FieldOption[] | null;
+  copyOf?: string | null;
+  sumOf?: string[] | null;
 }
 /**
  * Normalised bounding box, origin top-left, all values 0..1.
@@ -276,6 +279,26 @@ export interface BBox {
   y: number;
   w: number;
   h: number;
+}
+/**
+ * One answer of a CHOICE field (e.g. monthly / yearly income).
+ */
+export interface FieldOption {
+  value: string;
+  label: LocalizedText;
+  print: LocalizedText1;
+  /**
+   * Money per this period x factor = per year
+   */
+  annualFactor?: number | null;
+}
+/**
+ * A user-facing string in all three official languages.
+ */
+export interface LocalizedText1 {
+  en: string;
+  si: string;
+  ta: string;
 }
 
 // ---- FillPlanRequest.schema.json ----
@@ -415,6 +438,22 @@ export interface FormField {
    */
   optional?: boolean;
   hint?: LocalizedText | null;
+  /**
+   * Answers of a CHOICE field
+   */
+  options?: FieldOption[] | null;
+  /**
+   * Printed before a MONEY value
+   */
+  prefix?: string | null;
+  /**
+   * Derived: same amount as that
+   */
+  copyOf?: string | null;
+  /**
+   * Derived: total of these MONEY fields
+   */
+  sumOf?: [string, string, ...string[]] | null;
 }
 /**
  * Normalised bounding box, origin top-left, all values 0..1.

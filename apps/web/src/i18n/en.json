@@ -3,7 +3,11 @@
     "name": "GovNavAI",
     "tagline": "Government paperwork, in your own language.",
     "skip": "Skip to main content",
-    "limits": "GovNavAI prepares you. The office makes the final decision."
+    "limits": "GovNavAI prepares you. The office makes the final decision.",
+    "errorTitle": "This page couldn't load",
+    "errorBody": "GovNavAI couldn't reach its service just now. Check your connection and try again.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   },
   "nav": {
     "ask": "Ask",
@@ -308,7 +312,9 @@
     "error": "Could not prepare the form. Please try again.",
     "noForm": "There is no official form for this procedure yet. Ask at the office.",
     "previewFallback": "Preview is not available on this phone. Use Download to open the PDF.",
-    "previewAlt": "Preview of your filled form, page 1"
+    "previewAlt": "Preview of your filled form, page 1",
+    "derived": "Filled in for you from your answers above",
+    "perYear": "about Rs {amount} a year"
   },
   "studio": {
     "title": "Form Studio",

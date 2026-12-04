@@ -38,6 +38,47 @@
       "title": "BBox",
       "type": "object"
     },
+    "FieldOption": {
+      "additionalProperties": false,
+      "description": "One answer of a CHOICE field (e.g. monthly / yearly income).",
+      "properties": {
+        "value": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "print": {
+          "$ref": "#/$defs/LocalizedText",
+          "description": "What is written on the form"
+        },
+        "annualFactor": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Money per this period x factor = per year",
+          "title": "Annualfactor"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "print"
+      ],
+      "title": "FieldOption",
+      "type": "object"
+    },
     "FieldScript": {
       "enum": [
         "as_profile",
@@ -57,7 +98,9 @@
         "nic",
         "phone",
         "checkbox",
-        "signature"
+        "signature",
+        "money",
+        "choice"
       ],
       "title": "FieldType",
       "type": "string"
@@ -170,6 +213,66 @@
             }
           ],
           "default": null
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FieldOption"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Answers of a CHOICE field",
+          "title": "Options"
+        },
+        "prefix": {
+          "anyOf": [
+            {
+              "maxLength": 12,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Printed before a MONEY value",
+          "title": "Prefix"
+        },
+        "copyOf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Derived: same amount as that",
+          "title": "Copyof"
+        },
+        "sumOf": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Derived: total of these MONEY fields",
+          "title": "Sumof"
         }
       },
       "required": [

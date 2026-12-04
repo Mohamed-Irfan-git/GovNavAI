@@ -73,12 +73,67 @@
       "fontSize": 10.5
     },
     {
+      "id": "income-period",
+      "number": "04",
+      "label": {
+        "en": "Are the amounts you give monthly or yearly?",
+        "si": "ඔබ දෙන මුදල් මාසිකද, වාර්ෂිකද?",
+        "ta": "நீங்கள் தரும் தொகைகள் மாதாந்தமா, வருடாந்தமா?"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.41,
+        "y": 0.508,
+        "w": 0.17,
+        "h": 0.016
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "si",
+      "fontSize": 10.5,
+      "options": [
+        {
+          "value": "monthly",
+          "label": {
+            "en": "Monthly",
+            "si": "මාසික",
+            "ta": "மாதாந்தம்"
+          },
+          "print": {
+            "en": "Monthly",
+            "si": "මාසික",
+            "ta": "மாதாந்த"
+          },
+          "annualFactor": 12
+        },
+        {
+          "value": "yearly",
+          "label": {
+            "en": "Yearly",
+            "si": "වාර්ෂික",
+            "ta": "வருடாந்தம்"
+          },
+          "print": {
+            "en": "Yearly",
+            "si": "වාර්ෂික",
+            "ta": "வருடாந்த"
+          },
+          "annualFactor": 1
+        }
+      ],
+      "hint": {
+        "en": "Use the same period for every amount. It is written on the form so the officer knows.",
+        "si": "සියලු මුදල් එකම කාලයට දෙන්න. නිලධාරියාට දැනගන්න එය පෝරමයේ ලියැවේ.",
+        "ta": "எல்லாத் தொகைகளுக்கும் ஒரே காலத்தைப் பயன்படுத்துங்கள். அலுவலருக்குத் தெரிய அது படிவத்தில் எழுதப்படும்."
+      }
+    },
+    {
       "id": "employment-income",
       "number": "03 (01)",
       "label": {
-        "en": "Monthly/annual income from employment",
-        "si": "රැකියාවෙන් මාසික/වාර්ෂිකව ලැබෙන ආදායම",
-        "ta": "வேலையிலிருந்து மாத/வருட வருமானம்"
+        "en": "Income from employment (Rs)",
+        "si": "රැකියාවෙන් ලැබෙන ආදායම (රු.)",
+        "ta": "வேலையால் கிடைக்கும் வருமானம் (ரூ.)"
       },
       "page": 0,
       "bbox": {
@@ -87,11 +142,12 @@
         "w": 0.205,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 30
+      "maxChars": 16,
+      "prefix": "රු. "
     },
     {
       "id": "land-location",
@@ -103,9 +159,9 @@
       },
       "page": 0,
       "bbox": {
-        "x": 0.39,
+        "x": 0.45,
         "y": 0.322,
-        "w": 0.44,
+        "w": 0.38,
         "h": 0.034
       },
       "type": "multiline",
@@ -139,9 +195,9 @@
       "id": "land-income",
       "number": "03 (02) iii",
       "label": {
-        "en": "Income from crops/buildings on the land",
-        "si": "ඉඩමේ වගාවෙන් / ගොඩනැගිලි වලින් ලැබෙන ආදායම",
-        "ta": "காணிப் பயிர்/கட்டட வருமானம்"
+        "en": "Income from crops or buildings on the land (Rs)",
+        "si": "ඉඩමේ වගාවෙන් / ගොඩනැගිලිවලින් ලැබෙන ආදායම (රු.)",
+        "ta": "காணியின் பயிர்/கட்டடங்களால் கிடைக்கும் வருமானம் (ரூ.)"
       },
       "page": 0,
       "bbox": {
@@ -150,11 +206,12 @@
         "w": 0.45,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 40
+      "maxChars": 16,
+      "prefix": "රු. "
     },
     {
       "id": "business-name",
@@ -169,7 +226,7 @@
         "x": 0.385,
         "y": 0.443,
         "w": 0.445,
-        "h": 0.018
+        "h": 0.017
       },
       "type": "text",
       "fillMode": "input",
@@ -202,9 +259,9 @@
       "id": "business-income",
       "number": "03 (03) iii",
       "label": {
-        "en": "Monthly/annual business income",
-        "si": "ව්‍යාපාරයෙන් මාසික/වාර්ෂික ආදායම",
-        "ta": "வணிக மாத/வருட வருமானம்"
+        "en": "Business income (Rs)",
+        "si": "ව්‍යාපාරයෙන් ලැබෙන ආදායම (රු.)",
+        "ta": "வியாபார வருமானம் (ரூ.)"
       },
       "page": 0,
       "bbox": {
@@ -213,82 +270,86 @@
         "w": 0.385,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 30
+      "maxChars": 16,
+      "prefix": "රු. "
     },
     {
       "id": "total-employment",
       "number": "04 i",
       "label": {
-        "en": "Employment (Rs)",
-        "si": "රැකියාවෙන් (රු.)",
-        "ta": "வேலை (ரூ.)"
+        "en": "Employment (Rs), filled for you",
+        "si": "රැකියාවෙන් (රු.), ස්වයංක්‍රීයව",
+        "ta": "வேலையால் (ரூ.), தானாக"
       },
       "page": 0,
       "bbox": {
         "x": 0.475,
         "y": 0.526,
         "w": 0.175,
-        "h": 0.018
+        "h": 0.017
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 16
+      "maxChars": 16,
+      "copyOf": "employment-income"
     },
     {
       "id": "total-land",
       "number": "04 ii",
       "label": {
-        "en": "Land and property (Rs)",
-        "si": "ඉඩම් දේපල වලින් (රු.)",
-        "ta": "காணி, சொத்து (ரூ.)"
+        "en": "Land and property (Rs), filled for you",
+        "si": "ඉඩම් දේපල වලින් (රු.), ස්වයංක්‍රීයව",
+        "ta": "காணி, சொத்து (ரூ.), தானாக"
       },
       "page": 0,
       "bbox": {
         "x": 0.475,
         "y": 0.544,
         "w": 0.175,
-        "h": 0.018
+        "h": 0.017
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 16
+      "maxChars": 16,
+      "copyOf": "land-income"
     },
     {
       "id": "total-business",
       "number": "04 iii",
       "label": {
-        "en": "Business (Rs)",
-        "si": "ව්‍යාපාර වලින් (රු.)",
-        "ta": "வணிகம் (ரூ.)"
+        "en": "Business (Rs), filled for you",
+        "si": "ව්‍යාපාර වලින් (රු.), ස්වයංක්‍රීයව",
+        "ta": "வியாபாரம் (ரூ.), தானாக"
       },
       "page": 0,
       "bbox": {
         "x": 0.475,
         "y": 0.561,
         "w": 0.175,
-        "h": 0.018
+        "h": 0.017
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 16
+      "maxChars": 16,
+      "copyOf": "business-income"
     },
     {
       "id": "total-other",
       "number": "04 iv",
       "label": {
-        "en": "Other (Rs)",
-        "si": "වෙනත් (රු.)",
-        "ta": "பிற (ரூ.)"
+        "en": "Any other income (Rs)",
+        "si": "වෙනත් ආදායම් (රු.)",
+        "ta": "வேறு வருமானம் (ரூ.)"
       },
       "page": 0,
       "bbox": {
@@ -297,7 +358,7 @@
         "w": 0.175,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
@@ -307,9 +368,9 @@
       "id": "total-income",
       "number": "04",
       "label": {
-        "en": "Total monthly/annual income (Rs)",
-        "si": "මුළු එකතුව (රු.)",
-        "ta": "மொத்த வருமானம் (ரூ.)"
+        "en": "Total income (Rs), added up for you",
+        "si": "මුළු එකතුව (රු.), ස්වයංක්‍රීයව",
+        "ta": "மொத்த வருமானம் (ரூ.), தானாகக் கூட்டப்பட்டது"
       },
       "page": 0,
       "bbox": {
@@ -318,16 +379,22 @@
         "w": 0.175,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": false,
       "hint": {
-        "en": "Add up all your income. The Grama Niladhari will check it.",
-        "si": "ඔබේ සියලු ආදායම් එකතු කරන්න. ග්‍රාම නිලධාරී එය පරීක්ෂා කරයි.",
-        "ta": "உங்கள் எல்லா வருமானத்தையும் கூட்டுங்கள். கிராம அலுவலர் சரிபார்ப்பார்."
+        "en": "Check it matches what you earn. The Grama Niladhari will check it.",
+        "si": "ඔබ උපයන මුදලට ගැළපේදැයි බලන්න. ග්‍රාම නිලධාරී එය පරීක්ෂා කරයි.",
+        "ta": "நீங்கள் சம்பாதிப்பதுடன் பொருந்துகிறதா எனப் பாருங்கள். கிராம அலுவலர் அதைச் சரிபார்ப்பார்."
       },
-      "maxChars": 16
+      "maxChars": 16,
+      "sumOf": [
+        "employment-income",
+        "land-income",
+        "business-income",
+        "total-other"
+      ]
     },
     {
       "id": "welfare-number",
@@ -339,9 +406,9 @@
       },
       "page": 0,
       "bbox": {
-        "x": 0.17,
+        "x": 0.23,
         "y": 0.665,
-        "w": 0.13,
+        "w": 0.115,
         "h": 0.018
       },
       "type": "text",
@@ -356,20 +423,21 @@
       "label": {
         "en": "Welfare amount (Rs)",
         "si": "දීමනාව (රු.)",
-        "ta": "உதவித் தொகை (ரூ.)"
+        "ta": "கொடுப்பனவு (ரூ.)"
       },
       "page": 0,
       "bbox": {
-        "x": 0.36,
+        "x": 0.425,
         "y": 0.665,
-        "w": 0.14,
+        "w": 0.13,
         "h": 0.018
       },
-      "type": "text",
+      "type": "money",
       "fillMode": "input",
       "script": "en",
       "optional": true,
-      "maxChars": 12
+      "maxChars": 16,
+      "prefix": "රු. "
     },
     {
       "id": "purpose",

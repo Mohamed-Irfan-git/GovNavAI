@@ -1,6 +1,6 @@
 # GovNavAI evaluation report
 
-Generated 2026-11-29 by `uv run python -m govnav_agents.scripts.run_evals` in **offline** mode over `evals/cases.jsonl` (90 cases, 90 scored turns).
+Generated 2026-12-04 by `uv run python -m govnav_agents.scripts.run_evals` in **offline** mode over `evals/cases.jsonl` (90 cases, 90 scored turns).
 
 > Offline mode runs the same ADK agent tree with a deterministic stand-in for Gemini and an
 > n-gram embedder instead of Gemini embeddings. It measures routing, gating, grounding and
@@ -18,7 +18,8 @@ Generated 2026-11-29 by `uv run python -m govnav_agents.scripts.run_evals` in **
 | Input variety | 100.0% | Told Sinhala/Tamil script from Singlish/Tanglish. |
 | Grounded answers | 100.0% | Answer text passed the grounding guard. |
 | Fact accuracy | 100.0% | Fee / free flags match the approved record. |
-| Latency p50 / p95 | 39 / 95 ms | Per turn, in-process. |
+| Latency p50 / p95 | 18 / 31 ms | Per turn, in-process. |
+| Rule-based fallbacks | 0 | Turns routed by the deterministic router because Gemini was unavailable (D-032). |
 | All checks passed | 87/90 (96.7%) | Every check on the turn. |
 
 ## By input variety
@@ -59,12 +60,12 @@ Generated 2026-11-29 by `uv run python -m govnav_agents.scripts.run_evals` in **
 
 ## Form filling
 
-6 synthetic citizens on 1 seeded form(s) (`imbulpe-ds-income-certificate-request`), from `evals/form_cases.jsonl`.
+7 synthetic citizens on 1 seeded form(s) (`imbulpe-ds-income-certificate-request`), from `evals/form_cases.jsonl`.
 
 | Metric | Value | What it means |
 |---|---|---|
-| Field status accuracy | 100.0% (45 fields) | Auto / confirm / type / sign / officer / missing, as a citizen should see it. |
-| Field value accuracy | 100.0% (22 values) | Exact text written on the form. |
+| Field status accuracy | 100.0% (63 fields) | Auto / confirm / type / sign / officer / missing, as a citizen should see it. |
+| Field value accuracy | 100.0% (39 values) | Exact text written on the form. |
 | Placement | 100.0% | Ink of each filled field lands inside its box. |
 | Stray ink | 0 | Boxes that should stay empty but received ink. |
 
