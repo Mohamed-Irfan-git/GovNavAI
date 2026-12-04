@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+from govnav_agents.forms.values import choice_option, derived_amounts, format_money, parse_money
 from govnav_agents.schemas import (
     FieldScript,
     FieldType,
@@ -117,8 +118,17 @@ def plan_fill(
                     ta=SIGN_IN_FRONT.ta.format(label=label),
                 )
             )
+        elif f.derived:
+            # copyOf / sumOf: computed from the citizen's own amounts after this loop.
+            status = FillStatus.INPUT
+        elif f.type is FieldType.CHOICE:
+            value, source, status = choice_option(f, inputs.get(f.id)), "citizen", FillStatus.AUTO
         elif f.fill_mode is FillMode.INPUT:
-            value = (inputs.get(f.id) or "").strip() or None
+            typed = (inputs.get(f.id) or "").strip()
+            if f.type is FieldType.MONEY:
+                amount = parse_money(typed)
+                typed = format_money(amount) if amount is not None else ""
+            value = typed or None
             source = "citizen" if value else None
             status = FillStatus.AUTO if value else FillStatus.INPUT
         else:
@@ -185,8 +195,24 @@ def plan_fill(
                 optional=f.optional,
                 hint=f.hint,
                 max_chars=f.max_chars,
+                options=f.options,
+                copy_of=f.copy_of,
+                sum_of=f.sum_of,
             )
         )
+
+    derived = derived_amounts(form, inputs)
+    for i, pf in enumerate(fields):
+        if pf.id in derived:
+            amount = derived[pf.id]
+            missing = FillStatus.INPUT if pf.optional else FillStatus.MISSING
+            fields[i] = pf.model_copy(
+                update={
+                    "value": format_money(amount) if amount is not None else None,
+                    "source": "derived" if amount is not None else None,
+                    "status": FillStatus.AUTO if amount is not None else missing,
+                }
+            )
 
     return FillPlan(
         form_id=form.id,

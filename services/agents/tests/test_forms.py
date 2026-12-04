@@ -67,7 +67,7 @@ def test_plan_for_kumari(form: FormMap) -> None:
         KUMARI,
         lang=Lang.SI,
         draft=FormDraft(purpose="දියණියගේ මහපොළ ශිෂ්‍යාධාර අයදුම්පත සඳහා"),
-        inputs={"total-income": "35,000"},
+        inputs={"employment-income": "35000"},
         today=TODAY,
     )
     by = {f.id: f for f in plan.fields}
@@ -78,7 +78,9 @@ def test_plan_for_kumari(form: FormMap) -> None:
     assert by["purpose"].status is FillStatus.CONFIRM
     assert by["applicant-signature"].status is FillStatus.MANUAL
     assert by["gn-recommendation"].status is FillStatus.OFFICER
-    assert by["total-income"].source == "citizen"
+    assert by["employment-income"].value == "35,000" and by["employment-income"].source == "citizen"
+    assert by["total-income"].value == "35,000" and by["total-income"].source == "derived"
+    assert by["income-period"].value == "monthly"
     assert plan.manual_steps and "ග්‍රාම නිලධාරී" in plan.manual_steps[0].si
     # Everything except the hand signature is ready; optional sections are not counted.
     assert 85 <= plan.filled_pct < 100
@@ -333,3 +335,23 @@ def test_publish_form_writes_map_and_links_procedure(tmp_path, pdf_bytes: bytes,
     assert stored.verification.demo_data is True
     proc = kb.get_procedure("income-certificate")
     assert proc is not None and "kuruwita-income-request" in proc.form_ids
+
+
+def test_printed_values_recompute_totals_and_print_the_period(form: FormMap) -> None:
+    from govnav_agents.forms.values import printed_values
+
+    out = printed_values(
+        form,
+        {
+            "income-period": "yearly",
+            "employment-income": "420000",
+            "land-income": "60,000",
+            "total-income": "1",
+        },
+    )
+    assert out["income-period"] == "වාර්ෂික"
+    assert out["employment-income"] == "රු. 420,000"
+    assert out["total-employment"] == "420,000"
+    assert out["total-income"] == "480,000"  # recomputed: a typed total is ignored
+    bad = printed_values(form, {"income-period": "weekly"})
+    assert bad["income-period"] == "මාසික"  # unknown choice falls back to the first option
