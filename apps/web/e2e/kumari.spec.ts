@@ -100,7 +100,8 @@ test("Kumari gets her daughter's income certificate form and Visit pack", async 
 
   // --- The official form: confirm, preview, download --------------------------------
   await page.goto(`/procedures/${PROCEDURE}`);
-  await page.getByRole("link", { name: t("si", "form.getForm") }).click();
+  // The main button (the checklist item has its own link to the same form).
+  await page.getByRole("link", { name: t("si", "form.getForm") }).and(page.locator(`a[href="/forms/${PROCEDURE}"]`)).click();
   await page.waitForURL(`**/forms/${PROCEDURE}`);
   const confirmAll = page.getByRole("checkbox", { name: t("si", "form.confirmAll") });
   await expect(confirmAll).toBeVisible({ timeout: 30_000 });
