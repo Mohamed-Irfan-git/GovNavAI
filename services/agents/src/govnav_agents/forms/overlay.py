@@ -74,7 +74,7 @@ def render_filled_pdf(form: FormMap, pdf_bytes: bytes, values: dict[str, str]) -
             if not text:
                 continue
             field = by_id[fid]
-            if field.max_chars:
+            if field.max_chars and not field.cells:  # letter boxes check their own room after formatting
                 text = text[: field.max_chars]
             page = doc[field.page]
             w, h = page.rect.width, page.rect.height

@@ -20,7 +20,17 @@ from govnav_agents.forms.studio import DetectedField, DetectionResult, to_form_f
 from govnav_agents.forms.values import printed_values
 from govnav_agents.kb.repository import LocalKnowledgeBase
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import BBox, FieldOption, FillStatus, FormDraft, FormField, FormMap, Lang, Profile
+from govnav_agents.schemas import (
+    BBox,
+    FieldOption,
+    FieldType,
+    FillStatus,
+    FormDraft,
+    FormField,
+    FormMap,
+    Lang,
+    Profile,
+)
 from govnav_agents.settings import Settings
 
 FORM_ID = "imbulpe-ds-income-certificate-request"
@@ -204,20 +214,30 @@ def test_tick_box_choice_ticks_the_chosen_answer(form: FormMap, pdf_bytes: bytes
         FormMap.model_validate(with_options([*untick, extra]))
 
 
-def test_boxed_field_prints_one_letter_per_box(form: FormMap, pdf_bytes: bytes) -> None:
+@pytest.mark.parametrize(
+    ("type_", "typed", "expected"),
+    [
+        ("nic", "197462401987", "197462401987"),
+        # A typed date keeps its dots; they must not use up maxChars before the digits are boxed.
+        ("date", "2010.03.14", "20100314"),
+    ],
+)
+def test_boxed_field_prints_one_letter_per_box(
+    form: FormMap, pdf_bytes: bytes, type_: str, typed: str, expected: str
+) -> None:
     nic = next(f for f in form.fields if f.id == "applicant-nic")
-    boxed = form.model_copy(update={"fields": [nic.model_copy(update={"cells": 12})]})
-    doc = pymupdf.open(
-        stream=render_filled_pdf(boxed, pdf_bytes, {"applicant-nic": "197462401987"}), filetype="pdf"
-    )
+    cells = len(expected)
+    update = {"cells": cells, "type": FieldType(type_), "max_chars": cells}
+    boxed = form.model_copy(update={"fields": [nic.model_copy(update=update)]})
+    doc = pymupdf.open(stream=render_filled_pdf(boxed, pdf_bytes, {"applicant-nic": typed}), filetype="pdf")
     page = doc[nic.page]
     w, h = page.rect.width, page.rect.height
     b = nic.bbox
     words = [wd for wd in page.get_text("words") if b.y * h - 2 <= wd[1] <= (b.y + b.h) * h + 2]
     digits = sorted((wd for wd in words if wd[4].isdigit() and len(wd[4]) == 1), key=lambda wd: wd[0])
-    assert "".join(wd[4] for wd in digits) == "197462401987"
+    assert "".join(wd[4] for wd in digits) == expected
     # Each digit is centred in its own box.
-    cw = b.w * w / 12
+    cw = b.w * w / cells
     for i, wd in enumerate(digits):
         assert b.x * w + i * cw <= (wd[0] + wd[2]) / 2 <= b.x * w + (i + 1) * cw
 
