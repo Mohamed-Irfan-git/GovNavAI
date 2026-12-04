@@ -332,6 +332,8 @@ class FieldType(StrEnum):
     PHONE = "phone"
     CHECKBOX = "checkbox"
     SIGNATURE = "signature"
+    MONEY = "money"  # whole rupees; typed as digits, printed as "35,000"
+    CHOICE = "choice"  # one of ``options``; the option's ``print`` text goes on the form
 
 
 class FillMode(StrEnum):
@@ -365,6 +367,17 @@ class BBox(StrictModel):
         return self
 
 
+class FieldOption(StrictModel):
+    """One answer of a CHOICE field (e.g. monthly / yearly income)."""
+
+    value: Slug
+    label: LocalizedText
+    printed: LocalizedText = Field(alias="print", description="What is written on the form")
+    annual_factor: int | None = Field(
+        default=None, alias="annualFactor", gt=0, description="Money per this period x factor = per year"
+    )
+
+
 class FormField(StrictModel):
     id: Slug
     number: str | None = None
@@ -379,6 +392,16 @@ class FormField(StrictModel):
     font_size: float | None = Field(default=None, alias="fontSize", gt=0)
     optional: bool = Field(default=False, description="Only some applicants fill it (e.g. land income).")
     hint: LocalizedText | None = None
+    options: list[FieldOption] | None = Field(default=None, description="Answers of a CHOICE field")
+    prefix: str | None = Field(default=None, max_length=12, description="Printed before a MONEY value")
+    copy_of: str | None = Field(default=None, alias="copyOf", description="Derived: same amount as that")
+    sum_of: list[str] | None = Field(
+        default=None, alias="sumOf", min_length=2, description="Derived: total of these MONEY fields"
+    )
+
+    @property
+    def derived(self) -> bool:
+        return bool(self.copy_of or self.sum_of)
 
 
 class PageSize(StrictModel):
@@ -404,9 +427,17 @@ class FormMap(StrictModel):
     def _pages_consistent(self) -> FormMap:
         if len(self.page_sizes) != self.page_count:
             raise ValueError("pageSizes length must equal pageCount")
+        ids = {f.id: f for f in self.fields}
         for f in self.fields:
             if f.page >= self.page_count:
                 raise ValueError(f"field {f.id} on page {f.page} but form has {self.page_count} pages")
+            if f.type is FieldType.CHOICE and not f.options:
+                raise ValueError(f"choice field {f.id} needs options")
+            for src in ([f.copy_of] if f.copy_of else []) + (f.sum_of or []):
+                if src not in ids or src == f.id:
+                    raise ValueError(f"field {f.id} derives from unknown field {src!r}")
+                if ids[src].type is not FieldType.MONEY or f.type is not FieldType.MONEY:
+                    raise ValueError(f"field {f.id} derives money from a non-money field {src!r}")
         return self
 
 
@@ -432,6 +463,9 @@ class FillPlanField(StrictModel):
     optional: bool = False
     hint: LocalizedText | None = None
     max_chars: int | None = Field(default=None, alias="maxChars")
+    options: list[FieldOption] | None = None
+    copy_of: str | None = Field(default=None, alias="copyOf")
+    sum_of: list[str] | None = Field(default=None, alias="sumOf")
 
 
 class FillPlan(StrictModel):
