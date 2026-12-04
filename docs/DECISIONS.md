@@ -4,6 +4,14 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-032 · Gemini outages degrade, they don't decline everything (2026-12-04)
+Found on the first live runs with a free-tier key: Gemini Flash returned 503 (high demand), 504 (deadline) and 30+ s waits, while structured output was rejected outright because our strict schemas carry `additionalProperties` (400). Changes:
+- The schemas sent to Gemini are lenient copies (`llm.schema.for_gemini`); replies are still validated against the strict models.
+- Every agent model call has a per-call limit (`GOVNAV_GEMINI_TIMEOUT_S`, default 12 s) and one quick retry on 429/500/503 (`llm.adk`).
+- If the router still fails, the deterministic router picks from the same candidates, marked FALLBACK in the trace. The gate, the grounding guard and the verified template answer still apply.
+- Start-up waits out embedding rate limits and caches each batch. If embeddings still fail, the service starts on the n-gram embedder.
+- Model IDs can be switched in `.env` (`GOVNAV_MODEL_FLASH`) when a model is overloaded.
+
 ### D-031 · Offline and 3G: a hand-written service worker, one language per page (2026-11-29)
 The brief asks for fast loading on 3G and a checklist and Visit pack that open offline.
 - **One language per page.** Client code imports `i18n/config` (no data). The root layout sends the current language's citizen messages; the officer layout adds its four namespaces with `I18nExtend`; switching language fetches `/i18n/<lang>?v=<hash>` (static, precached). This took ~41 KB gzip of three-language dictionaries out of every route's first-load JS. jsQR, the QR encoder and the voice recorders load on first use. Home streams the procedure cards, so the hero never waits on the agent service.
@@ -19,7 +27,7 @@ Found by the evaluation suite. "how much does it cost?" after a death-certificat
 - Anchored procedures rank first. One that leads the runner-up by at least 0.05 may pass at 85% of the retrieval threshold. One matched only by shared words never does.
 - The Gemini router sees the `anchored` flag. The gate enforces the same rules either way.
 
-Offline result: 66/80 → 87/90 turns, wrong answers 7 → 1. Ten held-out cases were written after the rule and scored once. They exposed the unknown-word bug above (9/10, then 10/10 after the fix). The remaining wrong answer is "government pension": "pension" appears only in the death certificate summary, so offline it resolves to the senior citizen ID. Telling those apart needs the Gemini router's semantics.
+Offline result: 66/80 → 87/90 turns, wrong answers 7 → 1. Ten held-out cases were written after the rule and scored once. They exposed the unknown-word bug above (9/10, then 10/10 after the fix). The remaining wrong answer is "government pension": "pension" appears only in the death certificate summary, so offline it resolves to the senior citizen ID. *Update 2026-12-04:* the live Gemini run routes it the same way, so semantics alone don't fix it. It needs a pension record or a curated list of services we don't cover.
 
 ### D-029 · Procedure editor: verified, not generated (2026-11-29)
 A circular is drafted by Gemini Pro, or offline by a rule-based reader (fee, processing time, documents and eligibility only; it needs a text layer and returns 503 otherwise, labelled "not AI" in the UI). Every quote is matched against the source text, ignoring case and whitespace. Quotes that don't match are dropped with a warning, and fields left without a quote show "No source: check". Scans are checked against Gemini's own transcript (stored as `<sha>.pages.json`), get confidence 0.6 and a "compare with the image" chip. Nothing is live until a signed-in officer approves. On approval the server stamps `verifiedBy`, `verifiedAt` (Sri Lanka date), `sourceRef`, version + 1 and `fieldSources`. A record changed since drafting is refused with 409. Revisions keep the live `demoData` flag unless the officer clears it, and access-code sessions always publish `demoData: true`. Publishing writes `data/procedures/<id>.json` and rebuilds retrieval in place. Firestore publishing returns 501 until it is deployed.

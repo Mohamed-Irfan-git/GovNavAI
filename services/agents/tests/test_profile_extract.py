@@ -65,8 +65,8 @@ def test_bill_uses_account_holder_and_flags_blurry_photo() -> None:
     assert "photo_unclear" in res.warnings
 
 
-@pytest.mark.parametrize("data", [b"", b"%PDF-1.7 not an image", b"GIF89a....."])
-def test_sniff_rejects_non_images(data: bytes) -> None:
+@pytest.mark.parametrize("data", [b"", b"%PDF-1.7 broken", b"GIF89a....."])
+def test_sniff_rejects_unsupported_files(data: bytes) -> None:
     with pytest.raises(InvalidImageError):
         sniff_image(data)
 
@@ -89,8 +89,8 @@ def test_endpoint_rejects_spoofed_content_type(client: TestClient) -> None:
 
 
 def test_endpoint_with_vision_model(deps: Deps) -> None:
-    async def fake(image: bytes, mime: str) -> DocumentExtraction:
-        assert mime == "image/jpeg"
+    async def fake(files: list[tuple[bytes, str]]) -> DocumentExtraction:
+        assert [m for _, m in files] == ["image/jpeg"]
         return _raw(fullNameEn="Kumari Rathnayake", nic="197462401987")
 
     with TestClient(create_app(dataclasses.replace(deps, vision=fake))) as c:
@@ -99,3 +99,50 @@ def test_endpoint_with_vision_model(deps: Deps) -> None:
     body = r.json()
     assert body["imageRetained"] is False
     assert {f["key"] for f in body["fields"]} >= {"fullNameEn", "nic", "dateOfBirth", "gender"}
+
+
+def _pdf(pages: int = 1) -> bytes:
+    import pymupdf
+
+    doc = pymupdf.open()  # type: ignore[no-untyped-call]
+    for _ in range(pages):
+        doc.new_page()
+    return bytes(doc.tobytes())
+
+
+def test_sniff_accepts_a_pdf_scan_and_limits_its_pages() -> None:
+    assert sniff_image(_pdf(2)) == "application/pdf"
+    with pytest.raises(InvalidImageError):
+        sniff_image(_pdf(5))
+
+
+def test_endpoint_reads_front_and_back_in_one_call(deps: Deps) -> None:
+    seen: list[list[str]] = []
+
+    async def fake(files: list[tuple[bytes, str]]) -> DocumentExtraction:
+        seen.append([m for _, m in files])
+        return _raw(fullNameEn="Kumari Rathnayake", nic="197462401987", addressSi="නො. 42, කුරුවිට")
+
+    with TestClient(create_app(dataclasses.replace(deps, vision=fake))) as c:
+        r = c.post(
+            "/v1/uploads/profile-extract",
+            files=[
+                ("photo", ("front.jpg", JPEG, "image/jpeg")),
+                ("photo", ("back.pdf", _pdf(), "application/pdf")),
+            ],
+        )
+        too_many = c.post("/v1/uploads/profile-extract", files=[("photo", ("p.jpg", JPEG, "image/jpeg"))] * 3)
+    assert r.status_code == 200, r.text
+    assert seen == [["image/jpeg", "application/pdf"]]
+    assert {f["key"] for f in r.json()["fields"]} >= {"nic", "address.si", "dateOfBirth"}
+    assert too_many.status_code == 415
+
+
+def test_endpoint_reports_a_busy_model_as_503_not_500(deps: Deps) -> None:
+    async def overloaded(files: list[tuple[bytes, str]]) -> DocumentExtraction:
+        raise RuntimeError("503 UNAVAILABLE")
+
+    with TestClient(create_app(dataclasses.replace(deps, vision=overloaded))) as c:
+        r = c.post("/v1/uploads/profile-extract", files={"photo": ("nic.jpg", JPEG, "image/jpeg")})
+    assert r.status_code == 503
+    assert r.json()["detail"] == "photo_reading_busy"

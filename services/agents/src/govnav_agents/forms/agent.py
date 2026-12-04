@@ -17,13 +17,16 @@ from typing import Any
 
 from google.adk.agents import LlmAgent
 from google.adk.agents.readonly_context import ReadonlyContext
+from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import ValidationError
 
+from govnav_agents.llm.adk import gemini_model, generation_config
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import OfflineLlm, extract_payload
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import FormDraft, FormMap, Lang, Profile, ProfileKey
 
 log = logging.getLogger(__name__)
@@ -118,8 +121,10 @@ class FormFillAgent:
     """Runs the form_fill_agent LlmAgent for one form preparation (no conversation kept)."""
 
     def __init__(self, mode: str) -> None:
-        model: str | OfflineLlm = (
-            MODELS.flash if mode == "gemini" else OfflineLlm(model="offline-form-fill", handler=offline_draft)
+        model: BaseLlm = (
+            gemini_model(MODELS.flash)
+            if mode == "gemini"
+            else OfflineLlm(model="offline-form-fill", handler=offline_draft)
         )
         self.agent = LlmAgent(
             name="form_fill_agent",
@@ -127,9 +132,9 @@ class FormFillAgent:
             model=model,
             instruction=_instruction,
             include_contents="none",
-            output_schema=FormDraft,
+            output_schema=for_gemini(FormDraft),
             output_key=S_DRAFT,
-            generate_content_config=types.GenerateContentConfig(temperature=0.2),
+            generate_content_config=generation_config(0.2),
         )
         self.sessions = InMemorySessionService()
         self.runner = Runner(app_name="forms", agent=self.agent, session_service=self.sessions)

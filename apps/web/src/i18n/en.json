@@ -185,10 +185,10 @@
     "title": "My profile",
     "subtitle": "Saved only on this phone. Used to fill your forms.",
     "scan": "Fill from NIC or bill photo",
-    "scanHint": "Take a clear photo. It is read once and then deleted.",
+    "scanHint": "Add the front of your NIC, and the back for your address. A photo or a PDF works. They are read once and then deleted.",
     "scanning": "Reading your photo…",
     "scanUnavailable": "Reading photos needs the online AI, which is not connected yet. Please type your details.",
-    "scanFailed": "Could not read that photo. Try again in good light, or type your details.",
+    "scanFailed": "Could not read that. Try clearer photos in good light, or type your details.",
     "aiRead": "Read from your photo. Please check it.",
     "derived": "Worked out from your NIC number",
     "photoUnclear": "The photo was not very clear. Check every value carefully.",
@@ -223,7 +223,13 @@
     "deleteConfirm": "Yes, delete everything",
     "deleteCancel": "Keep my data",
     "deleted": "All your data was deleted from this phone.",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "scanFront": "Front side",
+    "scanBack": "Back side (address)",
+    "scanAdd": "Add photo or PDF",
+    "scanRead": "Read my document",
+    "scanRemove": "Remove {side}",
+    "scanBadFile": "Use a photo (JPEG, PNG, WebP or HEIC) or a PDF, up to 8 MB each, and at most two files."
   },
   "consent": {
     "title": "Your information stays with you",

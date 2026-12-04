@@ -68,8 +68,10 @@ from govnav_agents.agents.offline_handlers import (
     offline_office,
     offline_route,
 )
+from govnav_agents.llm.adk import gemini_model, generation_config
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import Handler, OfflineLlm, ToolHandler
+from govnav_agents.llm.schema import for_gemini
 from govnav_agents.retrieval.hybrid import NOVELTY_LIMIT
 from govnav_agents.schemas import (
     AnswerCard,
@@ -112,16 +114,20 @@ S_TRACE = "turn:trace"
 S_META = "turn:meta"
 
 
+def _config(deps: Deps, temperature: float) -> types.GenerateContentConfig:
+    return generation_config(temperature, deps.settings.gemini_timeout_s)
+
+
 def _model(deps: Deps, model_id: str, handler: Handler) -> str | BaseLlm:
     if deps.mode == "gemini":
-        return model_id
+        return gemini_model(model_id)
     return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'handler')}", handler=handler)
 
 
 def _tool_model(deps: Deps, model_id: str, handler: ToolHandler) -> str | BaseLlm:
     """Like :func:`_model`, for an agent with tools (offline: ADK's real tool loop)."""
     if deps.mode == "gemini":
-        return model_id
+        return gemini_model(model_id)
     return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'tools')}", tool_handler=handler)
 
 
@@ -158,9 +164,9 @@ def build_router_agent(deps: Deps) -> LlmAgent:
         description="Detects language/variety and intent, and picks a procedure from retrieved candidates.",
         model=_model(deps, MODELS.flash, offline_route),
         instruction=_router_instruction,
-        output_schema=RouteDecision,
+        output_schema=for_gemini(RouteDecision),
         output_key=S_ROUTE,
-        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        generate_content_config=_config(deps, 0.0),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -173,9 +179,9 @@ def build_info_agent(deps: Deps) -> LlmAgent:
         model=_model(deps, MODELS.flash, offline_info),
         instruction=_info_instruction,
         include_contents="none",  # sees only the record + question, never other turns
-        output_schema=InfoAnswer,
+        output_schema=for_gemini(InfoAnswer),
         output_key=S_INFO,
-        generate_content_config=types.GenerateContentConfig(temperature=0.3),
+        generate_content_config=_config(deps, 0.3),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -188,9 +194,9 @@ def build_checklist_agent(deps: Deps) -> LlmAgent:
         model=_model(deps, MODELS.flash, offline_checklist),
         instruction=_checklist_instruction,
         include_contents="none",
-        output_schema=ChecklistTips,
+        output_schema=for_gemini(ChecklistTips),
         output_key=S_TIPS,
-        generate_content_config=types.GenerateContentConfig(temperature=0.2),
+        generate_content_config=_config(deps, 0.2),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -205,9 +211,9 @@ def build_office_agent(deps: Deps) -> LlmAgent:
         include_contents="none",
         tools=[FunctionTool(make_find_offices(deps.kb))],
         before_model_callback=office_call_budget,
-        output_schema=OfficeChoice,
+        output_schema=for_gemini(OfficeChoice),
         output_key=S_OFFICE_CHOICE,
-        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        generate_content_config=_config(deps, 0.0),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -337,10 +343,23 @@ class GovNavRoot(BaseAgent):
         try:
             async for ev in self.router_agent.run_async(ctx):
                 yield ev
-        except Exception as exc:  # model/schema failure -> falls through to a safe decline
+        except Exception as exc:  # model/schema failure -> deterministic router below
             log.warning("router_agent failed: %s", type(exc).__name__)
+        raw_route = ctx.session.state.get(S_ROUTE)
+        if not raw_route and deps.mode == "gemini":
+            # Gemini unavailable (503, quota, timeout): route with the deterministic router
+            # instead of declining everything. The gate and grounding checks below still apply.
+            raw_route = offline_route(prompts.router_instruction(candidates, current), query)
+            trace.append(
+                TraceStep(
+                    agent="router_agent",
+                    label="FALLBACK",
+                    ms=0,
+                    detail="Gemini unavailable; rule-based router",
+                ).model_dump(by_alias=True)
+            )
         try:
-            route = RouteDecision.model_validate(ctx.session.state.get(S_ROUTE) or {})
+            route = RouteDecision.model_validate(raw_route or {})
         except ValidationError as exc:
             log.warning("router output failed validation: %s", redact(str(exc))[:300])
             route = RouteDecision(

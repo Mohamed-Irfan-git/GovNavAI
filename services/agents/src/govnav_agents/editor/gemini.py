@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from govnav_agents.editor.extraction import ProcedureExtraction
 from govnav_agents.editor.source import SourceDoc
+from govnav_agents.llm.schema import for_gemini
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,7 +99,7 @@ def gemini_drafter(api_key: str, model_id: str) -> Drafter:
                     system_instruction=SYSTEM,
                     temperature=0.0,
                     response_mime_type="application/json",
-                    response_schema=ProcedureExtraction,
+                    response_schema=for_gemini(ProcedureExtraction),
                 ),
             )
             return ProcedureExtraction.model_validate_json(resp.text or "{}")

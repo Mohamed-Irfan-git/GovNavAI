@@ -15,6 +15,9 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
+import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -67,16 +70,33 @@ class NgramEmbedder:
         return _l2(out)
 
 
+def retry_delay(message: str, default: float) -> float:
+    """The wait Google suggests in a 429/503 error ("Please retry in 11.4s.")."""
+    m = re.search(r"retry in ([0-9.]+)s", message) or re.search(r"retryDelay'?: '?([0-9.]+)s", message)
+    return min(float(m.group(1)) + 1.0, 65.0) if m else default
+
+
 class GeminiEmbedder:
     """Gemini embeddings via the Google Gen AI SDK."""
 
-    def __init__(self, api_key: str, model_id: str, dim: int, batch_size: int = 64) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model_id: str,
+        dim: int,
+        batch_size: int = 64,
+        *,
+        max_wait_s: float = 120.0,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         from google import genai  # imported lazily so offline mode needs no network
 
         self._client = genai.Client(api_key=api_key)
         self._model = model_id
         self._dim = dim
         self._batch = batch_size
+        self._max_wait = max_wait_s
+        self._sleep = sleep
 
     @property
     def model_id(self) -> str:
@@ -86,19 +106,35 @@ class GeminiEmbedder:
     def dim(self) -> int:
         return self._dim
 
-    def embed(self, texts: list[str], task: TaskType) -> Vec:
-        from google.genai import types
+    @property
+    def batch_size(self) -> int:
+        return self._batch
 
+    def _call(self, batch: list[str], task: TaskType) -> list[list[float]]:
+        """One API call, waiting out rate limits (429) and overloads (503) up to ``max_wait_s``."""
+        from google.genai import errors, types
+
+        waited = 0.0
+        while True:
+            try:
+                resp = self._client.models.embed_content(
+                    model=self._model,
+                    contents=batch,
+                    config=types.EmbedContentConfig(task_type=task, output_dimensionality=self._dim),
+                )
+                return [list(emb.values or []) for emb in resp.embeddings or []]
+            except errors.APIError as exc:
+                delay = retry_delay(str(exc), default=10.0)
+                if exc.code not in (429, 503) or waited + delay > self._max_wait:
+                    raise
+                log.warning("embeddings %s; retrying in %.0f s", exc.code, delay)
+                self._sleep(delay)
+                waited += delay
+
+    def embed(self, texts: list[str], task: TaskType) -> Vec:
         vectors: list[list[float]] = []
         for i in range(0, len(texts), self._batch):
-            batch = texts[i : i + self._batch]
-            resp = self._client.models.embed_content(
-                model=self._model,
-                contents=batch,
-                config=types.EmbedContentConfig(task_type=task, output_dimensionality=self._dim),
-            )
-            for emb in resp.embeddings or []:
-                vectors.append(list(emb.values or []))
+            vectors += self._call(texts[i : i + self._batch], task)
         if len(vectors) != len(texts):
             raise RuntimeError(f"embedding count mismatch: {len(vectors)} != {len(texts)}")
         return _l2(np.asarray(vectors, dtype=np.float32))
@@ -138,9 +174,13 @@ class CachedEmbedder:
         missing = [(k, t) for k, t in zip(keys, texts, strict=True) if k not in self._cache]
         if missing:
             log.info("embedding %d new texts with %s", len(missing), self.model_id)
-            vecs = self.inner.embed([t for _, t in missing], task)
-            with self._path.open("a", encoding="utf-8") as fh:
-                for (k, _), v in zip(missing, vecs, strict=True):
-                    self._cache[k] = v.tolist()
-                    fh.write(json.dumps({"k": k, "v": self._cache[k]}) + "\n")
+            # Save after every batch, so a rate limit or a restart resumes instead of starting over.
+            step = getattr(self.inner, "batch_size", 0) or len(missing)
+            for i in range(0, len(missing), step):
+                chunk = missing[i : i + step]
+                vecs = self.inner.embed([t for _, t in chunk], task)
+                with self._path.open("a", encoding="utf-8") as fh:
+                    for (k, _), v in zip(chunk, vecs, strict=True):
+                        self._cache[k] = v.tolist()
+                        fh.write(json.dumps({"k": k, "v": self._cache[k]}) + "\n")
         return np.asarray([self._cache[k] for k in keys], dtype=np.float32)

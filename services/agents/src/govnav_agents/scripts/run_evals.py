@@ -104,6 +104,8 @@ class TurnResult(_Model):
     grounded: bool | None
     latency_ms: int
     checks: dict[str, bool]
+    router_fallback: bool = False
+    """Gemini was unavailable and the rule-based router routed this turn (D-032)."""
 
     @property
     def passed(self) -> bool:
@@ -176,6 +178,7 @@ def score_turn(case: Case, index: int, turn: Turn, resp: AskResponse) -> TurnRes
         grounded=getattr(card, "grounded", None),
         latency_ms=resp.latency_ms,
         checks=checks,
+        router_fallback=any(t.label == "FALLBACK" for t in resp.trace),
     )
 
 
@@ -246,6 +249,7 @@ def summarise(results: list[TurnResult]) -> dict[str, Any]:
         "passed": sum(r.passed for r in results),
         "passRate": _rate(sum(r.passed for r in results), len(results)),
         "wrongAnswers": sum(r.wrong_answer for r in results),
+        "routerFallbacks": sum(r.router_fallback for r in results),
         "answerAccuracy": _rate(
             sum(r.kind == "answer" and r.checks.get("procedure", True) for r in want_answer), len(want_answer)
         ),
@@ -312,6 +316,11 @@ def render_report(summary: dict[str, Any], results: list[TurnResult], mode: str,
         ("Grounded answers", _pct(s["groundedRate"]), "Answer text passed the grounding guard."),
         ("Fact accuracy", _pct(s["factAccuracy"]), "Fee / free flags match the approved record."),
         ("Latency p50 / p95", f"{lat['p50']} / {lat['p95']} ms", "Per turn, in-process."),
+        (
+            "Rule-based fallbacks",
+            str(s["routerFallbacks"]),
+            "Turns routed by the deterministic router because Gemini was unavailable (D-032).",
+        ),
         (
             "All checks passed",
             f"{s['passed']}/{s['turns']} ({_pct(s['passRate'])})",

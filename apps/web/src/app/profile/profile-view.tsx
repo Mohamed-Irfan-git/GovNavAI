@@ -1,9 +1,9 @@
 "use client";
 
 import type { GnDivision, Profile, ProfileExtractResponse } from "@govnav/shared";
-import { Camera, Check, LoaderCircle, Lock, ShieldCheck, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import { Camera, Check, FileCheck2, ImagePlus, LoaderCircle, Lock, ShieldCheck, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MessageKey } from "@/i18n/dictionaries";
 import { api, ApiError } from "@/lib/api";
@@ -77,7 +77,8 @@ export function ProfileView() {
   const [status, setStatus] = useState<MessageKey | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [gnDivisions, setGnDivisions] = useState<GnDivision[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
+  // Front and back of the NIC (the back carries the address), or one PDF scan.
+  const [sides, setSides] = useState<{ front?: File; back?: File }>({});
 
   useEffect(() => {
     let alive = true;
@@ -190,11 +191,12 @@ export function ProfileView() {
     );
   };
 
-  const onPhoto = async (file: File | undefined) => {
-    if (!file) return;
+  const onRead = async () => {
+    const files = [sides.front, sides.back].filter((f): f is File => Boolean(f));
+    if (files.length === 0) return;
     setScan({ state: "busy" });
     try {
-      const res: ProfileExtractResponse = await api.extractProfile(await shrinkPhoto(file));
+      const res: ProfileExtractResponse = await api.extractProfile(await Promise.all(files.map((f) => shrinkPhoto(f))));
       const patch: Profile = { ...profile, address: { ...profile.address } };
       const touched: string[] = [];
       for (const f of res.fields) {
@@ -211,13 +213,15 @@ export function ProfileView() {
       setProfile(patch);
       setAiKeys(new Set(touched));
       setScan({ state: "idle", warnings: res.warnings });
+      setSides({}); // the files are not kept on this screen either
     } catch (err) {
-      setScan({
-        state: "error",
-        message: err instanceof ApiError && err.kind === "unavailable" ? "profile.scanUnavailable" : "profile.scanFailed",
-      });
-    } finally {
-      if (fileRef.current) fileRef.current.value = "";
+      const message: MessageKey =
+        err instanceof ApiError && err.detail === "photo_reading_unavailable"
+          ? "profile.scanUnavailable"
+          : err instanceof ApiError && err.kind === "bad_input"
+            ? "profile.scanBadFile"
+            : "profile.scanFailed";
+      setScan({ state: "error", message });
     }
   };
 
@@ -257,29 +261,70 @@ export function ProfileView() {
 
       {/* Photo → profile */}
       <section className="mt-4 rounded-2xl bg-primary-deep p-4 text-white">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          id={`${uid}-photo`}
-          onChange={(e) => void onPhoto(e.target.files?.[0])}
-        />
-        <label
-          htmlFor={`${uid}-photo`}
-          className={cn(
-            "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gold px-4 font-bold text-ink",
-            scan.state === "busy" && "pointer-events-none opacity-70",
-          )}
+        <h2 className="flex items-center gap-2 font-bold">
+          <Camera aria-hidden className="size-5" />
+          {t("profile.scan")}
+        </h2>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {(["front", "back"] as const).map((side) => {
+            const file = sides[side];
+            const label = t(side === "front" ? "profile.scanFront" : "profile.scanBack");
+            const inputId = `${uid}-${side}`;
+            return (
+              <div key={side} className="rounded-xl bg-white/10 p-2">
+                <p className="px-1 text-sm font-semibold">{label}</p>
+                {file ? (
+                  <div className="mt-1 flex min-h-12 items-center gap-2 rounded-lg bg-white/10 px-3">
+                    <FileCheck2 aria-hidden className="size-5 shrink-0 text-gold" />
+                    <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSides((s) => ({ ...s, [side]: undefined }))}
+                      className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg hover:bg-white/10"
+                      aria-label={t("profile.scanRemove", { side: label })}
+                    >
+                      <X aria-hidden className="size-5" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      className="sr-only"
+                      id={inputId}
+                      onChange={(e) => {
+                        const picked = e.target.files?.[0];
+                        e.target.value = "";
+                        if (picked) setSides((s) => ({ ...s, [side]: picked }));
+                      }}
+                    />
+                    <label
+                      htmlFor={inputId}
+                      className="mt-1 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-white/50 px-3 text-sm font-semibold hover:bg-white/10"
+                    >
+                      <ImagePlus aria-hidden className="size-5" />
+                      {t("profile.scanAdd")}
+                    </label>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => void onRead()}
+          disabled={scan.state === "busy" || (!sides.front && !sides.back)}
+          className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 font-bold text-ink disabled:opacity-60"
         >
           {scan.state === "busy" ? (
             <LoaderCircle aria-hidden className="size-5 animate-spin" />
           ) : (
-            <Camera aria-hidden className="size-5" />
+            <Sparkles aria-hidden className="size-5" />
           )}
-          {scan.state === "busy" ? t("profile.scanning") : t("profile.scan")}
-        </label>
+          {scan.state === "busy" ? t("profile.scanning") : t("profile.scanRead")}
+        </button>
         <p className="mt-2 text-center text-xs text-white/80">{t("profile.scanHint")}</p>
         {scan.state === "error" && scan.message && (
           <p role="alert" className="mt-3 rounded-lg bg-white/10 p-2 text-sm">
