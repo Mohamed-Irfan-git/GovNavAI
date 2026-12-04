@@ -38,7 +38,7 @@ from govnav_agents.editor.heuristic import draft_offline
 from govnav_agents.editor.source import SourceDoc, default_kind
 from govnav_agents.llm.models import MODELS
 from govnav_agents.retrieval.hybrid import HybridRetriever
-from govnav_agents.runtime import JsonDocStore
+from govnav_agents.runtime import doc_store
 from govnav_agents.schemas import (
     DraftStatus,
     FieldCitation,
@@ -121,7 +121,7 @@ class EditorService:
     def __init__(self, deps: Deps, runtime_dir: Path, drafter: Drafter | None) -> None:
         self.deps = deps
         self.drafter = drafter
-        self.store = JsonDocStore(runtime_dir / "drafts")
+        self.store = doc_store(deps.settings, "drafts", runtime_dir)
         self.sources_dir = runtime_dir / "draft-sources"
         self._approve_lock = threading.Lock()  # approve() runs in a worker thread
 

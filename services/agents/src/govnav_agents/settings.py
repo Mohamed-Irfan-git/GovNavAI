@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     gemini_vertex: bool = Field(default=False, alias="GOVNAV_GEMINI_VERTEX")
     """Reach Gemini through Vertex AI on GOOGLE_CLOUD_PROJECT (service account or ADC) (D-034)."""
     vertex_location: str = Field(default="global", alias="GOVNAV_VERTEX_LOCATION")
+    runtime_backend: Literal["local", "firestore"] = Field(default="local", alias="GOVNAV_RUNTIME_BACKEND")
+    """Queue status, drafts and insights events: files under RUNTIME_DIR, or Firestore (D-035)."""
 
     @property
     def gemini_access(self) -> GeminiAccess:

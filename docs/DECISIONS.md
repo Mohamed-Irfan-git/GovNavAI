@@ -4,6 +4,9 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-035 · Runtime state moves to Firestore on Cloud Run (2026-12-04)
+Queue status set at the counter, procedure drafts awaiting approval and the anonymous insights events used to live in files inside the Cloud Run instance, so a restart, scale-to-zero or new revision erased them, and the Insights dashboard (the first-visit success measure) started from nothing after every deploy. With `GOVNAV_RUNTIME_BACKEND=firestore` (the deploy default) they are kept in Firestore collections `runtime_queue`, `runtime_drafts` and `runtime_insights_events`, in `asia-south1` next to Cloud Run, written by the agent service account only. The interfaces are unchanged, local development keeps the files, and tests use an in-memory stand-in. Still per instance: the uploaded circulars behind drafts and Form Studio publishes, so `--max-instances` stays 1. This replaces the plan in D-022.
+
 ### D-034 · Gemini through Vertex AI on Cloud Run; the API key only for Live voice (2026-12-04)
 On the event project (`gdp-event-fjjj33`), a Google AI Studio key stayed on the Gemini API free tier even with billing on: Pro answered "limit 0" and Flash shares a small daily quota. Vertex AI on the same project serves Flash, Pro, embeddings and TTS, billed to the project's credits, with no key at all: the Cloud Run service account has `roles/aiplatform.user`. `llm.access.GeminiAccess` is now the one place that decides where a Gemini call goes (`GOVNAV_GEMINI_VERTEX=1` + `GOOGLE_CLOUD_PROJECT`, location `global`, because the newest models are not served from `asia-south1`). ADK's agents, the embedder, NIC reading, letters, Form Studio, the procedure editor, transcription and read-aloud all use it. Gemini Live ephemeral tokens exist only on the Gemini API, so the key is kept for streaming voice; without a key the app transcribes recorded clips instead. Locally the API key still works unchanged.
 

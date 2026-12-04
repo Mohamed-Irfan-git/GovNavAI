@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from govnav_agents import runtime
-from govnav_agents.runtime import JsonlLog
+from govnav_agents.runtime import FirestoreEventLog, JsonlLog
 from govnav_agents.schemas import (
     AnswerCard,
     AskRequest,
@@ -235,9 +235,10 @@ def summarize(events: Iterable[dict[str, Any]], since: dt.date, until: dt.date) 
 class InsightsStore:
     """Monthly JSONL files of anonymous events, plus the dashboard aggregation."""
 
-    def __init__(self, folder: Path, clock: Clock = utc_now) -> None:
+    def __init__(self, folder: Path, clock: Clock = utc_now, log: FirestoreEventLog | None = None) -> None:
         self.folder = folder
         self.clock = clock
+        self.remote = log  # Firestore on Cloud Run (D-035); the month files otherwise
 
     def _log(self, year: int, month: int) -> JsonlLog:
         return JsonlLog(self.folder / f"events-{year:04d}-{month:02d}.jsonl")
@@ -247,6 +248,9 @@ class InsightsStore:
         if at is None:
             raise ValueError("event needs an ISO 'at' timestamp")
         at = at.astimezone(dt.UTC)
+        if self.remote is not None:
+            self.remote.append(event, at)
+            return
         self._log(at.year, at.month).append(event)
 
     def record_ask(self, req: AskRequest, resp: AskResponse) -> None:
@@ -264,6 +268,9 @@ class InsightsStore:
         self, start: dt.datetime | None = None, end: dt.datetime | None = None
     ) -> Iterator[dict[str, Any]]:
         """Events from the month files that can overlap ``start..end`` (UTC); unfiltered by time."""
+        if self.remote is not None:
+            yield from self.remote.events(start, end)
+            return
         lo = (start.year, start.month) if start else (0, 0)
         hi = (end.year, end.month) if end else (9999, 12)
         for path in self._files():
@@ -286,6 +293,8 @@ class InsightsStore:
         Holds the runtime log lock (re-entrant) so an in-process append cannot slip in
         between the read and the atomic replace. Files with nothing to remove are left as is.
         """
+        if self.remote is not None:
+            return self.remote.remove_where(predicate)
         removed = 0
         with runtime._LOCK:
             for path in self._files():

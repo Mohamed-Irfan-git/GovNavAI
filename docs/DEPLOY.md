@@ -208,19 +208,21 @@ the instance's memory.
 | NIC/bill photos, filled forms | Processed in memory and streamed back with `no-store` | Never stored |
 | Secrets | Secret Manager | Yes |
 | Images | Artifact Registry (`govnav/agents`, `govnav/web`, one tag per deploy) | Yes |
-| Queue status (counter view), procedure drafts awaiting approval, insights events | `GOVNAV_RUNTIME_DIR=/tmp/govnav-runtime` | **No**: per instance, ephemeral |
+| Queue status (counter view), procedure drafts awaiting approval, insights events | Firestore collections `runtime_queue`, `runtime_drafts`, `runtime_insights_events` (`GOVNAV_RUNTIME_BACKEND=firestore`, D-035) | Yes |
+| Uploaded circulars behind a draft (the source file an officer reviews) | `GOVNAV_RUNTIME_DIR=/tmp/govnav-runtime` | **No**: per instance; the draft itself survives |
 | Retrieval embedding cache | `GOVNAV_INDEX_DIR=/tmp/govnav-index` | **No**: rebuilt at every cold start (with Gemini, that is one batch of embedding calls per cold start) |
 | Forms published from Form Studio | `/app/data/forms` inside the running instance | **No**: commit the published `form_map.json` to `data/forms/` and redeploy to keep it |
 
-Because of this, the agent service defaults to **`--max-instances 1`**. One instance
-means every request sees the same runtime state. Set `AGENTS_MIN_INSTANCES=1` for the
-judging window so the state, and the warm index, do not disappear when the service
-scales to zero. Moving runtime state to Firestore is planned (D-022). The `(default)`
-database and the `roles/datastore.user` grant are already in place for it.
+Queue status, drafts and insights events live in Firestore, so they survive restarts,
+scale-to-zero and new revisions. The agent service still defaults to
+**`--max-instances 1`**, because draft source files and Form Studio publishes are written
+inside the instance. Set `AGENTS_MIN_INSTANCES=1` for the judging window so the embedding
+index stays warm and the first question is fast.
 
-**Firestore and Storage today.** No client reads or writes either one. The rules in
-`firestore.rules` and `storage.rules` deny everything. The agent service uses the Admin
-SDK under its own service account, and the Admin SDK bypasses rules. `firestore.indexes.json`
+**Firestore and Storage today.** Only the agent service uses Firestore, for the runtime
+state above, through the server SDK under its own service account (`roles/datastore.user`),
+which rules do not apply to. No browser client reads or writes Firestore or Storage, and
+`firestore.rules` and `storage.rules` deny everything. `firestore.indexes.json`
 is empty: retrieval is an in-memory hybrid index, and no code calls Firestore
 `find_nearest` yet. When a Firestore knowledge-base backend lands, add its vector index
 (768 dimensions, `gemini-embedding-001`) to `firestore.indexes.json` and seed it from
