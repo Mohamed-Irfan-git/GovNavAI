@@ -4,6 +4,14 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-033 · Every linked official form is pre-filled; letter boxes and tick boxes are printed as a person would (2026-12-04)
+All 10 official forms linked to a procedure now have a reviewed field map: income (Imbulpe and Beruwala), birth, death and marriage copies (B 63, B 63A, B 121), senior citizen ID, land register copy and search (A32(A), A33(A)), the NIC application (DRP 1, 7, 8) and the late NIC statement. Boxes are measured from the scans' ruled lines, the PDFs' own vector grids or their text layers, and every map was checked on a rendered sample fill. Character and residence certificates have no official form, so the request letter covers them. The RGD translation form is not linked to any procedure and stays unmapped.
+- **Letter boxes.** The NIC form asks for one letter per box. A field can declare `cells` (and `cellRows`); the overlay writes one letter per box, where a Sinhala or Tamil letter keeps its vowel signs, virama and ZWJ-joined consonant. Dates become YYYYMMDD digits, NIC and phone numbers lose spaces, block-letter fields are upper-cased, and words wrap whole when they can.
+- **Tick boxes.** A choice answer can carry its own `bbox`; the chosen one gets a drawn tick. One answer may have no box, so a first NIC application ticks none of the duplicate reasons.
+- **Several forms per procedure.** The form screen lists every mapped form of the procedure and opens the one named by `?form=`, which the checklist items now link to.
+- **Profile first.** Sex and civil status start on the profile's answer; the citizen's own pick wins.
+All maps stay `demoData: true` until an officer at the issuing office reviews them.
+
 ### D-032 · Gemini outages degrade, they don't decline everything (2026-12-04)
 Found on the first live runs with a free-tier key: Gemini Flash returned 503 (high demand), 504 (deadline) and 30+ s waits, while structured output was rejected outright because our strict schemas carry `additionalProperties` (400). Changes:
 - The schemas sent to Gemini are lenient copies (`llm.schema.for_gemini`); replies are still validated against the strict models.

@@ -42,7 +42,8 @@ A trilingual web app (an installable PWA) and an officer console, backed by a mu
 - **Ask:** type or speak a need in Sinhala, Tamil, English, Singlish or Tanglish. The answer gives the office, fee and processing time, cites its source, and carries the document checklist and the nearest offices.
 - **Checklist:** the exact documents for this case, tickable, saved on the device and resumable from Home.
 - **Profile from documents:** a photo of the NIC or a utility bill fills in the profile. The citizen confirms every value, and the image is discarded after extraction.
-- **Form:** the app finds the official form and fills it from the profile. Each field is marked as auto-filled, to check, to type, or for the officer only. The PDF is print-ready, with Sinhala and Tamil text shaped correctly on the real official layout.
+- **Form:** the app finds the official form and fills it from the profile. Each field is marked as auto-filled, to check, to type, or for the officer only. The PDF is print-ready, with Sinhala and Tamil text shaped correctly on the real official layout. All 10 official forms linked to the nine procedures are mapped, including the NIC application's letter boxes (one Sinhala, Tamil or English letter per box) and its tick boxes.
+- **Request letter:** for services that need a letter (character or residence certificate, or any request), Gemini words a formal letter in the citizen's language from what they say, addressed to the right office; numbers and script are checked and the citizen edits and confirms it before printing.
 - **Visit pack:** a one-page summary of the office, hours and checklist, with a QR code for the counter.
 - **Offices:** Grama Niladhari, Divisional Secretariat and District offices, with open/closed status in Sri Lanka time, queue status set by officers, and directions.
 - **Officer console:**
@@ -148,7 +149,7 @@ Gemini does the understanding. Deterministic code guarantees the facts.
   - The free-tier key has no Gemini Pro quota, so Form Studio's AI field detection and AI procedure drafting run once billing or the credits are active. Until then the procedure editor uses its labelled rule-based reader.
   - Latency on the free tier is 9–18 s per answer. Paid quota and a full Flash model should bring this down; **[TEAM]** re-measure after deploying.
   - The one remaining wrong answer is "How do I apply for my government pension?". Both modes route it to the senior citizen ID, because the knowledge base has no pension procedure and the question shares words with that record. Adding a pension record, or a curated "not covered" list, would close it.
-  - Form filling: on the reviewed Imbulpe DS income certificate form, 6 synthetic citizens (Sinhala, Tamil and English profiles, with and without AI transliteration) give 100% field status accuracy (45 fields), 100% value accuracy (22 values) and 100% placement measured from the rendered PDF, with no stray ink. The other 10 official forms are collected but still need their field maps from Form Studio, which uses Gemini Pro.
+  - Form filling: on the reviewed Imbulpe DS income certificate form, 6 synthetic citizens (Sinhala, Tamil and English profiles, with and without AI transliteration) give 100% field status accuracy (45 fields), 100% value accuracy (22 values) and 100% placement measured from the rendered PDF, with no stray ink. The other 9 linked official forms (Beruwala income, B 63, B 63A, B 121, senior citizen ID, A32(A), A33(A), NIC application, late NIC statement) were mapped on 4 Dec 2026 and each checked on a rendered sample fill; they are not yet in the scored suite.
 
 ---
 
