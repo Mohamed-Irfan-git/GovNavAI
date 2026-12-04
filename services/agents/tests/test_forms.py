@@ -461,3 +461,18 @@ def test_printed_values_recompute_totals_and_print_the_period(form: FormMap) -> 
     assert out["total-income"] == "480,000"  # recomputed: a typed total is ignored
     bad = printed_values(form, {"income-period": "weekly"})
     assert bad["income-period"] == "මාසික"  # unknown choice falls back to the first option
+
+
+def test_nic_form_preselects_sex_and_civil_status_from_the_profile(real_kb: LocalKnowledgeBase) -> None:
+    nic_form = real_kb.get_form("drp-178-nic-application")
+    assert nic_form is not None
+    profile = KUMARI.model_copy(update={"gender": "male", "civil_status": "Married"})
+    plan = plan_fill(nic_form, profile, lang=Lang.SI, today=TODAY)
+    by_id = {f.id: f for f in plan.fields}
+    assert by_id["sex"].value == "male"
+    assert by_id["civil-status"].value == "married"
+    # The citizen's own pick wins over the profile.
+    plan = plan_fill(nic_form, profile, lang=Lang.SI, today=TODAY, inputs={"sex": "female"})
+    assert next(f for f in plan.fields if f.id == "sex").value == "female"
+    # Every printed letter-box value fits its boxes.
+    assert all(f.cells is None or (f.max_chars or 0) >= f.cells for f in nic_form.fields)
