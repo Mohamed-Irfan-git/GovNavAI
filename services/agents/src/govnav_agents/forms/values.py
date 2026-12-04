@@ -76,8 +76,12 @@ def printed_values(form: FormMap, values: dict[str, str], lang: Lang | None = No
         elif field.type is FieldType.CHOICE:
             chosen = choice_option(field, raw)
             option = next(o for o in field.options or [] if o.value == chosen)
-            # A tick-box answer is passed on by value: the renderer ticks that option's box.
-            out[fid] = option.value if option.bbox else option.printed.get(_print_lang(field, form, lang))
+            if any(o.bbox for o in field.options or []):
+                # Tick boxes: pass the answer on by value and the renderer ticks its box;
+                # an answer without a box (e.g. "first card") ticks nothing.
+                out[fid] = option.value if option.bbox else ""
+            else:
+                out[fid] = option.printed.get(_print_lang(field, form, lang))
         else:
             out[fid] = raw
     for fid, amount in derived.items():

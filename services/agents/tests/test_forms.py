@@ -20,7 +20,7 @@ from govnav_agents.forms.studio import DetectedField, DetectionResult, to_form_f
 from govnav_agents.forms.values import printed_values
 from govnav_agents.kb.repository import LocalKnowledgeBase
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import BBox, FillStatus, FormDraft, FormField, FormMap, Lang, Profile
+from govnav_agents.schemas import BBox, FieldOption, FillStatus, FormDraft, FormField, FormMap, Lang, Profile
 from govnav_agents.settings import Settings
 
 FORM_ID = "imbulpe-ds-income-certificate-request"
@@ -189,17 +189,19 @@ def test_tick_box_choice_ticks_the_chosen_answer(form: FormMap, pdf_bytes: bytes
     second = pymupdf.Rect(0.3 * w, 0.1 * h, 0.33 * w, 0.12 * h)
     assert any(second.contains(r) for r in strokes)
     assert not any(pymupdf.Rect(0.1 * w, 0.1 * h, 0.13 * w, 0.12 * h).contains(r) for r in strokes)
-    with pytest.raises(ValueError, match="every answer a tick box"):
-        FormMap.model_validate(
-            {
-                **form.model_dump(by_alias=True, mode="json"),
-                "fields": [
-                    period.model_copy(
-                        update={"options": options[:1] + (period.options or [])[1:]}
-                    ).model_dump(by_alias=True, mode="json")
-                ],
-            }
-        )
+    # An answer without a box (e.g. "first card" on the NIC form) ticks nothing.
+    untick = options[:1] + (period.options or [])[1:]
+    one_open = form.model_copy(update={"fields": [period.model_copy(update={"options": untick})]})
+    assert printed_values(one_open, {"income-period": "yearly"}, Lang.EN) == {"income-period": ""}
+
+    def with_options(opts: list[FieldOption]) -> dict[str, object]:
+        field = period.model_copy(update={"options": opts}).model_dump(by_alias=True, mode="json")
+        return {**form.model_dump(by_alias=True, mode="json"), "fields": [field]}
+
+    FormMap.model_validate(with_options(untick))
+    extra = (period.options or [])[1].model_copy(update={"value": "weekly"})
+    with pytest.raises(ValueError, match="at most one answer without a tick box"):
+        FormMap.model_validate(with_options([*untick, extra]))
 
 
 def test_boxed_field_prints_one_letter_per_box(form: FormMap, pdf_bytes: bytes) -> None:
