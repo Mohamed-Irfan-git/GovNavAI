@@ -5,6 +5,8 @@ import type {
   FillPlan,
   FillPlanRequest,
   FormMap,
+  Letter,
+  LetterRequest,
   Office,
   Procedure,
   ProfileExtractResponse,
@@ -112,6 +114,24 @@ export const api = {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ values }),
+      });
+    } catch {
+      throw new ApiError(0, "network");
+    }
+    if (!res.ok) throw new ApiError(res.status, res.status === 422 ? "bad_input" : "server");
+    return res.blob();
+  },
+  /** Writes a request letter from the on-device profile and the citizen's purpose. Nothing is kept. */
+  draftLetter: (body: LetterRequest) =>
+    request<Letter>("/v1/letters/draft", { method: "POST", body: JSON.stringify(body), timeoutMs: 45_000 }),
+  /** The citizen-checked letter as an A4 PDF. */
+  letterPdf: async (letter: Letter): Promise<Blob> => {
+    let res: Response;
+    try {
+      res = await fetch(`${baseUrl()}/v1/letters/pdf`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(letter),
       });
     } catch {
       throw new ApiError(0, "network");
