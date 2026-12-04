@@ -62,6 +62,10 @@ class PhotoReadingUnavailableError(RuntimeError):
     """Raised when no vision model is configured (offline mode)."""
 
 
+class PhotoReadingBusyError(RuntimeError):
+    """Raised when the vision model is overloaded or too slow; the citizen can retry or type."""
+
+
 class InvalidImageError(ValueError):
     """Raised for unsupported, oversized or too many uploads."""
 
@@ -107,7 +111,12 @@ def gemini_extractor(api_key: str, model_id: str) -> Extractor:
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    from govnav_agents.llm.adk import RETRY
+
+    # One quick retry on Gemini's transient errors, and a time limit (D-032).
+    client = genai.Client(
+        api_key=api_key, http_options=types.HttpOptions(retry_options=RETRY, timeout=30_000)
+    )
 
     async def run(files: list[Document]) -> DocumentExtraction:
         parts: list[Any] = [types.Part.from_bytes(data=data, mime_type=mime) for data, mime in files]
@@ -196,6 +205,9 @@ async def extract_profile(files: list[bytes], extractor: Extractor | None) -> Pr
         raise PhotoReadingUnavailableError("photo reading needs the online AI model")
     try:
         raw = await extractor(docs)
+    except Exception as exc:  # overload, timeout or unusable reply: nothing was read
+        log.warning("profile extraction failed: %s", type(exc).__name__)
+        raise PhotoReadingBusyError("the photo reader is busy") from None
     finally:
         del docs, files  # drop our references immediately; nothing is persisted
     result = validate_extraction(raw)

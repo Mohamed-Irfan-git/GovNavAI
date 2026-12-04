@@ -136,3 +136,13 @@ def test_endpoint_reads_front_and_back_in_one_call(deps: Deps) -> None:
     assert seen == [["image/jpeg", "application/pdf"]]
     assert {f["key"] for f in r.json()["fields"]} >= {"nic", "address.si", "dateOfBirth"}
     assert too_many.status_code == 415
+
+
+def test_endpoint_reports_a_busy_model_as_503_not_500(deps: Deps) -> None:
+    async def overloaded(files: list[tuple[bytes, str]]) -> DocumentExtraction:
+        raise RuntimeError("503 UNAVAILABLE")
+
+    with TestClient(create_app(dataclasses.replace(deps, vision=overloaded))) as c:
+        r = c.post("/v1/uploads/profile-extract", files={"photo": ("nic.jpg", JPEG, "image/jpeg")})
+    assert r.status_code == 503
+    assert r.json()["detail"] == "photo_reading_busy"

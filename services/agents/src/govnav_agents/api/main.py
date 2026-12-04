@@ -36,6 +36,7 @@ from govnav_agents.profile.extract import (
     MAX_FILES,
     MAX_IMAGE_BYTES,
     InvalidImageError,
+    PhotoReadingBusyError,
     PhotoReadingUnavailableError,
     extract_profile,
 )
@@ -183,6 +184,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             raise HTTPException(status_code=415, detail=str(exc)) from None
         except PhotoReadingUnavailableError:
             raise HTTPException(status_code=503, detail="photo_reading_unavailable") from None
+        except PhotoReadingBusyError:
+            raise HTTPException(status_code=503, detail="photo_reading_busy") from None
         finally:
             del data
 
