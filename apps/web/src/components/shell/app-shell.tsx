@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="hidden print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-line lg:bg-surface">
         <div className="px-5 pt-6 pb-4">
           <Link href="/" aria-label={t("app.name")}>
-            <Image src="/brand/wordmark.webp" alt={t("app.name")} width={192} height={34} priority />
+            <Image src="/brand/wordmark.webp" alt={t("app.name")} width={960} height={168} priority className="h-auto w-48" />
           </Link>
           <p className="mt-2 text-xs text-muted">{t("app.tagline")}</p>
         </div>
