@@ -1,6 +1,6 @@
 # GovNavAI: submission draft
 
-Ready-to-paste text for each field of the DevFest Sri Lanka 2026 submission template. Fields marked **[TEAM]** need something only the team can provide: a link, a screenshot or a confirmation. Numbers marked *offline* come from the evaluation suite in offline mode. Replace them with the Gemini-mode numbers once the API key is live (`pnpm evals --mode gemini`).
+Ready-to-paste text for each field of the DevFest Sri Lanka 2026 submission template. Fields marked **[TEAM]** need something only the team can provide: a link, a screenshot or a confirmation. Evaluation numbers come from the suite run with live Gemini on 4 December 2026, shown beside the offline numbers. Re-run with `pnpm evals --mode gemini --out evals/gemini` after deploying with full quota.
 
 ---
 
@@ -113,34 +113,41 @@ Gemini does the understanding. Deterministic code guarantees the facts.
 - The whole citizen journey works end to end on the seed area (Kuruwita DS, Ratnapura District): ask in five input varieties, answer with source, checklist with saved progress, profile, filled official PDF, Visit pack with QR, offices, and My requests.
 - The officer console works: sign-in, Form Studio, the Procedure editor with citation checking, the Counter view with QR reading, queue status and Insights.
 - The knowledge base covers 9 procedures and 12 offices, researched from official sources (RGD, DRP, DS websites, gazettes). Each has a cited source and is checked against it. The records are labelled as sample data until a Kuruwita DS officer reviews them.
-- **Evaluation:** 90 citizen queries across Sinhala, Tamil, English, Singlish and Tanglish. They include near-miss and off-topic declines, an unsafe request, prompt injection, personal-data cases, follow-ups and 10 held-out cases. *Offline* results:
+- **Evaluation:** 90 citizen queries across Sinhala, Tamil, English, Singlish and Tanglish. They include near-miss and off-topic declines, an unsafe request, prompt injection, personal-data cases, follow-ups and 10 held-out cases. The suite was run with live Gemini on 4 December 2026, and also with the offline stand-in:
 
-  | Metric | Result |
-  |---|---|
-  | Answer accuracy | 97.0% |
-  | Wrong answers | 1 of 90 |
-  | Decline recall | 94.1% |
-  | Reply language correct | 100% |
-  | Grounded answers | 100% |
-  | Fee facts correct | 100% |
-  | Latency p50 / p95 | 57 / 103 ms, in-process |
+  | Metric | Gemini | Offline |
+  |---|---|---|
+  | Answer accuracy | **100%** | 97.0% |
+  | False declines | **0** | 2 |
+  | Wrong answers | 1 of 90 | 1 of 90 |
+  | Decline recall | 94.1% | 94.1% |
+  | Reply language correct | 100% | 100% |
+  | Input variety correct | 100% | 100% |
+  | Grounded answers | 95.7% | 100% |
+  | Fee facts correct | 100% | 100% |
+  | Latency p50 / p95 | 9.3 / 17.9 s | 57 / 103 ms |
 
-  By input variety, all checks passed:
+  Notes on the Gemini run:
+  - The model was `gemini-3.5-flash-lite` with Gemini embeddings, on a free-tier key, because the larger Flash models were overloaded that day.
+  - In 3 of 90 turns Gemini was unavailable, and the rule-based fallback routed them.
+  - In 3 answers the grounding guard rejected Gemini's wording and served the verified template instead. The citizen still got correct facts.
+  - The full reports are `evals/gemini/REPORT.md` and `evals/REPORT.md`.
+
+  Gemini mode, by input variety (all checks passed):
 
   | Input variety | Passed |
   |---|---|
   | Sinhala | 10/10 |
-  | Tamil | 9/9 |
-  | English | 9/10 |
-  | Singlish | 9/9 |
-  | Tanglish | 9/9 |
+  | Tamil | 8/9 |
+  | English | 10/10 |
+  | Singlish | 8/9 |
+  | Tanglish | 8/9 |
 
-  The full report is in `evals/REPORT.md`.
+  Each miss in Tamil, Singlish and Tanglish was one of the 3 template replacements: the right procedure, with the template's wording.
 - **Limits right now:**
-  - Gemini credits arrive 1–7 December. Until then the app runs in offline mode: the same ADK agent tree on a deterministic local model and an n-gram embedder.
-  - Voice, Form Studio's AI field detection and AI procedure drafting need the Gemini key.
-  - In offline mode the procedure editor drafts with a labelled rule-based reader.
-  - The one remaining wrong answer is "government pension", which offline mode resolves to the senior citizen ID; the Gemini router is expected to decline it.
+  - The free-tier key has no Gemini Pro quota, so Form Studio's AI field detection and AI procedure drafting run once billing or the credits are active. Until then the procedure editor uses its labelled rule-based reader.
+  - Latency on the free tier is 9–18 s per answer. Paid quota and a full Flash model should bring this down; **[TEAM]** re-measure after deploying.
+  - The one remaining wrong answer is "How do I apply for my government pension?". Both modes route it to the senior citizen ID, because the knowledge base has no pension procedure and the question shares words with that record. Adding a pension record, or a curated "not covered" list, would close it.
   - Form filling: on the reviewed Imbulpe DS income certificate form, 6 synthetic citizens (Sinhala, Tamil and English profiles, with and without AI transliteration) give 100% field status accuracy (45 fields), 100% value accuracy (22 values) and 100% placement measured from the rendered PDF, with no stray ink. The other 10 official forms are collected but still need their field maps from Form Studio, which uses Gemini Pro.
 
 ---
