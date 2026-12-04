@@ -21,6 +21,7 @@ import re
 from collections.abc import Awaitable, Callable
 
 from govnav_agents.kb.repository import LocalKnowledgeBase
+from govnav_agents.llm.access import GeminiAccess, gemini_client
 from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
     Lang,
@@ -260,15 +261,12 @@ async def write_letter(
     )
 
 
-def gemini_letter_writer(api_key: str, model_id: str) -> LetterWriter:
-    from google import genai
+def gemini_letter_writer(access: GeminiAccess | str, model_id: str) -> LetterWriter:
     from google.genai import types
 
     from govnav_agents.llm.adk import RETRY
 
-    client = genai.Client(
-        api_key=api_key, http_options=types.HttpOptions(retry_options=RETRY, timeout=20_000)
-    )
+    client = gemini_client(access, types.HttpOptions(retry_options=RETRY, timeout=20_000))
 
     async def run(instruction: str) -> LetterDraft:
         resp = await client.aio.models.generate_content(

@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from govnav_agents.llm.access import GeminiAccess
 from govnav_agents.paths import REPO_ROOT
 
 
@@ -30,11 +31,21 @@ class Settings(BaseSettings):
     port: int = Field(default=8080, alias="PORT")
     gemini_timeout_s: float = Field(default=12.0, gt=0, alias="GOVNAV_GEMINI_TIMEOUT_S")
     """Per-call limit for agent model calls; on timeout the deterministic fallbacks answer."""
+    gemini_vertex: bool = Field(default=False, alias="GOVNAV_GEMINI_VERTEX")
+    """Reach Gemini through Vertex AI on GOOGLE_CLOUD_PROJECT (service account or ADC) (D-034)."""
+    vertex_location: str = Field(default="global", alias="GOVNAV_VERTEX_LOCATION")
+
+    @property
+    def gemini_access(self) -> GeminiAccess:
+        project = self.google_cloud_project if self.gemini_vertex else None
+        return GeminiAccess(
+            api_key=self.gemini_api_key, vertex_project=project, vertex_location=self.vertex_location
+        )
 
     @property
     def effective_llm_mode(self) -> Literal["gemini", "offline"]:
         if self.llm_mode == "auto":
-            return "gemini" if self.gemini_api_key else "offline"
+            return "gemini" if self.gemini_access.available else "offline"
         return self.llm_mode
 
     @property

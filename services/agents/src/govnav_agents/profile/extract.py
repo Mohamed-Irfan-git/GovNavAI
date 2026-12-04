@@ -20,6 +20,7 @@ import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from govnav_agents.llm.access import GeminiAccess, gemini_client
 from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
     DocumentExtraction,
@@ -107,16 +108,13 @@ def _check_pdf(data: bytes) -> None:
         doc.close()  # type: ignore[no-untyped-call]
 
 
-def gemini_extractor(api_key: str, model_id: str) -> Extractor:
-    from google import genai
+def gemini_extractor(access: GeminiAccess | str, model_id: str) -> Extractor:
     from google.genai import types
 
     from govnav_agents.llm.adk import RETRY
 
     # One quick retry on Gemini's transient errors, and a time limit (D-032).
-    client = genai.Client(
-        api_key=api_key, http_options=types.HttpOptions(retry_options=RETRY, timeout=30_000)
-    )
+    client = gemini_client(access, types.HttpOptions(retry_options=RETRY, timeout=30_000))
 
     async def run(files: list[Document]) -> DocumentExtraction:
         parts: list[Any] = [types.Part.from_bytes(data=data, mime_type=mime) for data, mime in files]

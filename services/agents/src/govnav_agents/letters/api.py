@@ -23,8 +23,8 @@ router = APIRouter()
 
 def setup(state: Any, deps: Deps) -> None:
     state.letter_writer = (
-        gemini_letter_writer(deps.settings.gemini_api_key, MODELS.flash)
-        if deps.mode == "gemini" and deps.settings.gemini_api_key
+        gemini_letter_writer(deps.gemini, MODELS.flash)
+        if deps.mode == "gemini" and deps.gemini.available
         else None
     )
     state.letter_limiter = RateLimiter(rate_per_min=10, burst=4)

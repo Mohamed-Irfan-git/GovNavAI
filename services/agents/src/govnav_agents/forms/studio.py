@@ -19,6 +19,7 @@ from typing import Literal
 import pymupdf
 from pydantic import BaseModel, Field, ValidationError
 
+from govnav_agents.llm.access import GeminiAccess, gemini_client
 from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
     BBox,
@@ -167,11 +168,10 @@ def to_form_fields(result: DetectionResult, page_count: int) -> list[FormField]:
     return fields
 
 
-def gemini_detector(api_key: str, model_id: str) -> Detector:
-    from google import genai
+def gemini_detector(access: GeminiAccess | str, model_id: str) -> Detector:
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = gemini_client(access)
 
     async def run(pages: list[bytes]) -> DetectionResult:
         parts: list[types.Part | str] = [

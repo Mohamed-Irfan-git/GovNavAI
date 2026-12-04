@@ -94,9 +94,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         app.state.upload_limiter = RateLimiter(rate_per_min=6, burst=3)
         app.state.form_agent = FormFillAgent(d.mode)
         app.state.form_detector = (
-            gemini_detector(d.settings.gemini_api_key, MODELS.pro)
-            if d.mode == "gemini" and d.settings.gemini_api_key
-            else None
+            gemini_detector(d.gemini, MODELS.pro) if d.mode == "gemini" and d.gemini.available else None
         )
         for feature in FEATURES:
             feature.setup(app.state, d)

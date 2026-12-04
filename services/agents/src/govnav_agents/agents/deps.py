@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import logging
-import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Literal
 
 from govnav_agents.kb.repository import LocalKnowledgeBase
+from govnav_agents.llm.access import GeminiAccess
 from govnav_agents.llm.models import MODELS
 from govnav_agents.paths import INDEX_DIR
 from govnav_agents.profile.extract import Extractor, gemini_extractor
@@ -26,21 +26,21 @@ class Deps:
     retriever: HybridRetriever
     mode: Literal["gemini", "offline"]
     vision: Extractor | None = None
+    gemini: GeminiAccess = field(default_factory=GeminiAccess)
+    """Where Gemini calls go: Vertex AI or the API key (D-034)."""
 
 
 def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None = None) -> Deps:
     settings = settings or get_settings()
     kb = kb or LocalKnowledgeBase()
     mode = settings.effective_llm_mode
-    if mode == "gemini" and settings.gemini_api_key and not os.environ.get("GOOGLE_API_KEY"):
-        # ADK builds its own Gemini client from the process environment, while Settings may
-        # have read the key from .env. Hand it over so the agents use the same key.
-        os.environ.setdefault("GEMINI_API_KEY", settings.gemini_api_key)
+    gemini = settings.gemini_access
+    if mode == "gemini" and gemini.available:
+        # ADK builds its own Gemini client from the process environment.
+        gemini.export_for_adk()
     embedder: Embedder
-    if mode == "gemini" and settings.gemini_api_key:
-        embedder = CachedEmbedder(
-            GeminiEmbedder(settings.gemini_api_key, MODELS.embedding, MODELS.embedding_dim), INDEX_DIR
-        )
+    if mode == "gemini" and gemini.available:
+        embedder = CachedEmbedder(GeminiEmbedder(gemini, MODELS.embedding, MODELS.embedding_dim), INDEX_DIR)
     else:
         embedder = NgramEmbedder()
     try:
@@ -55,13 +55,15 @@ def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None =
         )
         embedder = NgramEmbedder()
         retriever = HybridRetriever(kb.procedures(), embedder)
-    log.info("deps ready: mode=%s procedures=%d embedder=%s", mode, len(kb.procedures()), embedder.model_id)
-    vision = (
-        gemini_extractor(settings.gemini_api_key, MODELS.flash)
-        if mode == "gemini" and settings.gemini_api_key
-        else None
+    log.info(
+        "deps ready: mode=%s gemini=%s procedures=%d embedder=%s",
+        mode,
+        gemini.label,
+        len(kb.procedures()),
+        embedder.model_id,
     )
-    return Deps(settings=settings, kb=kb, retriever=retriever, mode=mode, vision=vision)
+    vision = gemini_extractor(gemini, MODELS.flash) if mode == "gemini" and gemini.available else None
+    return Deps(settings=settings, kb=kb, retriever=retriever, mode=mode, vision=vision, gemini=gemini)
 
 
 @lru_cache(maxsize=1)

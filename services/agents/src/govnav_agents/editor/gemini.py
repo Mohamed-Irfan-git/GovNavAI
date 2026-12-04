@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from govnav_agents.editor.extraction import ProcedureExtraction
 from govnav_agents.editor.source import SourceDoc
+from govnav_agents.llm.access import GeminiAccess, gemini_client
 from govnav_agents.llm.schema import for_gemini
 
 
@@ -64,11 +65,10 @@ eligibility, steps[N] (N = 0-based position in your own list).
 {transcript}"""
 
 
-def gemini_drafter(api_key: str, model_id: str) -> Drafter:
-    from google import genai
+def gemini_drafter(access: GeminiAccess | str, model_id: str) -> Drafter:
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = gemini_client(access)
 
     async def run(req: DraftRequest) -> ProcedureExtraction:
         src = req.source

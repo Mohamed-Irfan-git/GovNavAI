@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from google.genai import types
 from pydantic import Field
 
+from govnav_agents.llm.access import GeminiAccess, gemini_client
 from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import InputVariety, Lang, StrictModel
 
@@ -172,10 +173,8 @@ def transcription_config(model_id: str) -> types.GenerateContentConfig:
     )
 
 
-def gemini_transcriber(api_key: str, model_id: str) -> Transcriber:
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
+def gemini_transcriber(access: GeminiAccess | str, model_id: str) -> Transcriber:
+    client = gemini_client(access)
     config = transcription_config(model_id)
 
     async def run(audio: bytes, mime: str, ui_language: Lang) -> ClipTranscript:
@@ -190,9 +189,8 @@ def gemini_transcriber(api_key: str, model_id: str) -> Transcriber:
 
 
 def gemini_token_minter(api_key: str) -> TokenMinter:
-    from google import genai
-
-    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(api_version=LIVE_API_VERSION))
+    # Live ephemeral tokens exist only on the Gemini API (AI Studio), never on Vertex AI.
+    client = GeminiAccess(api_key=api_key).key_client(types.HttpOptions(api_version=LIVE_API_VERSION))
 
     async def run(config: types.CreateAuthTokenConfig) -> str:
         token = await client.aio.auth_tokens.create(config=config)
@@ -203,10 +201,8 @@ def gemini_token_minter(api_key: str) -> TokenMinter:
     return run
 
 
-def gemini_synthesizer(api_key: str, model_id: str, voice: str = TTS_VOICE) -> Synthesizer:
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
+def gemini_synthesizer(access: GeminiAccess | str, model_id: str, voice: str = TTS_VOICE) -> Synthesizer:
+    client = gemini_client(access)
 
     async def run(text: str, _language: Lang) -> tuple[bytes, str]:
         # Gemini TTS detects the language from the text; the text is only spoken, never followed.

@@ -19,12 +19,15 @@ import re
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
 
 from govnav_agents.retrieval.text import tokens
+
+if TYPE_CHECKING:
+    from govnav_agents.llm.access import GeminiAccess
 
 log = logging.getLogger(__name__)
 Vec = NDArray[np.float32]
@@ -81,7 +84,7 @@ class GeminiEmbedder:
 
     def __init__(
         self,
-        api_key: str,
+        access: GeminiAccess | str,
         model_id: str,
         dim: int,
         batch_size: int = 64,
@@ -89,9 +92,9 @@ class GeminiEmbedder:
         max_wait_s: float = 120.0,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        from google import genai  # imported lazily so offline mode needs no network
+        from govnav_agents.llm.access import gemini_client  # lazy: offline mode needs no network
 
-        self._client = genai.Client(api_key=api_key)
+        self._client = gemini_client(access)
         self._model = model_id
         self._dim = dim
         self._batch = batch_size
