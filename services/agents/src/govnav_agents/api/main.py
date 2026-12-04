@@ -41,6 +41,7 @@ from govnav_agents.profile.extract import (
     PhotoReadingUnavailableError,
     extract_profile,
 )
+from govnav_agents.safety import prompt_shield
 from govnav_agents.schemas import (
     AskRequest,
     AskResponse,
@@ -89,7 +90,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         d = deps or build_deps(settings)
         app.state.deps = d
-        app.state.ask = AskService(d)
+        app.state.shield = prompt_shield(d.settings)
+        app.state.ask = AskService(d, app.state.shield)
         app.state.ask_limiter = RateLimiter(rate_per_min=20, burst=8)
         app.state.upload_limiter = RateLimiter(rate_per_min=6, burst=3)
         app.state.form_agent = FormFillAgent(d.mode)

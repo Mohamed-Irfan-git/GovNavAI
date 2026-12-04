@@ -13,8 +13,11 @@ from google.genai import types
 
 from govnav_agents.agents.delegates import S_NEAR, with_distances
 from govnav_agents.agents.deps import Deps
+from govnav_agents.agents.labels import UNSAFE_TEXT
 from govnav_agents.agents.root import S_CARD, S_CURRENT, S_META, S_TRACE, GovNavRoot
-from govnav_agents.schemas import AskRequest, AskResponse
+from govnav_agents.safety import PromptShield
+from govnav_agents.schemas import AskRequest, AskResponse, DeclineCard, Intent, TraceStep
+from govnav_agents.sl.language import detect_language
 
 log = logging.getLogger(__name__)
 APP_NAME = "agents"  # ADK infers the app name from the agent package directory
@@ -25,8 +28,9 @@ RUN_CONFIG = RunConfig(max_llm_calls=12)
 
 
 class AskService:
-    def __init__(self, deps: Deps) -> None:
+    def __init__(self, deps: Deps, shield: PromptShield | None = None) -> None:
         self.deps = deps
+        self.shield = shield  # Model Armor, screening the message before any agent runs (D-036)
         self.root = GovNavRoot(deps)
         self.sessions = InMemorySessionService()
         self.runner = Runner(app_name=APP_NAME, agent=self.root, session_service=self.sessions)
@@ -48,6 +52,29 @@ class AskService:
 
     async def ask(self, req: AskRequest) -> AskResponse:
         session_id = await self._session_id(req.session_id, req.procedure_context)
+        shield_trace: list[dict[str, Any]] = []
+        if self.shield is not None:
+            screened = await self.shield.check(req.message)
+            shield_trace.append(
+                TraceStep(
+                    agent="model_armor", label="SHIELD", ms=screened.ms, detail=screened.detail
+                ).model_dump(by_alias=True)
+            )
+            if screened.flagged:
+                guess = detect_language(req.message)
+                card = DeclineCard(text=UNSAFE_TEXT.get(guess.language), reason="unsafe")
+                return AskResponse.model_validate(
+                    {
+                        "sessionId": session_id,
+                        "language": guess.language,
+                        "inputVariety": guess.variety,
+                        "intent": Intent.OUT_OF_SCOPE,
+                        "card": card.model_dump(by_alias=True),
+                        "trace": shield_trace,
+                        "mode": self.deps.mode,
+                        "latencyMs": screened.ms,
+                    }
+                )
         # The location is temp: state: in memory for this invocation only, stripped from
         # every stored event, and always set (to None when absent) so no turn inherits it.
         delta: dict[str, Any] = {S_NEAR: req.near.model_dump() if req.near else None}
@@ -74,7 +101,7 @@ class AskService:
                 "inputVariety": meta["inputVariety"],
                 "intent": meta["intent"],
                 "card": with_distances(final[S_CARD], req.near),
-                "trace": final[S_TRACE],
+                "trace": shield_trace + final[S_TRACE],
                 "mode": self.deps.mode,
                 "latencyMs": meta["latencyMs"],
             }
