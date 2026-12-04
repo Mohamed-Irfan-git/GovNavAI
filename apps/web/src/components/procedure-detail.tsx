@@ -1,7 +1,7 @@
 "use client";
 
 import type { CitizenRequest } from "@govnav/shared";
-import { Building2, Check, Clock, FileText, MapPin, MessageCircleQuestion, QrCode, Sparkles, Wallet } from "lucide-react";
+import { Building2, Check, Clock, FilePen, FileText, MapPin, MessageCircleQuestion, QrCode, Sparkles, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SourceChip } from "@/components/chat/answer-cards";
@@ -167,6 +167,16 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
                       </span>
                     )}
                   </button>
+                  {d.aiCanPrefill && (
+                    // A link cannot sit inside the tick button, so the "AI can pre-fill" promise gets its own.
+                    <Link
+                      href={d.formId ? `/forms/${p.id}` : `/letters/${p.id}`}
+                      className="mt-1 ml-12 inline-flex min-h-12 items-center gap-1.5 font-semibold text-primary underline"
+                    >
+                      <Sparkles aria-hidden className="size-4" />
+                      {t(d.formId ? "form.getForm" : "letter.open")}
+                    </Link>
+                  )}
                 </li>
               );
             })}
@@ -238,6 +248,13 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
             {t("form.getForm")}
           </Link>
         )}
+        <Link
+          href={`/letters/${p.id}`}
+          className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-surface text-lg font-bold ring-2 ring-primary/40 hover:ring-primary"
+        >
+          <FilePen aria-hidden className="size-5" />
+          {t("letter.open")}
+        </Link>
         <Link
           href={`/visit-pack/${p.id}`}
           className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-white hover:bg-primary-strong"

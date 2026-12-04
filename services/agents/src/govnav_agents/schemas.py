@@ -554,6 +554,46 @@ class Profile(StrictModel):
     )
 
 
+# ---------------------------------------------------------------------------
+# Request letter (written for the citizen, reviewed by them, never stored)
+# ---------------------------------------------------------------------------
+
+
+class LetterRequest(StrictModel):
+    """What the citizen wants the letter to say. Processed in memory, never stored."""
+
+    procedure_id: str = Field(alias="procedureId", max_length=80)
+    language: Lang = Lang.SI
+    profile: Profile
+    purpose: str = Field(min_length=3, max_length=400, description="Why they need it, in their own words")
+    details: str | None = Field(default=None, max_length=600, description="Anything else to mention")
+    office_id: str | None = Field(default=None, alias="officeId", max_length=80)
+
+
+class LetterDraft(StrictModel):
+    """letter writer output: the parts Gemini may word. Everything else is deterministic."""
+
+    subject: str = Field(min_length=3, max_length=160)
+    body: list[Annotated[str, Field(min_length=3, max_length=700)]] = Field(min_length=1, max_length=4)
+
+
+class Letter(StrictModel):
+    """A complete request letter, as shown to the citizen and printed after they edit it."""
+
+    language: Lang
+    procedure_id: str = Field(alias="procedureId", max_length=80)
+    office_id: str | None = Field(default=None, alias="officeId", max_length=80)
+    sender: list[Annotated[str, Field(max_length=200)]] = Field(max_length=6)
+    date: str = Field(max_length=20)
+    recipient: list[Annotated[str, Field(max_length=200)]] = Field(min_length=1, max_length=5)
+    salutation: str = Field(max_length=80)
+    subject: str = Field(min_length=3, max_length=160)
+    body: list[Annotated[str, Field(min_length=1, max_length=1200)]] = Field(min_length=1, max_length=6)
+    closing: str = Field(max_length=80)
+    signature_name: str = Field(alias="signatureName", max_length=200)
+    source: Literal["ai", "template"] = "template"
+
+
 class DocumentType(StrEnum):
     NIC_OLD = "nic_old"
     NIC_NEW = "nic_new"

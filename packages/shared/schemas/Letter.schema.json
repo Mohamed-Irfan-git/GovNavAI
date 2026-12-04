@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A complete request letter, as shown to the citizen and printed after they edit it.",
+  "properties": {
+    "language": {
+      "$ref": "#/$defs/Lang"
+    },
+    "procedureId": {
+      "maxLength": 80,
+      "title": "Procedureid",
+      "type": "string"
+    },
+    "officeId": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Officeid"
+    },
+    "sender": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Sender",
+      "type": "array"
+    },
+    "date": {
+      "maxLength": 20,
+      "title": "Date",
+      "type": "string"
+    },
+    "recipient": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Recipient",
+      "type": "array"
+    },
+    "salutation": {
+      "maxLength": 80,
+      "title": "Salutation",
+      "type": "string"
+    },
+    "subject": {
+      "maxLength": 160,
+      "minLength": 3,
+      "title": "Subject",
+      "type": "string"
+    },
+    "body": {
+      "items": {
+        "maxLength": 1200,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Body",
+      "type": "array"
+    },
+    "closing": {
+      "maxLength": 80,
+      "title": "Closing",
+      "type": "string"
+    },
+    "signatureName": {
+      "maxLength": 200,
+      "title": "Signaturename",
+      "type": "string"
+    },
+    "source": {
+      "default": "template",
+      "enum": [
+        "ai",
+        "template"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "language",
+    "procedureId",
+    "sender",
+    "date",
+    "recipient",
+    "salutation",
+    "subject",
+    "body",
+    "closing",
+    "signatureName"
+  ],
+  "title": "Letter",
+  "type": "object"
+}
