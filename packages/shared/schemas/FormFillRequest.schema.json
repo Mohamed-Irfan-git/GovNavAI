@@ -1,4 +1,16 @@
 {
+  "$defs": {
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    }
+  },
   "additionalProperties": false,
   "description": "The citizen-confirmed values to print. Processed in memory, never stored.",
   "properties": {
@@ -10,6 +22,18 @@
       "maxProperties": 80,
       "title": "Values",
       "type": "object"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lang"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Wording of choices on multilingual forms"
     }
   },
   "required": [
