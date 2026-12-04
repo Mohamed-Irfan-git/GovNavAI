@@ -1,0 +1,677 @@
+{
+  "id": "rgd-a33a-land-register-search-application",
+  "code": "A33(A)",
+  "name": {
+    "en": "Application for search of land registers",
+    "si": "ඉඩම් ලේඛන පරීක්ෂා කර බැලීම සඳහා ඉල්ලුම් පත්‍රය",
+    "ta": "காணிப் பதிவேடுகளை பரிசீலனை செய்வதற்கான விண்ணப்பப்படிவம்"
+  },
+  "procedureIds": [
+    "land-deed-extract"
+  ],
+  "pdfPath": "data/forms/rgd-a33a-land-register-search-application/official.pdf",
+  "pageCount": 2,
+  "pageSizes": [
+    {
+      "width": 620.16,
+      "height": 871.68
+    },
+    {
+      "width": 622.08,
+      "height": 871.68
+    }
+  ],
+  "verifiedYear": 2016,
+  "language": [
+    "si",
+    "ta",
+    "en"
+  ],
+  "sources": [
+    {
+      "id": "rgd-a33a-form",
+      "title": "Form A33(A): Application for search of land registers - Registrar General's Department",
+      "url": "https://rgd.gov.lk/web/images/application_forms/land/Application_for_search_of_land_registeres_2017-04-25.pdf",
+      "kind": "form",
+      "publisher": "Registrar General's Department",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "rgd-a33a-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "land-registry",
+      "number": null,
+      "label": {
+        "en": "Land registry the form goes to",
+        "si": "ඉල්ලුම් පත්‍රය යවන ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලය",
+        "ta": "விண்ணப்பம் அனுப்பப்படும் காணிப் பதிவகம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.086,
+        "y": 0.259,
+        "w": 0.125,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "The registry where your land is registered, for example Ratnapura.",
+        "si": "ඔබේ ඉඩම ලියාපදිංචි කර ඇති කාර්යාලය, උදා: රත්නපුර.",
+        "ta": "உங்கள் காணி பதிவு செய்யப்பட்டுள்ள பதிவகம், உதா: இரத்தினபுரி."
+      },
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "applicant-name",
+      "number": null,
+      "label": {
+        "en": "Your full name",
+        "si": "ඔබේ සම්පූර්ණ නම",
+        "ta": "உங்கள் முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.516,
+        "y": 0.571,
+        "w": 0.345,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 80,
+      "fontSize": 10
+    },
+    {
+      "id": "role",
+      "number": null,
+      "label": {
+        "en": "Are you the owner or applying for the owner?",
+        "si": "ඔබ අයිතිකරුද, අයිතිකරු වෙනුවෙන් ඉල්ලුම් කරන්නේද?",
+        "ta": "நீங்கள் உரிமையாளரா, உரிமையாளர் சார்பில் விண்ணப்பிக்கிறீர்களா?"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.086,
+        "y": 0.59,
+        "w": 0.135,
+        "h": 0.016
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "fontSize": 9,
+      "options": [
+        {
+          "value": "owner",
+          "label": {
+            "en": "I own the land",
+            "si": "මම ඉඩමේ අයිතිකරු",
+            "ta": "நான் காணியின் உரிமையாளர்"
+          },
+          "print": {
+            "en": "(Owner of land)",
+            "si": "(ඉඩමේ අයිතිකරු)",
+            "ta": "(காணியின் உரிமையாளர்)"
+          }
+        },
+        {
+          "value": "agent",
+          "label": {
+            "en": "I am applying for the owner (attach a letter of authority)",
+            "si": "මම අයිතිකරු වෙනුවෙන් ඉල්ලුම් කරමි (බලය පැවරෙන ලිපියක් අමුණන්න)",
+            "ta": "உரிமையாளர் சார்பில் விண்ணப்பிக்கிறேன் (அதிகாரக் கடிதத்தை இணைக்கவும்)"
+          },
+          "print": {
+            "en": "(Representative of owner)",
+            "si": "(අයිතිකරුගේ නියෝජිත)",
+            "ta": "(உரிமையாளரின் பிரதிநிதி)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "applicant-address",
+      "number": null,
+      "label": {
+        "en": "Your address",
+        "si": "ඔබේ ලිපිනය",
+        "ta": "உங்கள் முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.252,
+        "y": 0.59,
+        "w": 0.355,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 100,
+      "fontSize": 9.5
+    },
+    {
+      "id": "reason",
+      "number": "2",
+      "label": {
+        "en": "Why you need to search the registers",
+        "si": "ලේඛන පරීක්ෂා කිරීමට හේතුව",
+        "ta": "பதிவேடுகளைத் தேடும் காரணம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.3,
+        "y": 0.768,
+        "w": 0.45,
+        "h": 0.016
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "fontSize": 10,
+      "options": [
+        {
+          "value": "owner",
+          "label": {
+            "en": "I own the property",
+            "si": "මම දේපළේ අයිතිකරු",
+            "ta": "நான் ஆதனத்தின் உரிமையாளர்"
+          },
+          "print": {
+            "en": "Owner of property",
+            "si": "දේපළේ අයිතිකරු",
+            "ta": "ஆதனத்தின் உரிமையாளர்"
+          }
+        },
+        {
+          "value": "court",
+          "label": {
+            "en": "For a court case",
+            "si": "නඩුවක් සඳහා",
+            "ta": "வழக்கிற்காக"
+          },
+          "print": {
+            "en": "Regarding a court case",
+            "si": "නඩුවක් සඳහා",
+            "ta": "வழக்கிற்காக"
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-number",
+      "number": "2",
+      "label": {
+        "en": "Court case number, if it is for a court case",
+        "si": "නඩු අංකය (නඩුවක් සඳහා නම්)",
+        "ta": "வழக்கு இலக்கம் (வழக்கிற்காக என்றால்)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.357,
+        "y": 0.726,
+        "w": 0.1,
+        "h": 0.014
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "land-village",
+      "number": "3",
+      "label": {
+        "en": "Village where the land is",
+        "si": "ඉඩම පිහිටි ගම",
+        "ta": "காணி அமைந்துள்ள கிராமம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.468,
+        "y": 0.816,
+        "w": 0.14,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 30,
+      "fontSize": 9.5
+    },
+    {
+      "id": "land-name",
+      "number": "3",
+      "label": {
+        "en": "Name of the land",
+        "si": "ඉඩමේ නම",
+        "ta": "காணியின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.442,
+        "y": 0.838,
+        "w": 0.145,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "As written on your deed.",
+        "si": "ඔප්පුවේ ඇති පරිදි.",
+        "ta": "உறுதியில் உள்ளபடி."
+      },
+      "maxChars": 30,
+      "fontSize": 9.5
+    },
+    {
+      "id": "extent",
+      "number": "3",
+      "label": {
+        "en": "Extent",
+        "si": "ප්‍රමාණය",
+        "ta": "விஸ்தீரணம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.315,
+        "y": 0.859,
+        "w": 0.49,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "As written on your deed, for example A0 R2 P10 (2 roods 10 perches).",
+        "si": "ඔප්පුවේ ඇති පරිදි, උදා: අ0 රූ2 ප10 (රූඩ් 2 පර්චස් 10).",
+        "ta": "உறுதியில் உள்ளபடி, உதா: A0 R2 P10 (2 றூட் 10 பேர்ச்)."
+      },
+      "maxChars": 50,
+      "fontSize": 9.5
+    },
+    {
+      "id": "korale",
+      "number": "3",
+      "label": {
+        "en": "Korale",
+        "si": "කෝරළය",
+        "ta": "கோறளை"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.306,
+        "y": 0.881,
+        "w": 0.13,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "As written on your deed.",
+        "si": "ඔප්පුවේ ඇති පරිදි.",
+        "ta": "உறுதியில் உள்ளபடி."
+      },
+      "maxChars": 25,
+      "fontSize": 9.5
+    },
+    {
+      "id": "pattu",
+      "number": "3",
+      "label": {
+        "en": "Pattu",
+        "si": "පත්තුව",
+        "ta": "பற்று"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.662,
+        "y": 0.881,
+        "w": 0.15,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "As written on your deed.",
+        "si": "ඔප්පුවේ ඇති පරිදි.",
+        "ta": "உறுதியில் உள்ளபடி."
+      },
+      "maxChars": 25,
+      "fontSize": 9.5
+    },
+    {
+      "id": "land-gn-division",
+      "number": "3",
+      "label": {
+        "en": "Grama Niladhari division of the land",
+        "si": "ඉඩම පිහිටි ග්‍රාම නිලධාරී කොට්ඨාසය",
+        "ta": "காணி அமைந்துள்ள கிராம உத்தியோகத்தர் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.427,
+        "y": 0.902,
+        "w": 0.175,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 30,
+      "fontSize": 9.5
+    },
+    {
+      "id": "land-ds-division",
+      "number": "3",
+      "label": {
+        "en": "Divisional Secretariat division of the land",
+        "si": "ඉඩම පිහිටි ප්‍රාදේශීය ලේකම් කොට්ඨාසය",
+        "ta": "காணி அமைந்துள்ள பிரதேச செயலகப் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.432,
+        "y": 0.923,
+        "w": 0.26,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 40,
+      "fontSize": 9.5
+    },
+    {
+      "id": "register1-division",
+      "number": null,
+      "label": {
+        "en": "Register 1: Division",
+        "si": "ලේඛනය 1: කොට්ඨාසය",
+        "ta": "பதிவேடு 1: பிரிவு"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.155,
+        "y": 0.118,
+        "w": 0.124,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you know which register to search. Leave empty and the registry will help you find it.",
+        "si": "සෙවිය යුතු ලේඛනය දන්නේ නම් පමණි. නොදන්නේ නම් හිස්ව තබන්න; කාර්යාලය සොයා ගැනීමට උදව් කරයි.",
+        "ta": "தேட வேண்டிய பதிவேடு தெரிந்தால் மட்டும். தெரியாவிட்டால் வெறுமையாக விடுங்கள்; பதிவகம் உதவும்."
+      },
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "register1-volume",
+      "number": null,
+      "label": {
+        "en": "Register 1: Volume",
+        "si": "ලේඛනය 1: වෙළුම් අංකය",
+        "ta": "பதிவேடு 1: புத்தக இலக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.29,
+        "y": 0.118,
+        "w": 0.128,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "register1-folio",
+      "number": null,
+      "label": {
+        "en": "Register 1: Folio",
+        "si": "ලේඛනය 1: පිටු අංකය",
+        "ta": "பதிவேடு 1: பக்க இலக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.43,
+        "y": 0.118,
+        "w": 0.078,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "register2-division",
+      "number": null,
+      "label": {
+        "en": "Register 2: Division",
+        "si": "ලේඛනය 2: කොට්ඨාසය",
+        "ta": "பதிவேடு 2: பிரிவு"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.155,
+        "y": 0.14,
+        "w": 0.124,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you know which register to search. Leave empty and the registry will help you find it.",
+        "si": "සෙවිය යුතු ලේඛනය දන්නේ නම් පමණි. නොදන්නේ නම් හිස්ව තබන්න; කාර්යාලය සොයා ගැනීමට උදව් කරයි.",
+        "ta": "தேட வேண்டிய பதிவேடு தெரிந்தால் மட்டும். தெரியாவிட்டால் வெறுமையாக விடுங்கள்; பதிவகம் உதவும்."
+      },
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "register2-volume",
+      "number": null,
+      "label": {
+        "en": "Register 2: Volume",
+        "si": "ලේඛනය 2: වෙළුම් අංකය",
+        "ta": "பதிவேடு 2: புத்தக இலக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.29,
+        "y": 0.14,
+        "w": 0.128,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "register2-folio",
+      "number": null,
+      "label": {
+        "en": "Register 2: Folio",
+        "si": "ලේඛනය 2: පිටු අංකය",
+        "ta": "பதிவேடு 2: பக்க இலக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.43,
+        "y": 0.14,
+        "w": 0.078,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "ඉල්ලුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.71,
+        "y": 0.208,
+        "w": 0.19,
+        "h": 0.016
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign here when you hand in the form.",
+        "si": "පෝරමය භාර දෙන විට මෙහි අත්සන් කරන්න.",
+        "ta": "படிவத்தைக் கொடுக்கும்போது இங்கே கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "ඉල්ලුම් කරන දිනය",
+        "ta": "விண்ணப்பிக்கும் திகதி"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.322,
+        "y": 0.284,
+        "w": 0.16,
+        "h": 0.016
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10
+    },
+    {
+      "id": "searcher",
+      "number": null,
+      "label": {
+        "en": "Name and NIC of the person who will search, if not a notary",
+        "si": "පරීක්ෂා කරන අයගේ නම සහ ජාතික හැඳුනුම්පත් අංකය (නොතාරිස් නොවේ නම්)",
+        "ta": "பரிசீலனை செய்பவரின் பெயரும் தேசிய அடையாள அட்டை இலக்கமும் (நொத்தாரிசு அல்லாதவிடத்து)"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.728,
+        "y": 0.366,
+        "w": 0.16,
+        "h": 0.034
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "If you will search yourself, write your name and NIC number.",
+        "si": "ඔබම පරීක්ෂා කරන්නේ නම් ඔබේ නම සහ හැඳුනුම්පත් අංකය ලියන්න.",
+        "ta": "நீங்களே தேடுவதாக இருந்தால் உங்கள் பெயரையும் அடையாள அட்டை இலக்கத்தையும் எழுதுங்கள்."
+      },
+      "maxChars": 60,
+      "fontSize": 8.5
+    },
+    {
+      "id": "searcher-signature",
+      "number": null,
+      "label": {
+        "en": "Signature of the person who will search",
+        "si": "පරීක්ෂා කරන අයගේ අත්සන",
+        "ta": "பரிசீலனை செய்பவரின் ஒப்பம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.72,
+        "y": 0.427,
+        "w": 0.18,
+        "h": 0.016
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "The person who does the search signs here at the registry.",
+        "si": "පරීක්ෂා කරන තැනැත්තා කාර්යාලයේදී මෙහි අත්සන් කරයි.",
+        "ta": "தேடுபவர் பதிவகத்தில் இங்கே கையொப்பமிடுவார்."
+      }
+    },
+    {
+      "id": "office-use",
+      "number": null,
+      "label": {
+        "en": "For office use only",
+        "si": "කාර්යාල ප්‍රයෝජනය සඳහා පමණි",
+        "ta": "அலுவலக உபயோகத்திற்கு மட்டும்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.13,
+        "y": 0.495,
+        "w": 0.78,
+        "h": 0.37
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}

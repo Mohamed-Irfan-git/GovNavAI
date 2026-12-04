@@ -170,7 +170,7 @@ export function ProcedureDetailView({ detail, compact = false }: { detail: Detai
                   {d.aiCanPrefill && (
                     // A link cannot sit inside the tick button, so the "AI can pre-fill" promise gets its own.
                     <Link
-                      href={d.formId ? `/forms/${p.id}` : `/letters/${p.id}`}
+                      href={d.formId ? `/forms/${p.id}?form=${encodeURIComponent(d.formId)}` : `/letters/${p.id}`}
                       className="mt-1 ml-12 inline-flex min-h-12 items-center gap-1.5 font-semibold text-primary underline"
                     >
                       <Sparkles aria-hidden className="size-4" />

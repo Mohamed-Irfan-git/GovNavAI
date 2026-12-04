@@ -1,0 +1,400 @@
+{
+  "id": "nce-elders-id-application",
+  "code": "NCE Elders ID",
+  "name": {
+    "en": "Application for an Elders' Identity Card (low income, over 60)",
+    "si": "වැඩිහිටි හැඳුනුම්පත් ලබාගැනීමේ ඉල්ලුම්පත්‍රය (අඩු ආදායම්ලාභී, වයස අවුරුදු 60 පසුකළ)",
+    "ta": "முதியோர் அடையாள அட்டை பெறுவதற்கான விண்ணப்பம் (குறைந்த வருமானம், 60 வயதுக்கு மேல்)"
+  },
+  "procedureIds": [
+    "senior-citizen-id"
+  ],
+  "pdfPath": "data/forms/nce-elders-id-application/official.pdf",
+  "pageCount": 1,
+  "pageSizes": [
+    {
+      "width": 612.0,
+      "height": 843.0
+    }
+  ],
+  "verifiedYear": null,
+  "language": [
+    "si"
+  ],
+  "sources": [
+    {
+      "id": "kuruwita-ds-elders-id-form",
+      "title": "Elderly Identity Card Application - Divisional Secretariat, Kuruwita",
+      "url": "http://www.kuruvita.ds.gov.lk/images/ID_FOR_ELDERS.pdf",
+      "kind": "form",
+      "publisher": "Divisional Secretariat, Kuruwita",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "kuruwita-ds-elders-id-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "full-name",
+      "number": "1",
+      "label": {
+        "en": "Full name",
+        "si": "සම්පූර්ණ නම",
+        "ta": "முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.205,
+        "y": 0.137,
+        "w": 0.345,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 80,
+      "fontSize": 10.5
+    },
+    {
+      "id": "name-with-initials",
+      "number": "1.1",
+      "label": {
+        "en": "Name with initials",
+        "si": "මුලකුරු සමඟ නම",
+        "ta": "முதலெழுத்துக்களுடன் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.237,
+        "y": 0.169,
+        "w": 0.313,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "nameWithInitials",
+      "maxChars": 50,
+      "fontSize": 10.5
+    },
+    {
+      "id": "phone",
+      "number": "1.2",
+      "label": {
+        "en": "Telephone number",
+        "si": "දුරකථන අංකය",
+        "ta": "தொலைபேசி இலக்கம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.713,
+        "y": 0.169,
+        "w": 0.185,
+        "h": 0.017
+      },
+      "type": "phone",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "phone",
+      "maxChars": 15,
+      "fontSize": 10.5
+    },
+    {
+      "id": "address",
+      "number": "2",
+      "label": {
+        "en": "Address",
+        "si": "ලිපිනය",
+        "ta": "முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.155,
+        "y": 0.2,
+        "w": 0.395,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "sex",
+      "number": "3",
+      "label": {
+        "en": "Sex",
+        "si": "ස්ත්‍රී/පුරුෂ භාවය",
+        "ta": "பால்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.713,
+        "y": 0.2,
+        "w": 0.185,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "gender",
+      "maxChars": 10,
+      "fontSize": 10.5
+    },
+    {
+      "id": "occupation",
+      "number": "4",
+      "label": {
+        "en": "Occupation",
+        "si": "රැකියාව",
+        "ta": "தொழில்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.152,
+        "y": 0.232,
+        "w": 0.398,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "occupation",
+      "hint": {
+        "en": "If you no longer work, write \"retired\" or your last job.",
+        "si": "දැන් රැකියාවක් නොකරන්නේ නම් \"විශ්‍රාමික\" හෝ අවසන් රැකියාව ලියන්න.",
+        "ta": "தற்போது வேலை செய்யாவிட்டால் \"ஓய்வுபெற்றவர்\" அல்லது கடைசி வேலையை எழுதுங்கள்."
+      },
+      "maxChars": 50,
+      "fontSize": 10.5
+    },
+    {
+      "id": "post-office",
+      "number": "5",
+      "label": {
+        "en": "Your post office",
+        "si": "තැපැල් කාර්යාලය",
+        "ta": "தபால் அலுவலகம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.243,
+        "y": 0.264,
+        "w": 0.307,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "The post office that delivers your letters, for example Kuruwita.",
+        "si": "ඔබේ ලිපි බෙදා හරින තැපැල් කාර්යාලය, උදා: කුරුවිට.",
+        "ta": "உங்கள் கடிதங்களை விநியோகிக்கும் தபால் அலுவலகம், உதா: குருவிட்ட."
+      },
+      "maxChars": 40,
+      "fontSize": 10.5
+    },
+    {
+      "id": "date-of-birth",
+      "number": "6",
+      "label": {
+        "en": "Date of birth",
+        "si": "උපන් දිනය",
+        "ta": "பிறந்த திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.713,
+        "y": 0.264,
+        "w": 0.185,
+        "h": 0.017
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "dateOfBirth",
+      "maxChars": 12,
+      "fontSize": 10.5
+    },
+    {
+      "id": "nic",
+      "number": "7",
+      "label": {
+        "en": "NIC number",
+        "si": "ජාතික හැඳුනුම්පත් අංකය",
+        "ta": "தேசிய அடையாள அட்டை இலக்கம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.312,
+        "y": 0.295,
+        "w": 0.238,
+        "h": 0.017
+      },
+      "type": "nic",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": true,
+      "profileKey": "nic",
+      "hint": {
+        "en": "If you have no NIC, leave it empty; your Grama Niladhari fills the section below the signature.",
+        "si": "ජාතික හැඳුනුම්පතක් නැත්නම් හිස්ව තබන්න; අත්සනට පහළ කොටස ග්‍රාම නිලධාරී සම්පූර්ණ කරයි.",
+        "ta": "தேசிய அடையாள அட்டை இல்லையெனில் வெறுமையாக விடுங்கள்; கையொப்பத்தின் கீழுள்ள பகுதியை கிராம உத்தியோகத்தர் நிரப்புவார்."
+      },
+      "maxChars": 12,
+      "fontSize": 10.5
+    },
+    {
+      "id": "gn-division",
+      "number": "8",
+      "label": {
+        "en": "Grama Niladhari division",
+        "si": "ග්‍රාම නිලධාරී වසම",
+        "ta": "கிராம உத்தியோகத்தர் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.724,
+        "y": 0.295,
+        "w": 0.174,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "gnDivisionName",
+      "maxChars": 40,
+      "fontSize": 10
+    },
+    {
+      "id": "ds-division",
+      "number": "9",
+      "label": {
+        "en": "Divisional Secretariat division",
+        "si": "ප්‍රාදේශීය ලේකම් කොට්ඨාශය",
+        "ta": "பிரதேச செயலகப் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.312,
+        "y": 0.327,
+        "w": 0.238,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "dsDivision",
+      "maxChars": 40,
+      "fontSize": 10.5
+    },
+    {
+      "id": "district",
+      "number": "10",
+      "label": {
+        "en": "District",
+        "si": "දිස්ත්‍රික්කය",
+        "ta": "மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.713,
+        "y": 0.327,
+        "w": 0.185,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "district",
+      "maxChars": 30,
+      "fontSize": 10.5
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "දිනය",
+        "ta": "திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.15,
+        "y": 0.387,
+        "w": 0.16,
+        "h": 0.017
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10.5
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "අයදුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.645,
+        "y": 0.373,
+        "w": 0.24,
+        "h": 0.018
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign here when you hand in the form.",
+        "si": "පෝරමය භාර දෙන විට මෙහි අත්සන් කරන්න.",
+        "ta": "படிவத்தைக் கொடுக்கும்போது இங்கே கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "officer-certification",
+      "number": null,
+      "label": {
+        "en": "Grama Niladhari, officer and Divisional Secretary sections",
+        "si": "ග්‍රාම නිලධාරී, නිලධාරී සහ ප්‍රාදේශීය ලේකම් කොටස්",
+        "ta": "கிராம உத்தியோகத்தர், அலுவலர் மற்றும் பிரதேச செயலாளர் பகுதிகள்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.07,
+        "y": 0.44,
+        "w": 0.86,
+        "h": 0.42
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}

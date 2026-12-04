@@ -14,12 +14,23 @@ from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.api.main import create_app
 from govnav_agents.api.officer import ACCESS_CODE_NAME
 from govnav_agents.forms.agent import offline_draft
-from govnav_agents.forms.overlay import FormFillError, render_filled_pdf, script_class
+from govnav_agents.forms.overlay import FormFillError, box_rows, letters, render_filled_pdf, script_class
 from govnav_agents.forms.planner import plan_fill
 from govnav_agents.forms.studio import DetectedField, DetectionResult, to_form_fields
+from govnav_agents.forms.values import printed_values
 from govnav_agents.kb.repository import LocalKnowledgeBase
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import FillStatus, FormDraft, FormMap, Lang, Profile
+from govnav_agents.schemas import (
+    BBox,
+    FieldOption,
+    FieldType,
+    FillStatus,
+    FormDraft,
+    FormField,
+    FormMap,
+    Lang,
+    Profile,
+)
 from govnav_agents.settings import Settings
 
 FORM_ID = "imbulpe-ds-income-certificate-request"
@@ -133,6 +144,102 @@ def test_script_class() -> None:
     assert script_class("කුමාරි") == "si"
     assert script_class("குமாரி") == "ta"
     assert script_class("KUMARI 1974") == "lat"
+
+
+def test_letters_keep_vowel_signs_and_conjuncts_together() -> None:
+    assert letters("රත්නායක") == ["ර", "ත්", "නා", "ය", "ක"]
+    assert letters("ශ්‍රී") == ["ශ්‍රී"]  # rakaransaya joined by ZWJ is one letter
+    assert letters("குமாரி") == ["கு", "மா", "ரி"]
+    assert letters("AB 1") == ["A", "B", " ", "1"]
+
+
+def _boxed(type_: str = "text", cells: int = 6, rows: int = 1, script: str = "as_profile") -> FormField:
+    return FormField.model_validate(
+        {
+            "id": "boxed",
+            "label": {"en": "x", "si": "x", "ta": "x"},
+            "page": 0,
+            "bbox": {"x": 0, "y": 0, "w": 0.5, "h": 0.05},
+            "type": type_,
+            "fillMode": "input",
+            "script": script,
+            "cells": cells,
+            "cellRows": rows,
+        }
+    )
+
+
+def test_box_rows_wrap_whole_words_and_format_dates_and_numbers() -> None:
+    assert box_rows(_boxed("date", cells=8), "2026.12.04") == [list("20261204")]
+    assert box_rows(_boxed("nic", cells=12), "1974 624 01987") == [list("197462401987")]
+    assert box_rows(_boxed(cells=6, rows=2, script="latin_caps"), "ann perera") == [
+        list("ANN"),
+        list("PERERA"),
+    ]
+    # Whole-word wrapping would need three rows here, so every box is used in order instead.
+    assert box_rows(_boxed(cells=5, rows=2), "ab cdef g") == [list("ab cd"), list("ef g")]
+    with pytest.raises(FormFillError):
+        box_rows(_boxed(cells=3), "abcd")
+
+
+def test_tick_box_choice_ticks_the_chosen_answer(form: FormMap, pdf_bytes: bytes) -> None:
+    period = next(f for f in form.fields if f.id == "income-period")
+    boxes = [{"x": 0.1, "y": 0.1, "w": 0.03, "h": 0.02}, {"x": 0.3, "y": 0.1, "w": 0.03, "h": 0.02}]
+    options = [
+        o.model_copy(update={"bbox": BBox.model_validate(b)})
+        for o, b in zip(period.options or [], boxes, strict=True)
+    ]
+    ticked = form.model_copy(update={"fields": [period.model_copy(update={"options": options})]})
+    printed = printed_values(ticked, {"income-period": "yearly"}, Lang.EN)
+    assert printed == {"income-period": "yearly"}  # passed on by value, not as words
+    doc = pymupdf.open(stream=render_filled_pdf(ticked, pdf_bytes, printed), filetype="pdf")
+    page = doc[period.page]
+    w, h = page.rect.width, page.rect.height
+    strokes = [d["rect"] for d in page.get_drawings() if d.get("color") and d["rect"].y0 >= 0.1 * h - 1]
+    second = pymupdf.Rect(0.3 * w, 0.1 * h, 0.33 * w, 0.12 * h)
+    assert any(second.contains(r) for r in strokes)
+    assert not any(pymupdf.Rect(0.1 * w, 0.1 * h, 0.13 * w, 0.12 * h).contains(r) for r in strokes)
+    # An answer without a box (e.g. "first card" on the NIC form) ticks nothing.
+    untick = options[:1] + (period.options or [])[1:]
+    one_open = form.model_copy(update={"fields": [period.model_copy(update={"options": untick})]})
+    assert printed_values(one_open, {"income-period": "yearly"}, Lang.EN) == {"income-period": ""}
+
+    def with_options(opts: list[FieldOption]) -> dict[str, object]:
+        field = period.model_copy(update={"options": opts}).model_dump(by_alias=True, mode="json")
+        return {**form.model_dump(by_alias=True, mode="json"), "fields": [field]}
+
+    FormMap.model_validate(with_options(untick))
+    extra = (period.options or [])[1].model_copy(update={"value": "weekly"})
+    with pytest.raises(ValueError, match="at most one answer without a tick box"):
+        FormMap.model_validate(with_options([*untick, extra]))
+
+
+@pytest.mark.parametrize(
+    ("type_", "typed", "expected"),
+    [
+        ("nic", "197462401987", "197462401987"),
+        # A typed date keeps its dots; they must not use up maxChars before the digits are boxed.
+        ("date", "2010.03.14", "20100314"),
+    ],
+)
+def test_boxed_field_prints_one_letter_per_box(
+    form: FormMap, pdf_bytes: bytes, type_: str, typed: str, expected: str
+) -> None:
+    nic = next(f for f in form.fields if f.id == "applicant-nic")
+    cells = len(expected)
+    update = {"cells": cells, "type": FieldType(type_), "max_chars": cells}
+    boxed = form.model_copy(update={"fields": [nic.model_copy(update=update)]})
+    doc = pymupdf.open(stream=render_filled_pdf(boxed, pdf_bytes, {"applicant-nic": typed}), filetype="pdf")
+    page = doc[nic.page]
+    w, h = page.rect.width, page.rect.height
+    b = nic.bbox
+    words = [wd for wd in page.get_text("words") if b.y * h - 2 <= wd[1] <= (b.y + b.h) * h + 2]
+    digits = sorted((wd for wd in words if wd[4].isdigit() and len(wd[4]) == 1), key=lambda wd: wd[0])
+    assert "".join(wd[4] for wd in digits) == expected
+    # Each digit is centred in its own box.
+    cw = b.w * w / cells
+    for i, wd in enumerate(digits):
+        assert b.x * w + i * cw <= (wd[0] + wd[2]) / 2 <= b.x * w + (i + 1) * cw
 
 
 @pytest.mark.parametrize(
@@ -338,7 +445,6 @@ def test_publish_form_writes_map_and_links_procedure(tmp_path, pdf_bytes: bytes,
 
 
 def test_printed_values_recompute_totals_and_print_the_period(form: FormMap) -> None:
-    from govnav_agents.forms.values import printed_values
 
     out = printed_values(
         form,
@@ -355,3 +461,18 @@ def test_printed_values_recompute_totals_and_print_the_period(form: FormMap) -> 
     assert out["total-income"] == "480,000"  # recomputed: a typed total is ignored
     bad = printed_values(form, {"income-period": "weekly"})
     assert bad["income-period"] == "මාසික"  # unknown choice falls back to the first option
+
+
+def test_nic_form_preselects_sex_and_civil_status_from_the_profile(real_kb: LocalKnowledgeBase) -> None:
+    nic_form = real_kb.get_form("drp-178-nic-application")
+    assert nic_form is not None
+    profile = KUMARI.model_copy(update={"gender": "male", "civil_status": "Married"})
+    plan = plan_fill(nic_form, profile, lang=Lang.SI, today=TODAY)
+    by_id = {f.id: f for f in plan.fields}
+    assert by_id["sex"].value == "male"
+    assert by_id["civil-status"].value == "married"
+    # The citizen's own pick wins over the profile.
+    plan = plan_fill(nic_form, profile, lang=Lang.SI, today=TODAY, inputs={"sex": "female"})
+    assert next(f for f in plan.fields if f.id == "sex").value == "female"
+    # Every printed letter-box value fits its boxes.
+    assert all(f.cells is None or (f.max_chars or 0) >= f.cells for f in nic_form.fields)

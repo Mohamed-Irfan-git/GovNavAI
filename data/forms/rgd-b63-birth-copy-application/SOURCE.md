@@ -29,4 +29,4 @@
 
 - Printed fees (Rs 100 / Rs 200) and bank account (7041650, Pettah) are out of date. Current: Rs 120 / Rs 250, Bank of Ceylon Battaramulla a/c 7039827 (RGD website).
 - The link on the RGD page (`rgd.gov.lk/images/...`) returns 404; the `/web/images/...` URL above is the working one.
-- Scanned form; field coordinates not yet mapped (form_map.json is owned by the form pipeline).
+- Scanned form; field boxes measured from the scan and checked on a rendered sample on 2026-12-04 (form_map.json).

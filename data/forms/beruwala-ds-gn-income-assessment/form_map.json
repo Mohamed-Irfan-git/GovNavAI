@@ -1,0 +1,336 @@
+{
+  "id": "beruwala-ds-gn-income-assessment",
+  "code": "Beruwala DS income assessment",
+  "name": {
+    "en": "Grama Niladhari certificate on a person's annual / monthly income",
+    "si": "පුද්ගලයින්ගේ වාර්ෂික / මාසික ආදායම තක්සේරු කිරීම පිළිබඳ ග්‍රාම නිලධාරී සහතිකය",
+    "ta": "நபர்களின் வருட / மாத வருமான மதிப்பீடு தொடர்பான கிராம உத்தியோகத்தர் சான்றிதழ்"
+  },
+  "procedureIds": [
+    "income-certificate"
+  ],
+  "pdfPath": "data/forms/beruwala-ds-gn-income-assessment/official.pdf",
+  "pageCount": 2,
+  "pageSizes": [
+    {
+      "width": 612.0,
+      "height": 792.0
+    },
+    {
+      "width": 612.0,
+      "height": 792.0
+    }
+  ],
+  "verifiedYear": null,
+  "language": [
+    "si"
+  ],
+  "sources": [
+    {
+      "id": "beruwala-ds-income-form",
+      "title": "Income certificate application - Divisional Secretariat, Beruwala",
+      "url": "http://beruwala.ds.gov.lk/images/PDF/%E0%B6%86%E0%B6%AF%E0%B6%BA%E0%B6%B8_%E0%B7%83%E0%B7%84%E0%B6%AD%E0%B6%9A_%E0%B6%85%E0%B6%BA%E0%B6%AF%E0%B6%B8%E0%B6%B4%E0%B6%AD.pdf",
+      "kind": "form",
+      "publisher": "Divisional Secretariat, Beruwala",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "beruwala-ds-income-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "applicant-name",
+      "number": "1",
+      "label": {
+        "en": "Your full name",
+        "si": "ඉල්ලුම්කරුගේ නම",
+        "ta": "விண்ணப்பதாரரின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.091,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "si",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 80,
+      "fontSize": 10
+    },
+    {
+      "id": "address",
+      "number": "1",
+      "label": {
+        "en": "Your address",
+        "si": "ඉල්ලුම්කරුගේ ලිපිනය",
+        "ta": "விண்ணப்பதாரரின் முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.109,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "si",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "purpose",
+      "number": "2",
+      "label": {
+        "en": "Why you need the certificate",
+        "si": "සහතිකය ලබාගන්නා හේතුව",
+        "ta": "சான்றிதழ் தேவைப்படும் காரணம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.131,
+        "w": 0.35,
+        "h": 0.045
+      },
+      "type": "multiline",
+      "fillMode": "confirm",
+      "script": "si",
+      "optional": false,
+      "profileKey": "purpose",
+      "maxChars": 100,
+      "fontSize": 10
+    },
+    {
+      "id": "occupation",
+      "number": "3",
+      "label": {
+        "en": "Your job or business",
+        "si": "ඉල්ලුම්කරුගේ රැකියාව / ව්‍යාපාරය",
+        "ta": "உங்கள் வேலை / வியாபாரம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.186,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "si",
+      "optional": false,
+      "profileKey": "occupation",
+      "hint": {
+        "en": "If you are only a partner in a business, also write your share.",
+        "si": "ඔබ ව්‍යාපාරයක කොටස්කරුවෙකු පමණක් නම් ඔබේ කොටසද ලියන්න.",
+        "ta": "நீங்கள் ஒரு வியாபாரத்தில் பங்காளர் மட்டும் என்றால் உங்கள் பங்கையும் எழுதுங்கள்."
+      },
+      "maxChars": 60,
+      "fontSize": 10
+    },
+    {
+      "id": "partner-share",
+      "number": "3",
+      "label": {
+        "en": "Your share, if you are a partner",
+        "si": "කොටස්කරුවෙකු නම් ඔබේ කොටස",
+        "ta": "பங்காளர் என்றால் உங்கள் பங்கு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.204,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 50,
+      "fontSize": 10
+    },
+    {
+      "id": "workplace",
+      "number": "4",
+      "label": {
+        "en": "Where you work or run the business",
+        "si": "රැකියාව / ව්‍යාපාරය / කර්මාන්ත කරන ස්ථානය",
+        "ta": "வேலை / வியாபாரம் செய்யும் இடம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.257,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 60,
+      "fontSize": 10
+    },
+    {
+      "id": "other-income",
+      "number": "5",
+      "label": {
+        "en": "Other sources of income",
+        "si": "ආදායම් ලබන වෙනත් මාර්ග",
+        "ta": "வருமானம் பெறும் வேறு வழிகள்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.313,
+        "w": 0.35,
+        "h": 0.045
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "For example rent, a pension or help from family abroad. Leave it empty if none.",
+        "si": "උදා: කුලිය, විශ්‍රාම වැටුප හෝ විදේශයේ පවුලේ අයගෙන් ලැබෙන මුදල්. නැත්නම් හිස්ව තබන්න.",
+        "ta": "உதா: வாடகை, ஓய்வூதியம் அல்லது வெளிநாட்டிலுள்ள குடும்பத்தினரின் உதவி. இல்லையெனில் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 100,
+      "fontSize": 10
+    },
+    {
+      "id": "income-period",
+      "number": "6",
+      "label": {
+        "en": "Is the income monthly or yearly?",
+        "si": "ආදායම මාසිකද, වාර්ෂිකද?",
+        "ta": "வருமானம் மாதாந்தமா, வருடாந்தமா?"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.385,
+        "w": 0.09,
+        "h": 0.015
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "si",
+      "optional": false,
+      "fontSize": 10,
+      "options": [
+        {
+          "value": "monthly",
+          "label": {
+            "en": "Monthly",
+            "si": "මාසික",
+            "ta": "மாதாந்தம்"
+          },
+          "print": {
+            "en": "Monthly",
+            "si": "මාසික",
+            "ta": "மாதாந்த"
+          },
+          "annualFactor": 12
+        },
+        {
+          "value": "yearly",
+          "label": {
+            "en": "Yearly",
+            "si": "වාර්ෂික",
+            "ta": "வருடாந்தம்"
+          },
+          "print": {
+            "en": "Yearly",
+            "si": "වාර්ෂික",
+            "ta": "வருடாந்த"
+          },
+          "annualFactor": 1
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "number": "6",
+      "label": {
+        "en": "Your total income (Rs)",
+        "si": "මුළු ආදායම (රු.)",
+        "ta": "மொத்த வருமானம் (ரூ.)"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.625,
+        "y": 0.385,
+        "w": 0.255,
+        "h": 0.015
+      },
+      "type": "money",
+      "fillMode": "input",
+      "script": "en",
+      "optional": false,
+      "maxChars": 16,
+      "fontSize": 10.5,
+      "prefix": "රු. "
+    },
+    {
+      "id": "samurdhi",
+      "number": "7",
+      "label": {
+        "en": "Samurdhi benefit, if you get it",
+        "si": "සමෘද්ධි සහනාධාර තිබේද / තිබෙන මුද්දර",
+        "ta": "சமுர்த்தி நிவாரணம் பெறுகிறீர்களா"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.53,
+        "y": 0.446,
+        "w": 0.35,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "If you get Samurdhi, write the amount or stamp value; otherwise leave it empty.",
+        "si": "සමෘද්ධි ලැබේ නම් මුදල හෝ මුද්දර වටිනාකම ලියන්න; නැත්නම් හිස්ව තබන්න.",
+        "ta": "சமுர்த்தி கிடைத்தால் தொகை அல்லது முத்திரைப் பெறுமதியை எழுதுங்கள்; இல்லையெனில் வெறுமையாக விடுங்கள்."
+      },
+      "maxChars": 50,
+      "fontSize": 10
+    },
+    {
+      "id": "officer-sections",
+      "number": null,
+      "label": {
+        "en": "Grama Niladhari recommendation and Divisional Secretariat order",
+        "si": "ග්‍රාම නිලධාරී නිර්දේශය සහ ප්‍රාදේශීය ලේකම් නියෝගය",
+        "ta": "கிராம உத்தியோகத்தர் பரிந்துரையும் பிரதேச செயலக உத்தரவும்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.11,
+        "y": 0.47,
+        "w": 0.78,
+        "h": 0.42
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}

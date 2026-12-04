@@ -291,6 +291,10 @@ export interface FieldOption {
    * Money per this period x factor = per year
    */
   annualFactor?: number | null;
+  /**
+   * This answer's tick box on the form; a tick is drawn there instead of text
+   */
+  bbox?: BBox | null;
 }
 /**
  * A user-facing string in all three official languages.
@@ -458,6 +462,14 @@ export interface FormField {
    * Derived: total of these MONEY fields
    */
   sumOf?: [string, string, ...string[]] | null;
+  /**
+   * Letter boxes per row: printed one letter or digit per box
+   */
+  cells?: number | null;
+  /**
+   * Rows of letter boxes in the bbox
+   */
+  cellRows?: number;
 }
 /**
  * Normalised bounding box, origin top-left, all values 0..1.
