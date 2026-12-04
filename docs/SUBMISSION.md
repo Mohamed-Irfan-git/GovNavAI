@@ -59,8 +59,13 @@ A trilingual web app (an installable PWA) and an officer console, backed by a mu
 - Gemini Embeddings (`gemini-embedding-001`, 768 dimensions): retrieval over the verified knowledge base.
 - Gemini Live API (`gemini-3.8-live`): real-time Sinhala, Tamil and English voice input, using single-use ephemeral tokens.
 - Gemini TTS (`gemini-3.8-flash-tts`): read-aloud in all three languages. Cloud Text-to-Speech has no Sinhala voice, so Gemini TTS is the only option that covers all three.
+- Gemini also writes the **request letters** (character or residence certificate, or any request) in the citizen's language, addressed to the verified office.
+- **Vertex AI:** on Cloud Run every Gemini call goes through Vertex AI as the service account, billed to the project, with no key in the service. The Gemini API key is used only to mint Live voice tokens.
+- **Model Armor:** every citizen message, and every letter request, is screened for prompt injection, jailbreak and harmful content before Gemini sees it.
 - Google Agent Development Kit (ADK): the multi-agent system.
-- Google Cloud Run, Firestore, Cloud Storage, Firebase Authentication and App Check.
+- **Cloud Run** (asia-south1, Mumbai, the closest region to Sri Lanka) for the agent service and the web app, built by **Cloud Build** into **Artifact Registry**, with keys in **Secret Manager**.
+- **Firestore:** officers' queue status, procedure drafts and the anonymous Insights events, so they survive restarts and redeploys.
+- **Firebase Authentication** (officer Google sign-in, with an allow-list) and App Check.
 - Google Maps Platform: Maps JavaScript API, Places API (New) and Directions links.
 
 **How we use Google AI**
@@ -107,7 +112,7 @@ Gemini does the understanding. Deterministic code guarantees the facts.
 
 **Repository:** https://github.com/MohamedSharfan/GovNavAI
 
-**Live link:** **[TEAM]** the URL printed by `scripts/deploy/deploy.sh`. See `docs/DEPLOY.md`.
+**Live link:** https://govnav-web-wr2lfcwmgq-el.a.run.app (Cloud Run, asia-south1; deployed with `scripts/deploy/deploy.sh`, see `docs/DEPLOY.md`).
 
 **What works today** (precise and honest):
 
@@ -167,6 +172,7 @@ Gemini does the understanding. Deterministic code guarantees the facts.
   - Document photos are discarded after extraction, and voice audio is never stored.
   - NIC numbers, phone numbers and e-mails are redacted from logs and from insights. Insights events carry no session or device identifiers.
   - Location is opt-in, rounded to about 1 km, and never stored.
+- **Abuse and prompt injection (Model Armor).** Google Cloud Model Armor screens each message before any agent runs. A flagged message gets a polite decline in the citizen's language with the 1919 hotline, and its text is never kept. It fails open on an outage, because the agents are grounded anyway. On real questions in four languages it flagged none, and it caught every attack we tried (D-036).
 - **Uploaded content is data, never instructions.**
   - Circulars and forms are only extracted from.
   - Every model output is validated against a schema.
