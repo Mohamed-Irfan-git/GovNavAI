@@ -151,7 +151,7 @@ test("Kumari gets her daughter's income certificate form and Visit pack", async 
   await page.getByRole("radio", { name: t("ta", "lang.taFull") }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ta");
   await expect(page.getByRole("heading", { level: 1, name: "வருமானச் சான்றிதழ்" })).toBeVisible();
-  await expect(page.getByText(t("ta", "visitPack.title"), { exact: true })).toBeVisible();
+  await expect(page.getByRole("article").getByText(t("ta", "visitPack.title"), { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: t("ta", "visitPack.scanMe") })).toBeVisible();
 
   // --- Out of scope: an honest decline, not a guess ---------------------------------

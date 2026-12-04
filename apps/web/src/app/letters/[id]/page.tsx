@@ -18,6 +18,7 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
     <LetterView
       procedureId={id}
       procedureName={detail.procedure.name}
+      hasForm={(detail.procedure.formIds?.length ?? 0) > 0}
       offices={offices.items.map((o) => ({ id: o.id, name: o.name }))}
     />
   );

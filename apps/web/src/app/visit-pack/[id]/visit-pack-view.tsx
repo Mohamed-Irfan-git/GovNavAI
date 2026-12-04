@@ -3,6 +3,8 @@
 import { Check, CircleAlert, Clock, MapPin, Navigation, Phone, Printer, Share2, Square, WifiOff } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { BackLink } from "@/components/nav/back-link";
+import { ProcedureJourney } from "@/components/nav/procedure-journey";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
 import { api } from "@/lib/api";
@@ -122,8 +124,23 @@ export function VisitPackView({ procedureId }: { procedureId: string }) {
     };
   }, [pack]);
 
-  if (missing) return <p className="p-6 text-muted">{t("visitPack.notFound")}</p>;
-  if (!pack) return <p className="p-6 text-muted" role="status">{t("common.loading")}</p>;
+  const backLink = <BackLink fallback={`/procedures/${procedureId}`} className="-ml-2 self-start" />;
+  if (missing)
+    return (
+      <div className="flex flex-col gap-2 p-6">
+        {backLink}
+        <p className="text-muted">{t("visitPack.notFound")}</p>
+      </div>
+    );
+  if (!pack)
+    return (
+      <div className="flex flex-col gap-2 p-6">
+        {backLink}
+        <p className="text-muted" role="status">
+          {t("common.loading")}
+        </p>
+      </div>
+    );
 
   const o = pack.office;
   const dayName = (d: number) => t(`hours.d${d}` as never);
@@ -142,6 +159,10 @@ export function VisitPackView({ procedureId }: { procedureId: string }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 print:max-w-none print:p-0">
+      <div className="mb-4 flex flex-col gap-2 print:hidden">
+        {backLink}
+        <ProcedureJourney procedureId={procedureId} current="pack" hasForm={Boolean(pack.form)} />
+      </div>
       <div className="mb-4 flex flex-wrap gap-2 print:hidden">
         <button
           type="button"

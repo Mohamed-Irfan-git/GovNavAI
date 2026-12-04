@@ -4,9 +4,10 @@ import { UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
+import { recordVisit } from "@/lib/nav-history";
 import { LanguageToggle } from "./language-toggle";
 import { NAV_ITEMS } from "./nav-items";
 import { ServiceWorker } from "./service-worker";
@@ -20,6 +21,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
   const darkHeader = pathname === "/";
+
+  // The tab's path through the app, so every "Back" can say where it goes (lib/nav-history).
+  useEffect(() => {
+    recordVisit(window.location.pathname + window.location.search);
+  }, [pathname]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr] print:block">

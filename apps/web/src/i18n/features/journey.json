@@ -1,0 +1,83 @@
+{
+  "en": {
+    "steps": "Steps for this service",
+    "service": "Service",
+    "form": "Official form",
+    "letter": "Request letter",
+    "pack": "Visit pack",
+    "next": "What next?",
+    "backTo": {
+      "chat": "Back to the chat",
+      "service": "Back to the service",
+      "form": "Back to the form",
+      "letter": "Back to the letter",
+      "pack": "Back to the visit pack",
+      "home": "Back to home",
+      "procedures": "Back to all services",
+      "offices": "Back to offices",
+      "office": "Back to the office",
+      "requests": "Back to my requests",
+      "profile": "Back to my profile"
+    },
+    "continueTo": {
+      "form": "Continue to the form",
+      "letter": "Continue to the letter",
+      "pack": "Continue to the visit pack",
+      "service": "Continue to the service"
+    }
+  },
+  "si": {
+    "steps": "මෙම සේවාවේ පියවර",
+    "service": "සේවාව",
+    "form": "නිල පෝරමය",
+    "letter": "ඉල්ලීම් ලිපිය",
+    "pack": "ගමන් පැකේජය",
+    "next": "ඊළඟට කුමක්ද?",
+    "backTo": {
+      "chat": "කතාබහට ආපසු",
+      "service": "සේවාවට ආපසු",
+      "form": "පෝරමයට ආපසු",
+      "letter": "ලිපියට ආපසු",
+      "pack": "ගමන් පැකේජයට ආපසු",
+      "home": "මුල් පිටුවට ආපසු",
+      "procedures": "සියලු සේවාවලට ආපසු",
+      "offices": "කාර්යාලවලට ආපසු",
+      "office": "කාර්යාලයට ආපසු",
+      "requests": "මගේ ඉල්ලීම්වලට ආපසු",
+      "profile": "මගේ තොරතුරුවලට ආපසු"
+    },
+    "continueTo": {
+      "form": "පෝරමයට යන්න",
+      "letter": "ලිපියට යන්න",
+      "pack": "ගමන් පැකේජයට යන්න",
+      "service": "සේවාවට යන්න"
+    }
+  },
+  "ta": {
+    "steps": "இந்தச் சேவைக்கான படிகள்",
+    "service": "சேவை",
+    "form": "அதிகாரப்பூர்வ படிவம்",
+    "letter": "கோரிக்கைக் கடிதம்",
+    "pack": "வருகைத் தொகுப்பு",
+    "next": "அடுத்து என்ன?",
+    "backTo": {
+      "chat": "உரையாடலுக்குத் திரும்பு",
+      "service": "சேவைக்குத் திரும்பு",
+      "form": "படிவத்துக்குத் திரும்பு",
+      "letter": "கடிதத்துக்குத் திரும்பு",
+      "pack": "வருகைத் தொகுப்புக்குத் திரும்பு",
+      "home": "முகப்புக்குத் திரும்பு",
+      "procedures": "எல்லாச் சேவைகளுக்கும் திரும்பு",
+      "offices": "அலுவலகங்களுக்குத் திரும்பு",
+      "office": "அலுவலகத்துக்குத் திரும்பு",
+      "requests": "என் கோரிக்கைகளுக்குத் திரும்பு",
+      "profile": "என் விவரங்களுக்குத் திரும்பு"
+    },
+    "continueTo": {
+      "form": "படிவத்துக்குச் செல்லவும்",
+      "letter": "கடிதத்துக்குச் செல்லவும்",
+      "pack": "வருகைத் தொகுப்புக்குச் செல்லவும்",
+      "service": "சேவைக்குச் செல்லவும்"
+    }
+  }
+}
