@@ -11,7 +11,7 @@
 - **Page count:** 1
 - **Language:** Sinhala only
 - **Used by procedure:** senior-citizen-id
-- **Verification:** The scan was rendered and read on 2026-11-29; the field labels below match it. There is no form_map.json yet, so the app cannot prefill this form. The procedure record is marked demoData=true.
+- **Verification:** The scan was rendered and read on 2026-11-29; the field labels below match it. Field boxes were measured from the scan and checked on a rendered sample on 2026-12-04 (form_map.json). The procedure record is marked demoData=true.
 
 ## Observed field labels (from research; English in brackets is a researcher translation)
 
