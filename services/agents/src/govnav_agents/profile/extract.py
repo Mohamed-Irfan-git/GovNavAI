@@ -1,6 +1,8 @@
-"""NIC / utility-bill photo → profile fields.
+"""NIC / utility-bill photos or PDF → profile fields.
 
-Gemini (Flash) vision reads the image into a :class:`DocumentExtraction`. Deterministic
+Gemini (Flash) vision reads up to two files of the SAME document in one call (for example
+the front and back of an NIC, whose back carries the address, or a scanned PDF) into a
+:class:`DocumentExtraction`. Deterministic
 code then decides what is trustworthy: NIC numbers are parsed and validated, and date
 of birth and gender are *derived* from the NIC rather than read from the photo. If the
 printed date disagrees with the NIC, the citizen is warned. Names are normalised for
@@ -16,6 +18,7 @@ import datetime as dt
 import logging
 import re
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 from govnav_agents.llm.schema import for_gemini
 from govnav_agents.schemas import (
@@ -29,13 +32,22 @@ from govnav_agents.sl.nic import NicError, parse_nic
 
 log = logging.getLogger(__name__)
 
-MAX_IMAGE_BYTES = 10 * 1024 * 1024
-Extractor = Callable[[bytes, str], Awaitable[DocumentExtraction]]
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+"""Per file; two files stay under the 16 MB upload body limit (api.security)."""
+MAX_FILES = 2
+MAX_PDF_PAGES = 4
+Document = tuple[bytes, str]
+"""File bytes and their sniffed MIME type."""
+Extractor = Callable[[list[Document]], Awaitable[DocumentExtraction]]
 
 EXTRACTION_PROMPT = """\
-You read one photo of a Sri Lankan document for GovNavAI: a National Identity Card (old
-laminated card with a 9-digit+V/X number, or the new polycarbonate card with a 12-digit
-number) or a utility bill (CEB/LECO electricity or NWSDB water).
+You read a Sri Lankan document for GovNavAI: a National Identity Card (old laminated card
+with a 9-digit+V/X number, or the new polycarbonate card with a 12-digit number) or a
+utility bill (CEB/LECO electricity or NWSDB water). You may get up to two photos, or a PDF,
+of the SAME document, such as the front and back of one NIC: the front shows the name, NIC
+number and date of birth, and the back shows the address. Combine what all sides and pages
+show into one result. If the files are clearly two different people's documents, fill only
+what the first one shows and set legibility below 0.4.
 
 Copy values EXACTLY as printed. Use null for anything not visible or not readable.
 Never guess or complete a partly hidden number. Return names in the script they are
@@ -51,7 +63,7 @@ class PhotoReadingUnavailableError(RuntimeError):
 
 
 class InvalidImageError(ValueError):
-    """Raised for unsupported or oversized uploads."""
+    """Raised for unsupported, oversized or too many uploads."""
 
 
 _SIGNATURES: tuple[tuple[str, Callable[[bytes], bool]], ...] = (
@@ -59,6 +71,7 @@ _SIGNATURES: tuple[tuple[str, Callable[[bytes], bool]], ...] = (
     ("image/png", lambda b: b[:8] == b"\x89PNG\r\n\x1a\n"),
     ("image/webp", lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP"),
     ("image/heic", lambda b: b[4:8] == b"ftyp" and b[8:12] in (b"heic", b"heix", b"mif1", b"heif")),
+    ("application/pdf", lambda b: b[:5] == b"%PDF-"),
 )
 
 
@@ -67,11 +80,27 @@ def sniff_image(data: bytes) -> str:
     if not data:
         raise InvalidImageError("empty upload")
     if len(data) > MAX_IMAGE_BYTES:
-        raise InvalidImageError("image larger than 10 MB")
+        raise InvalidImageError(f"file larger than {MAX_IMAGE_BYTES // (1024 * 1024)} MB")
     for mime, check in _SIGNATURES:
         if check(data):
+            if mime == "application/pdf":
+                _check_pdf(data)
             return mime
-    raise InvalidImageError("only JPEG, PNG, WebP or HEIC photos are accepted")
+    raise InvalidImageError("only JPEG, PNG, WebP or HEIC photos, or a PDF, are accepted")
+
+
+def _check_pdf(data: bytes) -> None:
+    import pymupdf
+
+    try:
+        doc = pymupdf.open(stream=data, filetype="pdf")  # type: ignore[no-untyped-call]
+    except Exception:
+        raise InvalidImageError("the PDF could not be opened") from None
+    try:
+        if doc.page_count == 0 or doc.page_count > MAX_PDF_PAGES:
+            raise InvalidImageError(f"the PDF must have 1 to {MAX_PDF_PAGES} pages")
+    finally:
+        doc.close()  # type: ignore[no-untyped-call]
 
 
 def gemini_extractor(api_key: str, model_id: str) -> Extractor:
@@ -80,10 +109,11 @@ def gemini_extractor(api_key: str, model_id: str) -> Extractor:
 
     client = genai.Client(api_key=api_key)
 
-    async def run(image: bytes, mime: str) -> DocumentExtraction:
+    async def run(files: list[Document]) -> DocumentExtraction:
+        parts: list[Any] = [types.Part.from_bytes(data=data, mime_type=mime) for data, mime in files]
         resp = await client.aio.models.generate_content(
             model=model_id,
-            contents=[types.Part.from_bytes(data=image, mime_type=mime), EXTRACTION_PROMPT],
+            contents=[*parts, EXTRACTION_PROMPT],
             config=types.GenerateContentConfig(
                 temperature=0.0,
                 response_mime_type="application/json",
@@ -155,14 +185,19 @@ def validate_extraction(raw: DocumentExtraction, *, today: dt.date | None = None
     return ProfileExtractResponse(document_type=raw.document_type, fields=fields, warnings=warnings)
 
 
-async def extract_profile(image: bytes, extractor: Extractor | None) -> ProfileExtractResponse:
-    mime = sniff_image(image)
+async def extract_profile(files: list[bytes], extractor: Extractor | None) -> ProfileExtractResponse:
+    """Read 1 to 2 files of one document (e.g. NIC front and back) into reviewable fields."""
+    if not files:
+        raise InvalidImageError("empty upload")
+    if len(files) > MAX_FILES:
+        raise InvalidImageError(f"send at most {MAX_FILES} files (front and back)")
+    docs: list[Document] = [(data, sniff_image(data)) for data in files]
     if extractor is None:
         raise PhotoReadingUnavailableError("photo reading needs the online AI model")
     try:
-        raw = await extractor(image, mime)
+        raw = await extractor(docs)
     finally:
-        del image  # drop our reference immediately; nothing is persisted
+        del docs, files  # drop our references immediately; nothing is persisted
     result = validate_extraction(raw)
     log.info(
         "profile extraction: type=%s fields=%d warnings=%s",

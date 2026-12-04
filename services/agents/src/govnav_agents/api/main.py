@@ -33,6 +33,7 @@ from govnav_agents.insights import api as insights_api
 from govnav_agents.llm.models import MODELS
 from govnav_agents.offices import api as offices_api
 from govnav_agents.profile.extract import (
+    MAX_FILES,
     MAX_IMAGE_BYTES,
     InvalidImageError,
     PhotoReadingUnavailableError,
@@ -162,13 +163,20 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     async def profile_extract(
         request: Request,
         d: DepsDep,
-        photo: Annotated[UploadFile, File(description="NIC or utility-bill photo")],
+        photo: Annotated[
+            list[UploadFile],
+            File(description="NIC or utility-bill photo or PDF; send twice for the front and back"),
+        ],
     ) -> ProfileExtractResponse:
-        """Read an NIC/bill photo into reviewable profile fields. The image is never stored."""
+        """Read an NIC/bill (one or two photos, or a PDF) into reviewable fields. Nothing is stored."""
         if not request.app.state.upload_limiter.allow(client_key(request)):
             raise HTTPException(status_code=429, detail="too many uploads, please wait a moment")
-        data = await photo.read(MAX_IMAGE_BYTES + 1)
-        await photo.close()
+        if len(photo) > MAX_FILES:
+            raise HTTPException(status_code=415, detail=f"send at most {MAX_FILES} files (front and back)")
+        data: list[bytes] = []
+        for upload in photo:
+            data.append(await upload.read(MAX_IMAGE_BYTES + 1))
+            await upload.close()
         try:
             return await extract_profile(data, d.vision)
         except InvalidImageError as exc:
