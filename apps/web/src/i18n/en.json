@@ -3,7 +3,11 @@
     "name": "GovNavAI",
     "tagline": "Government paperwork, in your own language.",
     "skip": "Skip to main content",
-    "limits": "GovNavAI prepares you. The office makes the final decision."
+    "limits": "GovNavAI prepares you. The office makes the final decision.",
+    "errorTitle": "This page couldn't load",
+    "errorBody": "GovNavAI couldn't reach its service just now. Check your connection and try again.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   },
   "nav": {
     "ask": "Ask",
