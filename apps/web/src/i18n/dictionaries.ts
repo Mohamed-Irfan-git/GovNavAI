@@ -8,6 +8,7 @@ import counter from "./features/counter.json";
 import editor from "./features/editor.json";
 import feedback from "./features/feedback.json";
 import insights from "./features/insights.json";
+import journey from "./features/journey.json";
 import letter from "./features/letter.json";
 import officer from "./features/officer.json";
 import voice from "./features/voice.json";
@@ -19,7 +20,7 @@ export * from "./config";
 
 // Each M3+ feature keeps its strings for all three languages in one file
 // (src/i18n/features/<namespace>.json), so features can grow without touching each other.
-const features = { answer, counter, editor, feedback, insights, letter, officer, voice };
+const features = { answer, counter, editor, feedback, insights, journey, letter, officer, voice };
 type Features = { [K in keyof typeof features]: (typeof features)[K]["en"] };
 
 function withFeatures<T extends object>(base: T, lang: Lang): T & Features {

@@ -1,13 +1,15 @@
 "use client";
 
 import type { GnDivision, Profile, ProfileExtractResponse } from "@govnav/shared";
-import { Camera, Check, FileCheck2, ImagePlus, LoaderCircle, Lock, ShieldCheck, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Camera, Check, FileCheck2, ImagePlus, LoaderCircle, Lock, ShieldCheck, Sparkles, Trash2, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { BackLink } from "@/components/nav/back-link";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MessageKey } from "@/i18n/dictionaries";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { pageKind, type PageKind } from "@/lib/nav-history";
 import { shrinkPhoto } from "@/lib/image";
 import { formatSlDate, normalizeMobile, parseNic } from "@/lib/sl";
 import { deleteAllMyData, getProfile, saveProfile } from "@/lib/store";
@@ -66,8 +68,22 @@ function Field({
 const inputCls =
   "mt-1 min-h-12 w-full rounded-lg bg-surface-2 px-3 text-base focus:outline-none focus:ring-2 focus:ring-primary";
 
-export function ProfileView() {
+const CONTINUE: Partial<Record<PageKind, "form" | "letter" | "pack" | "service">> = {
+  form: "form",
+  letter: "letter",
+  pack: "pack",
+  service: "service",
+};
+
+/** ``next``: the form or letter that sent the citizen here, offered again after saving. */
+export function ProfileView({ next = null }: { next?: string | null }) {
   const { t, lang } = useI18n();
+  const continueLabel = (path: string) => {
+    const kind = pageKind(path);
+    const step = kind ? CONTINUE[kind] : undefined;
+    if (step) return t(`journey.continueTo.${step}`);
+    return kind ? t(`journey.backTo.${kind}` as MessageKey) : t("common.back");
+  };
   const uid = useId();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aiKeys, setAiKeys] = useState<Set<string>>(new Set());
@@ -253,6 +269,7 @@ export function ProfileView() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
+      <BackLink fallback={next ?? "/"} className="-ml-2 mb-2" />
       <h1 className="text-2xl font-extrabold">{t("profile.title")}</h1>
       <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
         <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -409,6 +426,15 @@ export function ProfileView() {
             <Check aria-hidden className="size-4" />
             {t(status)}
           </p>
+        )}
+        {status === "profile.saved" && next && (
+          <Link
+            href={next}
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold text-ink hover:brightness-95"
+          >
+            {continueLabel(next)}
+            <ArrowRight aria-hidden className="size-5" />
+          </Link>
         )}
       </form>
 

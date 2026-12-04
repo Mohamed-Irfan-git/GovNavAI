@@ -20,6 +20,31 @@ type Msg =
   | { id: string; role: "assistant"; response: AskResponse }
   | { id: string; role: "error"; key: MessageKey; retry: string };
 
+// The conversation survives a visit to a procedure, form or letter and the way back.
+// sessionStorage: this tab only, cleared when it closes or on "New chat"; never sent anywhere.
+const CHAT_KEY = "govnav.chat";
+const MAX_SAVED = 40;
+type SavedChat = { messages: Msg[]; sessionId: string | null; activeProcedure: string | null };
+
+function loadChat(): SavedChat | null {
+  try {
+    const raw = sessionStorage.getItem(CHAT_KEY);
+    const saved = raw ? (JSON.parse(raw) as SavedChat) : null;
+    return saved && Array.isArray(saved.messages) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveChat(chat: SavedChat | null) {
+  try {
+    if (chat === null) sessionStorage.removeItem(CHAT_KEY);
+    else sessionStorage.setItem(CHAT_KEY, JSON.stringify({ ...chat, messages: chat.messages.slice(-MAX_SAVED) }));
+  } catch {
+    /* private mode or storage full: the chat simply is not kept */
+  }
+}
+
 export function ChatView({ procedureCount }: { procedureCount: number | null }) {
   const { t, lang } = useI18n();
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -67,19 +92,35 @@ export function ChatView({ procedureCount }: { procedureCount: number | null }) 
     [activeProcedure, lang, near, sessionId],
   );
 
+  const restored = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const q = takePendingQuestion();
-    // Deferred so the first send happens after mount, not inside the effect body.
-    if (q) queueMicrotask(() => void send(q));
+    // Deferred so restoring and the first send happen after mount, not inside the effect body.
+    queueMicrotask(() => {
+      const saved = loadChat();
+      if (saved) {
+        // Errors are not kept: their retry belongs to the moment they happened.
+        setMessages(saved.messages.filter((m) => m.role !== "error"));
+        setSessionId(saved.sessionId);
+        setActiveProcedure(saved.activeProcedure);
+      }
+      restored.current = true;
+      const q = takePendingQuestion();
+      if (q) void send(q);
+    });
   }, [send]);
+
+  useEffect(() => {
+    if (restored.current) saveChat({ messages, sessionId, activeProcedure });
+  }, [messages, sessionId, activeProcedure]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "end" });
   }, [messages, pending]);
 
   const reset = () => {
+    saveChat(null);
     setMessages([]);
     setSessionId(null);
     setActiveProcedure(null);
