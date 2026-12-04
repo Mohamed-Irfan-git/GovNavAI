@@ -6,6 +6,7 @@ import {
   Check,
   CircleAlert,
   Download,
+  FilePen,
   FileText,
   LoaderCircle,
   Lock,
@@ -19,6 +20,8 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PdfPreview } from "@/components/form/pdf-preview";
+import { BackLink } from "@/components/nav/back-link";
+import { ProcedureJourney } from "@/components/nav/procedure-journey";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -168,10 +171,18 @@ export function FormView({
 
   // Every state keeps one page heading, so screen-reader users always know where they are.
   const pageTitle = <h1 className="sr-only">{t("form.title")}</h1>;
+  // Back to wherever the citizen came from, and the service's other steps (letter, visit pack).
+  const topNav = (
+    <div className="mb-4 flex flex-col gap-2 text-left">
+      <BackLink fallback={`/procedures/${procedureId}`} className="-ml-2 self-start" />
+      <ProcedureJourney procedureId={procedureId} current="form" hasForm={formIds.length > 0} />
+    </div>
+  );
   if (stage.kind === "loading")
     return (
       <div className="p-6">
         {pageTitle}
+        {topNav}
         <p className="flex items-center gap-2 text-muted" role="status">
           <LoaderCircle aria-hidden className="size-4 animate-spin" />
           {t("common.loading")}
@@ -182,6 +193,7 @@ export function FormView({
     return (
       <div className="p-6">
         {pageTitle}
+        {topNav}
         <p>{t("form.noForm")}</p>
       </div>
     );
@@ -189,6 +201,7 @@ export function FormView({
     return (
       <div className="p-6">
         {pageTitle}
+        {topNav}
         <p role="alert">{t("form.error")}</p>
         <button type="button" onClick={() => void load()} className="mt-3 min-h-12 rounded-xl bg-primary px-4 font-semibold text-white">
           {t("chat.retry")}
@@ -199,9 +212,13 @@ export function FormView({
     return (
       <div className="mx-auto max-w-xl px-4 py-8 text-center">
         {pageTitle}
+        {topNav}
         <UserRound aria-hidden className="mx-auto size-10 text-primary" />
         <p className="mt-3 text-lg">{t("form.needProfile")}</p>
-        <Link href="/profile" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-primary px-5 font-semibold text-white">
+        <Link
+          href={`/profile?next=${encodeURIComponent(`/forms/${procedureId}`)}`}
+          className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-primary px-5 font-semibold text-white"
+        >
           {t("form.addProfile")}
         </Link>
       </div>
@@ -266,12 +283,29 @@ export function FormView({
               {t("form.download")}
             </a>
           </div>
+          <h2 className="mt-6 text-sm font-bold tracking-wide text-white/80 uppercase">{t("journey.next")}</h2>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <Link
+              href={`/letters/${procedureId}`}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white/10 font-semibold ring-1 ring-white/25"
+            >
+              <FilePen aria-hidden className="size-5" />
+              {t("letter.open")}
+            </Link>
+            <Link
+              href={`/visit-pack/${procedureId}`}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white/10 font-semibold ring-1 ring-white/25"
+            >
+              <QrCode aria-hidden className="size-5" />
+              {t("form.visitPack")}
+            </Link>
+          </div>
           <Link
-            href={`/visit-pack/${procedureId}`}
-            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white/10 font-semibold ring-1 ring-white/25"
+            href={`/procedures/${procedureId}`}
+            className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-xl font-semibold text-white/90 underline-offset-2 hover:underline"
           >
-            <QrCode aria-hidden className="size-5" />
-            {t("form.visitPack")}
+            <ArrowLeft aria-hidden className="size-4" />
+            {t("journey.backTo.service")}
           </Link>
           <p className="mt-4 text-center text-xs text-white/70">{t("app.limits")}</p>
         </div>
@@ -449,6 +483,7 @@ export function FormView({
   return (
     <div className="mx-auto max-w-2xl px-4 py-5">
       {pageTitle}
+      {topNav}
       {choices.length > 1 && (
         <nav aria-label={t("form.chooseForm")} className="mb-4">
           <p className="mb-2 text-sm font-semibold text-muted">{t("form.chooseForm")}</p>
