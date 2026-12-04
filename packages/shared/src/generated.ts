@@ -350,12 +350,16 @@ export interface Address {
 
 // ---- FormFillRequest.schema.json ----
 /**
- * The citizen-confirmed values to print. Processed in memory, never stored.
+ * UI / answer language.
  */
 export interface FormFillRequest {
   values: {
     [k: string]: string | undefined;
   };
+  /**
+   * Wording of choices on multilingual forms
+   */
+  language?: Lang | null;
 }
 
 // ---- FormMap.schema.json ----

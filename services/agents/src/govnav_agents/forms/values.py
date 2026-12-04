@@ -28,10 +28,10 @@ def format_money(amount: int) -> str:
     return f"{amount:,}"
 
 
-def _print_lang(field: FormField, form: FormMap) -> Lang:
+def _print_lang(field: FormField, form: FormMap, lang: Lang | None = None) -> Lang:
     if field.script in (FieldScript.SI, FieldScript.TA, FieldScript.EN):
         return Lang(field.script.value)
-    return form.language[0]
+    return lang if lang in form.language else form.language[0]
 
 
 def choice_option(field: FormField, raw: str | None) -> str | None:
@@ -56,8 +56,11 @@ def derived_amounts(form: FormMap, values: dict[str, str]) -> dict[str, int | No
     return out
 
 
-def printed_values(form: FormMap, values: dict[str, str]) -> dict[str, str]:
-    """Field id -> the exact text to print, from the citizen-confirmed values."""
+def printed_values(form: FormMap, values: dict[str, str], lang: Lang | None = None) -> dict[str, str]:
+    """Field id -> the exact text to print, from the citizen-confirmed values.
+
+    ``lang`` picks the wording of choices on multilingual forms (e.g. ``Male`` / ``පුරුෂ``).
+    """
     by_id = {f.id: f for f in form.fields}
     derived = derived_amounts(form, values)
     out: dict[str, str] = {}
@@ -72,7 +75,7 @@ def printed_values(form: FormMap, values: dict[str, str]) -> dict[str, str]:
         elif field.type is FieldType.CHOICE:
             chosen = choice_option(field, raw)
             option = next(o for o in field.options or [] if o.value == chosen)
-            out[fid] = option.printed.get(_print_lang(field, form))
+            out[fid] = option.printed.get(_print_lang(field, form, lang))
         else:
             out[fid] = raw
     for fid, amount in derived.items():
