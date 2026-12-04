@@ -43,6 +43,8 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly kind: "network" | "rate_limited" | "not_found" | "unavailable" | "bad_input" | "server",
+    /** The service's own reason, e.g. "photo_reading_busy", when it gave one. */
+    public readonly detail?: string,
   ) {
     super(`api ${kind} (${status})`);
   }
@@ -82,7 +84,10 @@ async function request<T>(path: string, init?: RequestInit & { timeoutMs?: numbe
   }
   if (res.status === 429) throw new ApiError(429, "rate_limited");
   if (res.status === 404) throw new ApiError(404, "not_found");
-  if (res.status === 503) throw new ApiError(503, "unavailable");
+  if (res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+    throw new ApiError(503, "unavailable", typeof body?.detail === "string" ? body.detail : undefined);
+  }
   if (res.status === 413 || res.status === 415) throw new ApiError(res.status, "bad_input");
   if (!res.ok) throw new ApiError(res.status, "server");
   return (await res.json()) as T;
@@ -114,10 +119,10 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, res.status === 422 ? "bad_input" : "server");
     return res.blob();
   },
-  /** Sends one photo for reading. The server keeps nothing (response says imageRetained: false). */
-  extractProfile: (photo: Blob) => {
+  /** Sends 1–2 files of one document (NIC front and back, or a PDF). The server keeps nothing. */
+  extractProfile: (files: Blob[]) => {
     const body = new FormData();
-    body.append("photo", photo, "document");
+    files.forEach((f, i) => body.append("photo", f, `document-${i + 1}`));
     return request<ProfileExtractResponse>("/v1/uploads/profile-extract", { method: "POST", body, timeoutMs: 60_000 });
   },
   /** Never sends the citizen's position: distances are worked out on the device. */
