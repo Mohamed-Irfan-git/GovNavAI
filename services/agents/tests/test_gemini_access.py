@@ -24,6 +24,16 @@ def test_vertex_needs_the_flag_and_a_project() -> None:
     assert _settings(GEMINI_API_KEY="k").gemini_access.label == "api-key"
 
 
+def test_embeddings_can_use_a_closer_region() -> None:
+    s = _settings(
+        GOVNAV_GEMINI_VERTEX=True, GOOGLE_CLOUD_PROJECT="p", GOVNAV_VERTEX_EMBEDDING_LOCATION="asia-south1"
+    )
+    assert s.gemini_access.vertex_location == "global"  # generative models
+    assert s.gemini_access.for_embeddings().vertex_location == "asia-south1"
+    key_only = _settings(GEMINI_API_KEY="k", GOVNAV_VERTEX_EMBEDDING_LOCATION="asia-south1").gemini_access
+    assert key_only.for_embeddings() is key_only  # no region on the API-key path
+
+
 def test_clients_go_where_they_are_told(monkeypatch: pytest.MonkeyPatch) -> None:
     # ADK's environment may say Vertex AI; the API-key client must still be the Gemini API.
     monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "TRUE")

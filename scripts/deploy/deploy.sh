@@ -218,6 +218,8 @@ write_agents_env() {
     printf 'GOVNAV_LLM_MODE: %s\n' "$(yaml_quote "$LLM_MODE")"
     printf 'GOVNAV_GEMINI_VERTEX: %s\n' "$(yaml_quote "$GEMINI_VERTEX")"
     printf 'GOVNAV_VERTEX_LOCATION: %s\n' "$(yaml_quote "$VERTEX_LOCATION")"
+    # Embeddings are regional: next to Cloud Run they answer ~4x faster (D-037).
+    printf 'GOVNAV_VERTEX_EMBEDDING_LOCATION: %s\n' "$(yaml_quote "$REGION")"
     printf 'GOVNAV_KB_BACKEND: %s\n' "'local'"
     printf 'GOVNAV_CORS_ORIGINS: %s\n' "$(yaml_quote "$cors")"
     printf 'GOVNAV_RUNTIME_BACKEND: %s\n' "$(yaml_quote "$RUNTIME_BACKEND")"
