@@ -20,6 +20,7 @@ from govnav_agents.agents.deps import Deps
 from govnav_agents.api.officer import OfficerDep
 from govnav_agents.api.security import RateLimiter, client_key
 from govnav_agents.insights.store import WINDOWS, InsightsStore, Reporter
+from govnav_agents.runtime import FirestoreEventLog, firestore_client, uses_firestore
 from govnav_agents.schemas import AskRequest, AskResponse, InsightsSummary, VisitFeedback
 
 log = logging.getLogger(__name__)
@@ -28,7 +29,12 @@ router = APIRouter()
 
 def setup(state: Any, deps: Deps) -> None:
     """Called once at start-up to attach this feature's services to ``app.state``."""
-    state.insights = InsightsStore(paths.RUNTIME_DIR / "insights")
+    log_ = (
+        FirestoreEventLog(firestore_client(deps.settings.google_cloud_project), "runtime_insights_events")
+        if uses_firestore(deps.settings)
+        else None
+    )
+    state.insights = InsightsStore(paths.RUNTIME_DIR / "insights", log=log_)
     state.feedback_limiter = RateLimiter(rate_per_min=10, burst=5)
     # A coarse cap across all citizens: client_key() trusts X-Forwarded-For, so a
     # per-client limit alone can be dodged by changing that header on every request.
