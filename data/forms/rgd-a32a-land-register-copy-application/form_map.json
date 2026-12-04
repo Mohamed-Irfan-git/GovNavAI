@@ -1,0 +1,550 @@
+{
+  "id": "rgd-a32a-land-register-copy-application",
+  "code": "A32(A)",
+  "name": {
+    "en": "Application for copy of land registers",
+    "si": "ඉඩම් ලේඛන පිටපත් සඳහා ඉල්ලුම් පත්‍රය",
+    "ta": "காணிப்புத்தக பிரதிக்கான விண்ணப்பப்பத்திரம்"
+  },
+  "procedureIds": [
+    "land-deed-extract"
+  ],
+  "pdfPath": "data/forms/rgd-a32a-land-register-copy-application/official.pdf",
+  "pageCount": 3,
+  "pageSizes": [
+    {
+      "width": 622.08,
+      "height": 817.92
+    },
+    {
+      "width": 622.08,
+      "height": 816.0
+    },
+    {
+      "width": 624.0,
+      "height": 821.76
+    }
+  ],
+  "verifiedYear": 2016,
+  "language": [
+    "si",
+    "ta",
+    "en"
+  ],
+  "sources": [
+    {
+      "id": "rgd-a32a-form",
+      "title": "Form A32(A): Application for Copy of Land Registers - Registrar General's Department",
+      "url": "https://rgd.gov.lk/web/images/application_forms/land/Application_for_copy_of_land_registeres_2017-04-25.pdf",
+      "kind": "form",
+      "publisher": "Registrar General's Department",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "rgd-a32a-form",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "land-registry",
+      "number": null,
+      "label": {
+        "en": "Land registry the form goes to",
+        "si": "ඉල්ලුම් පත්‍රය යවන ඉඩම් රෙජිස්ට්‍රාර් කාර්යාලය",
+        "ta": "விண்ணப்பம் அனுப்பப்படும் காணிப் பதிவகம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.092,
+        "y": 0.564,
+        "w": 0.108,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "The registry where your land is registered, for example Ratnapura.",
+        "si": "ඔබේ ඉඩම ලියාපදිංචි කර ඇති කාර්යාලය, උදා: රත්නපුර.",
+        "ta": "உங்கள் காணி பதிவு செய்யப்பட்டுள்ள பதிவகம், உதா: இரத்தினபுரி."
+      },
+      "maxChars": 20,
+      "fontSize": 9
+    },
+    {
+      "id": "applicant-name",
+      "number": "01",
+      "label": {
+        "en": "Your full name (the applicant)",
+        "si": "ඉල්ලුම්කරුගේ නම",
+        "ta": "விண்ணப்பதாரரின் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.318,
+        "y": 0.663,
+        "w": 0.528,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 90,
+      "fontSize": 10.5
+    },
+    {
+      "id": "applicant-address",
+      "number": "02",
+      "label": {
+        "en": "Your address",
+        "si": "ඉල්ලුම්කරුගේ ලිපිනය",
+        "ta": "விண்ணப்பதாரரின் முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.326,
+        "y": 0.723,
+        "w": 0.518,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 110,
+      "fontSize": 10
+    },
+    {
+      "id": "nic",
+      "number": "03",
+      "label": {
+        "en": "NIC number",
+        "si": "හැඳුනුම්පත් අංකය",
+        "ta": "அடையாள அட்டை இலக்கம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.365,
+        "y": 0.782,
+        "w": 0.3,
+        "h": 0.017
+      },
+      "type": "nic",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "nic",
+      "maxChars": 12,
+      "fontSize": 10.5
+    },
+    {
+      "id": "land-district",
+      "number": "04",
+      "label": {
+        "en": "District where the land is",
+        "si": "ඉඩම පිහිටි දිස්ත්‍රික්කය",
+        "ta": "காணி அமைந்துள்ள மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.366,
+        "y": 0.842,
+        "w": 0.478,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "For example Ratnapura.",
+        "si": "උදා: රත්නපුර.",
+        "ta": "உதா: இரத்தினபுரி."
+      },
+      "maxChars": 40,
+      "fontSize": 10.5
+    },
+    {
+      "id": "land-village",
+      "number": "05",
+      "label": {
+        "en": "Village where the land is",
+        "si": "ඉඩම පිහිටි ගම",
+        "ta": "காணி அமைந்துள்ள கிராமம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.37,
+        "y": 0.9,
+        "w": 0.474,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "maxChars": 50,
+      "fontSize": 10.5
+    },
+    {
+      "id": "land-name",
+      "number": "06",
+      "label": {
+        "en": "Name of the land",
+        "si": "ඉඩමේ නම",
+        "ta": "காணியின் பெயர்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.326,
+        "y": 0.106,
+        "w": 0.55,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "As written on your deed, for example Delgahawatta.",
+        "si": "ඔප්පුවේ ඇති පරිදි, උදා: දෙල්ගහවත්ත.",
+        "ta": "உறுதியில் உள்ளபடி, உதா: தெல்கஹவத்த."
+      },
+      "maxChars": 60,
+      "fontSize": 10.5
+    },
+    {
+      "id": "extent",
+      "number": "07",
+      "label": {
+        "en": "Extent",
+        "si": "ප්‍රමාණය",
+        "ta": "விஸ்தீரணம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.284,
+        "y": 0.167,
+        "w": 0.6,
+        "h": 0.017
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "As written on your deed, for example A0 R2 P10 (2 roods 10 perches).",
+        "si": "ඔප්පුවේ ඇති පරිදි, උදා: අ0 රූ2 ප10 (රූඩ් 2 පර්චස් 10).",
+        "ta": "உறுதியில் உள்ளபடி, உதா: A0 R2 P10 (2 றூட் 10 பேர்ச்)."
+      },
+      "maxChars": 50,
+      "fontSize": 10.5
+    },
+    {
+      "id": "reason",
+      "number": "08",
+      "label": {
+        "en": "Why you need the extract",
+        "si": "පත්‍රය අවශ්‍ය වීමට හේතුව",
+        "ta": "சாறு தேவைப்படும் காரணம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.49,
+        "y": 0.316,
+        "w": 0.41,
+        "h": 0.017
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "fontSize": 10,
+      "options": [
+        {
+          "value": "owner",
+          "label": {
+            "en": "I own the land",
+            "si": "මම ඉඩමේ අයිතිකරු",
+            "ta": "நான் காணியின் உரிமையாளர்"
+          },
+          "print": {
+            "en": "Owner of property",
+            "si": "දේපළේ අයිතිකරු",
+            "ta": "ஆதனத்தின் உரிமையாளர்"
+          }
+        },
+        {
+          "value": "agent",
+          "label": {
+            "en": "I am applying for the owner (attach a letter of authority)",
+            "si": "මම අයිතිකරු වෙනුවෙන් ඉල්ලුම් කරමි (බලය පැවරෙන ලිපියක් අමුණන්න)",
+            "ta": "உரிமையாளர் சார்பில் விண்ணப்பிக்கிறேன் (அதிகாரக் கடிதத்தை இணைக்கவும்)"
+          },
+          "print": {
+            "en": "Agent - letter of authority attached",
+            "si": "නියෝජිත - බලය පැවරෙන ලිපිය අමුණා ඇත",
+            "ta": "பிரதிநிதி - அதிகாரக் கடிதம் இணைக்கப்பட்டுள்ளது"
+          }
+        },
+        {
+          "value": "court",
+          "label": {
+            "en": "For a court case",
+            "si": "නඩුවක් සඳහා",
+            "ta": "வழக்கிற்காக"
+          },
+          "print": {
+            "en": "Regarding a court case",
+            "si": "නඩුවක් සඳහා",
+            "ta": "வழக்கிற்காக"
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-number",
+      "number": "08",
+      "label": {
+        "en": "Court case number, if it is for a court case",
+        "si": "නඩු අංකය (නඩුවක් සඳහා නම්)",
+        "ta": "வழக்கு இலக்கம் (வழக்கிற்காக என்றால்)"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.548,
+        "y": 0.229,
+        "w": 0.072,
+        "h": 0.013
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 16,
+      "fontSize": 8.5
+    },
+    {
+      "id": "extract1-division",
+      "number": "09",
+      "label": {
+        "en": "Extract 1: Division",
+        "si": "පත්‍රය 1: කොට්ඨාසය",
+        "ta": "சாறு 1: பிரிவு"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.261,
+        "y": 0.425,
+        "w": 0.106,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "From your deed or an old extract. If you don't know them, search the registers first with Form A33(A).",
+        "si": "ඔබේ ඔප්පුවෙන් හෝ පැරණි උපුටනයකින්. නොදන්නේ නම්, මුලින් A33(අ) ආකෘතියෙන් ලේඛන සොයා බලන්න.",
+        "ta": "உங்கள் உறுதியிலிருந்து அல்லது பழைய சாற்றிலிருந்து. தெரியாவிட்டால், முதலில் A33(அ) படிவம் மூலம் பதிவேடுகளைத் தேடுங்கள்."
+      },
+      "maxChars": 24,
+      "fontSize": 9
+    },
+    {
+      "id": "extract1-volume",
+      "number": "09",
+      "label": {
+        "en": "Extract 1: Volume",
+        "si": "පත්‍රය 1: වෙළුම",
+        "ta": "சாறு 1: புத்தகம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.261,
+        "y": 0.48,
+        "w": 0.106,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "From your deed or an old extract. If you don't know them, search the registers first with Form A33(A).",
+        "si": "ඔබේ ඔප්පුවෙන් හෝ පැරණි උපුටනයකින්. නොදන්නේ නම්, මුලින් A33(අ) ආකෘතියෙන් ලේඛන සොයා බලන්න.",
+        "ta": "உங்கள் உறுதியிலிருந்து அல்லது பழைய சாற்றிலிருந்து. தெரியாவிட்டால், முதலில் A33(அ) படிவம் மூலம் பதிவேடுகளைத் தேடுங்கள்."
+      },
+      "maxChars": 24,
+      "fontSize": 9
+    },
+    {
+      "id": "extract1-folio",
+      "number": "09",
+      "label": {
+        "en": "Extract 1: Folio",
+        "si": "පත්‍රය 1: පත්‍ර අංකය",
+        "ta": "சாறு 1: பக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.261,
+        "y": 0.536,
+        "w": 0.106,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "From your deed or an old extract. If you don't know them, search the registers first with Form A33(A).",
+        "si": "ඔබේ ඔප්පුවෙන් හෝ පැරණි උපුටනයකින්. නොදන්නේ නම්, මුලින් A33(අ) ආකෘතියෙන් ලේඛන සොයා බලන්න.",
+        "ta": "உங்கள் உறுதியிலிருந்து அல்லது பழைய சாற்றிலிருந்து. தெரியாவிட்டால், முதலில் A33(அ) படிவம் மூலம் பதிவேடுகளைத் தேடுங்கள்."
+      },
+      "maxChars": 24,
+      "fontSize": 9
+    },
+    {
+      "id": "extract2-division",
+      "number": "09",
+      "label": {
+        "en": "Extract 2: Division",
+        "si": "පත්‍රය 2: කොට්ඨාසය",
+        "ta": "சாறு 2: பிரிவு"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.376,
+        "y": 0.425,
+        "w": 0.068,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 24,
+      "fontSize": 8
+    },
+    {
+      "id": "extract2-volume",
+      "number": "09",
+      "label": {
+        "en": "Extract 2: Volume",
+        "si": "පත්‍රය 2: වෙළුම",
+        "ta": "சாறு 2: புத்தகம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.376,
+        "y": 0.48,
+        "w": 0.068,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 24,
+      "fontSize": 8
+    },
+    {
+      "id": "extract2-folio",
+      "number": "09",
+      "label": {
+        "en": "Extract 2: Folio",
+        "si": "පත්‍රය 2: පත්‍ර අංකය",
+        "ta": "சாறு 2: பக்கம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.376,
+        "y": 0.536,
+        "w": 0.068,
+        "h": 0.046
+      },
+      "type": "multiline",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "maxChars": 24,
+      "fontSize": 8
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "ඉල්ලුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.742,
+        "y": 0.81,
+        "w": 0.15,
+        "h": 0.017
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign here when you hand in the form.",
+        "si": "පෝරමය භාර දෙන විට මෙහි අත්සන් කරන්න.",
+        "ta": "படிவத்தைக் கொடுக்கும்போது இங்கே கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "දිනය",
+        "ta": "திகதி"
+      },
+      "page": 1,
+      "bbox": {
+        "x": 0.21,
+        "y": 0.902,
+        "w": 0.13,
+        "h": 0.017
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10
+    },
+    {
+      "id": "office-use",
+      "number": null,
+      "label": {
+        "en": "For office use only",
+        "si": "කාර්යාල ප්‍රයෝජනය සඳහා පමණි",
+        "ta": "அலுவலக உபயோகத்திற்கு மட்டும்"
+      },
+      "page": 2,
+      "bbox": {
+        "x": 0.08,
+        "y": 0.08,
+        "w": 0.84,
+        "h": 0.62
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}
