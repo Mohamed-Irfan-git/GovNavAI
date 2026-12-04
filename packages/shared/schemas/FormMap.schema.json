@@ -69,6 +69,18 @@
           "default": null,
           "description": "Money per this period x factor = per year",
           "title": "Annualfactor"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "This answer's tick box on the form; a tick is drawn there instead of text"
         }
       },
       "required": [
@@ -273,6 +285,29 @@
           "default": null,
           "description": "Derived: total of these MONEY fields",
           "title": "Sumof"
+        },
+        "cells": {
+          "anyOf": [
+            {
+              "maximum": 80,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Letter boxes per row: printed one letter or digit per box",
+          "title": "Cells"
+        },
+        "cellRows": {
+          "default": 1,
+          "description": "Rows of letter boxes in the bbox",
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Cellrows",
+          "type": "integer"
         }
       },
       "required": [

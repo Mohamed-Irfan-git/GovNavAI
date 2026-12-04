@@ -376,6 +376,9 @@ class FieldOption(StrictModel):
     annual_factor: int | None = Field(
         default=None, alias="annualFactor", gt=0, description="Money per this period x factor = per year"
     )
+    bbox: BBox | None = Field(
+        default=None, description="This answer's tick box on the form; a tick is drawn there instead of text"
+    )
 
 
 class FormField(StrictModel):
@@ -397,6 +400,12 @@ class FormField(StrictModel):
     copy_of: str | None = Field(default=None, alias="copyOf", description="Derived: same amount as that")
     sum_of: list[str] | None = Field(
         default=None, alias="sumOf", min_length=2, description="Derived: total of these MONEY fields"
+    )
+    cells: int | None = Field(
+        default=None, ge=1, le=80, description="Letter boxes per row: printed one letter or digit per box"
+    )
+    cell_rows: int = Field(
+        default=1, alias="cellRows", ge=1, le=6, description="Rows of letter boxes in the bbox"
     )
 
     @property
@@ -433,6 +442,12 @@ class FormMap(StrictModel):
                 raise ValueError(f"field {f.id} on page {f.page} but form has {self.page_count} pages")
             if f.type is FieldType.CHOICE and not f.options:
                 raise ValueError(f"choice field {f.id} needs options")
+            open_answers = [o for o in f.options or [] if o.bbox is None]
+            if len(open_answers) > 1 and len(open_answers) < len(f.options or []):
+                # One answer may tick nothing (e.g. "first card" on the NIC form's duplicate reasons).
+                raise ValueError(f"choice field {f.id}: at most one answer without a tick box")
+            if f.cells and f.type in (FieldType.MULTILINE, FieldType.SIGNATURE, FieldType.CHECKBOX):
+                raise ValueError(f"field {f.id}: letter boxes only suit single values, not {f.type.value}")
             for src in ([f.copy_of] if f.copy_of else []) + (f.sum_of or []):
                 if src not in ids or src == f.id:
                     raise ValueError(f"field {f.id} derives from unknown field {src!r}")

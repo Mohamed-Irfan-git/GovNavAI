@@ -2,8 +2,9 @@
 
 Money is typed as digits and printed with thousands separators ("35,000"), with the field's
 ``prefix`` if the form has no "Rs" printed there. A choice prints its option's ``print`` text
-in the form's script. Derived fields (``copyOf`` / ``sumOf``) are always recomputed here from
-the citizen's own amounts, so the printed form can never disagree with itself.
+in the form's script, or ticks the option's own box when the form has one per answer.
+Derived fields (``copyOf`` / ``sumOf``) are always recomputed here from the citizen's own
+amounts, so the printed form can never disagree with itself.
 """
 
 from __future__ import annotations
@@ -75,7 +76,12 @@ def printed_values(form: FormMap, values: dict[str, str], lang: Lang | None = No
         elif field.type is FieldType.CHOICE:
             chosen = choice_option(field, raw)
             option = next(o for o in field.options or [] if o.value == chosen)
-            out[fid] = option.printed.get(_print_lang(field, form, lang))
+            if any(o.bbox for o in field.options or []):
+                # Tick boxes: pass the answer on by value and the renderer ticks its box;
+                # an answer without a box (e.g. "first card") ticks nothing.
+                out[fid] = option.value if option.bbox else ""
+            else:
+                out[fid] = option.printed.get(_print_lang(field, form, lang))
         else:
             out[fid] = raw
     for fid, amount in derived.items():
