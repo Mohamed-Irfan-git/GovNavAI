@@ -122,7 +122,9 @@ def plan_fill(
             # copyOf / sumOf: computed from the citizen's own amounts after this loop.
             status = FillStatus.INPUT
         elif f.type is FieldType.CHOICE:
-            value, source, status = choice_option(f, inputs.get(f.id)), "citizen", FillStatus.AUTO
+            # Preselect from the profile (e.g. sex, civil status) until the citizen picks.
+            preset = inputs.get(f.id) or _profile_choice(f.profile_key, profile)
+            value, source, status = choice_option(f, preset), "citizen", FillStatus.AUTO
         elif f.fill_mode is FillMode.INPUT:
             typed = (inputs.get(f.id) or "").strip()
             if f.type is FieldType.MONEY:
@@ -252,6 +254,14 @@ _ATTRS = {
 
 def _attr(key: ProfileKey) -> str:
     return _ATTRS.get(key, key.value)
+
+
+def _profile_choice(key: ProfileKey | None, p: Profile) -> str | None:
+    """A profile value as a choice answer ("female", "married"), if the field names one."""
+    if key is None:
+        return None
+    raw = getattr(p, _attr(key), None)
+    return str(raw).strip().lower() if raw else None
 
 
 def _confirm_key(key: ProfileKey) -> str:
