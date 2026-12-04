@@ -19,7 +19,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from govnav_agents.kb.repository import LocalKnowledgeBase
-from govnav_agents.runtime import JsonDocStore
+from govnav_agents.runtime import DocStore
 from govnav_agents.schemas import Office, QueueStatus
 
 log = logging.getLogger(__name__)
@@ -68,7 +68,7 @@ class QueueBook:
     "busy" as normal without knowing about this module.
     """
 
-    def __init__(self, kb: LocalKnowledgeBase, store: JsonDocStore, clock: Clock = utcnow) -> None:
+    def __init__(self, kb: LocalKnowledgeBase, store: DocStore, clock: Clock = utcnow) -> None:
         self.kb = kb
         self.store = store
         self.clock = clock
@@ -80,16 +80,15 @@ class QueueBook:
         This runs during service start-up, so a truncated or hand-edited file must be
         skipped (and logged) rather than abort the whole service.
         """
-        folder = self.store.folder
         try:
-            names = sorted(p.stem for p in folder.glob("*.json")) if folder.is_dir() else []
-        except OSError:
-            log.warning("skipping unreadable queue status records")
+            names = self.store.ids()
+        except Exception:  # an unreachable store must not stop the service starting
+            log.warning("skipping unreadable queue status records", exc_info=True)
             return
         for name in names:
             try:
                 yield self.store.get(name)
-            except (ValueError, OSError):  # JSONDecodeError and UnicodeDecodeError are ValueErrors
+            except Exception:  # bad JSON, unreadable file or a Firestore error
                 log.warning("skipping an unreadable queue status record")
 
     def load(self) -> int:

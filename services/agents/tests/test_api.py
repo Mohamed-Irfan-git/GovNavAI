@@ -22,6 +22,8 @@ def test_health(client: TestClient) -> None:
     assert body["mode"] == "offline"
     assert body["procedures"] == 2
     assert r.headers["x-content-type-options"] == "nosniff"
+    assert body["gemini"] == "none"
+    assert client.get("/v1/health").json() == body  # the path Cloud Run does not reserve
 
 
 def test_ask_answer_shape(client: TestClient) -> None:

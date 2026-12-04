@@ -159,11 +159,14 @@ def transcription_config(model_id: str) -> types.GenerateContentConfig:
 
     Thinking tokens count toward ``max_output_tokens`` on thinking models, and writing
     down what was said needs no reasoning, so thinking is turned as low as the model
-    allows: ``thinking_budget=0`` on Gemini 2.x, the ``MINIMAL`` level on Gemini 3+."""
+    allows: ``thinking_budget=0`` on Gemini 2.x, ``MINIMAL`` on Gemini 3+ Flash-Lite, and
+    ``LOW`` on Gemini 3+ Flash, which rejects ``MINIMAL`` (checked on 2026-12-04)."""
     if model_id.startswith("gemini-2"):
         thinking = types.ThinkingConfig(thinking_budget=0)
-    else:
+    elif "lite" in model_id:
         thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL)
+    else:
+        thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
     return types.GenerateContentConfig(
         temperature=0.0,
         max_output_tokens=TRANSCRIBE_MAX_OUTPUT_TOKENS,

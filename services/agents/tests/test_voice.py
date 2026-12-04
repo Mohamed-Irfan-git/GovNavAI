@@ -304,7 +304,10 @@ def test_transcription_config_keeps_thinking_out_of_the_output_budget() -> None:
     gemini3 = transcription_config("gemini-3.8-flash")
     assert gemini3.max_output_tokens == TRANSCRIBE_MAX_OUTPUT_TOKENS >= 2048
     assert gemini3.thinking_config is not None
-    assert gemini3.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
+    # Gemini 3+ Flash rejects MINIMAL (400), so it gets LOW; Flash-Lite accepts MINIMAL.
+    assert gemini3.thinking_config.thinking_level == types.ThinkingLevel.LOW
+    lite = transcription_config("gemini-3.5-flash-lite").thinking_config
+    assert lite is not None and lite.thinking_level == types.ThinkingLevel.MINIMAL
     assert gemini3.response_schema is for_gemini(ClipTranscript) and gemini3.temperature == 0.0
     gemini2 = transcription_config("gemini-2.5-flash")
     assert gemini2.thinking_config is not None and gemini2.thinking_config.thinking_budget == 0

@@ -17,7 +17,7 @@ from govnav_agents.agents.deps import Deps
 from govnav_agents.api.officer import OfficerDep
 from govnav_agents.offices.places import PlacesClient
 from govnav_agents.offices.queue import QueueBook
-from govnav_agents.runtime import JsonDocStore
+from govnav_agents.runtime import doc_store
 from govnav_agents.schemas import Lang, Office, OfficeType, QueueUpdate
 
 router = APIRouter()
@@ -27,7 +27,7 @@ OfficeId = Annotated[str, Path(max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)
 
 def setup(state: Any, deps: Deps) -> None:
     """Called once at start-up to attach this feature's services to ``app.state``."""
-    book = QueueBook(deps.kb, JsonDocStore(paths.RUNTIME_DIR / "queue"))
+    book = QueueBook(deps.kb, doc_store(deps.settings, "queue", paths.RUNTIME_DIR))
     book.load()
     state.queue_book = book
     state.places = PlacesClient(deps.settings.google_maps_api_key)

@@ -10,7 +10,7 @@ there is one.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from google import genai
 from google.genai import types
@@ -21,6 +21,10 @@ class GeminiAccess:
     api_key: str | None = None
     vertex_project: str | None = None
     vertex_location: str = "global"
+    embedding_location: str | None = None
+    """Vertex AI region for embeddings: the newest generative models are served from
+    ``global`` only, but ``gemini-embedding-001`` is regional, and the region next to Cloud
+    Run answers in ~0.4 s instead of ~1.8 s with identical vectors (D-037)."""
 
     @property
     def vertex(self) -> bool:
@@ -43,6 +47,11 @@ class GeminiAccess:
                 http_options=http_options,
             )
         return self.key_client(http_options)
+
+    def for_embeddings(self) -> GeminiAccess:
+        if not (self.vertex and self.embedding_location):
+            return self
+        return replace(self, vertex_location=self.embedding_location)
 
     def key_client(self, http_options: types.HttpOptions | None = None) -> genai.Client:
         """The Gemini API (AI Studio) client, even when Vertex AI serves everything else."""

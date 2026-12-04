@@ -41,6 +41,7 @@ from govnav_agents.profile.extract import (
     PhotoReadingUnavailableError,
     extract_profile,
 )
+from govnav_agents.safety import prompt_shield
 from govnav_agents.schemas import (
     AskRequest,
     AskResponse,
@@ -89,7 +90,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         d = deps or build_deps(settings)
         app.state.deps = d
-        app.state.ask = AskService(d)
+        app.state.shield = prompt_shield(d.settings)
+        app.state.ask = AskService(d, app.state.shield)
         app.state.ask_limiter = RateLimiter(rate_per_min=20, burst=8)
         app.state.upload_limiter = RateLimiter(rate_per_min=6, burst=3)
         app.state.form_agent = FormFillAgent(d.mode)
@@ -135,7 +137,10 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     for feature in FEATURES:
         app.include_router(feature.router)
 
+    # Cloud Run's front end reserves paths ending in "z", so /healthz only answers locally
+    # and in Docker; /v1/health is the same check on a run.app URL.
     @app.get("/healthz")
+    @app.get("/v1/health")
     async def healthz(d: DepsDep) -> dict[str, Any]:
         return {
             "ok": True,
@@ -144,6 +149,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             "procedures": len(d.kb.procedures()),
             "offices": len(d.kb.offices()),
             "embedder": d.retriever.embedder.model_id,
+            "gemini": d.gemini.label,
         }
 
     @app.post("/v1/ask", response_model=AskResponse, response_model_by_alias=True)

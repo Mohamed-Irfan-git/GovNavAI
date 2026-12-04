@@ -264,7 +264,7 @@ async def write_letter(
 def gemini_letter_writer(access: GeminiAccess | str, model_id: str) -> LetterWriter:
     from google.genai import types
 
-    from govnav_agents.llm.adk import RETRY
+    from govnav_agents.llm.adk import RETRY, thinking_config
 
     client = gemini_client(access, types.HttpOptions(retry_options=RETRY, timeout=20_000))
 
@@ -276,6 +276,7 @@ def gemini_letter_writer(access: GeminiAccess | str, model_id: str) -> LetterWri
                 temperature=0.3,
                 response_mime_type="application/json",
                 response_schema=for_gemini(LetterDraft),
+                thinking_config=thinking_config(),
             ),
         )
         return LetterDraft.model_validate_json(resp.text or "{}")

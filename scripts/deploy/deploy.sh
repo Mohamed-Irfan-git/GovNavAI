@@ -26,6 +26,11 @@
 #   GOVNAV_GEMINI_VERTEX       1 = Gemini through Vertex AI as the service account,
 #                              billed to the project; 0 = Gemini API key only   [1]
 #   GOVNAV_VERTEX_LOCATION     Vertex AI location for Gemini models             [global]
+#   GOVNAV_RUNTIME_BACKEND     firestore | local: where queue status, drafts and
+#                              insights events are kept                      [firestore]
+#   GOVNAV_MODEL_ARMOR_TEMPLATE  Model Armor template screening citizen messages;
+#                              created if missing; empty = no screening [govnav-citizen-input]
+#   GOVNAV_MODEL_ARMOR_LOCATION  Model Armor region                           [REGION]
 #   GOVNAV_OFFICER_EMAILS      comma-separated Google accounts allowed in /officer
 #   FIREBASE_PROJECT_ID        Firebase project for officer sign-in          [PROJECT_ID]
 #   NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_APP_ID,
@@ -65,6 +70,9 @@ WEB_MAX_INSTANCES="${WEB_MAX_INSTANCES:-3}"
 LLM_MODE="${GOVNAV_LLM_MODE:-auto}"
 GEMINI_VERTEX="${GOVNAV_GEMINI_VERTEX:-1}"
 VERTEX_LOCATION="${GOVNAV_VERTEX_LOCATION:-global}"
+RUNTIME_BACKEND="${GOVNAV_RUNTIME_BACKEND:-firestore}"
+MODEL_ARMOR_TEMPLATE="${GOVNAV_MODEL_ARMOR_TEMPLATE-govnav-citizen-input}"
+MODEL_ARMOR_LOCATION="${GOVNAV_MODEL_ARMOR_LOCATION:-$REGION}"
 OFFICER_EMAILS="${GOVNAV_OFFICER_EMAILS:-}"
 FIREBASE_PROJECT="${FIREBASE_PROJECT_ID:-$PROJECT_ID}"
 FIREBASE_API_KEY="${NEXT_PUBLIC_FIREBASE_API_KEY:-}"
@@ -210,8 +218,13 @@ write_agents_env() {
     printf 'GOVNAV_LLM_MODE: %s\n' "$(yaml_quote "$LLM_MODE")"
     printf 'GOVNAV_GEMINI_VERTEX: %s\n' "$(yaml_quote "$GEMINI_VERTEX")"
     printf 'GOVNAV_VERTEX_LOCATION: %s\n' "$(yaml_quote "$VERTEX_LOCATION")"
+    # Embeddings are regional: next to Cloud Run they answer ~4x faster (D-037).
+    printf 'GOVNAV_VERTEX_EMBEDDING_LOCATION: %s\n' "$(yaml_quote "$REGION")"
     printf 'GOVNAV_KB_BACKEND: %s\n' "'local'"
     printf 'GOVNAV_CORS_ORIGINS: %s\n' "$(yaml_quote "$cors")"
+    printf 'GOVNAV_RUNTIME_BACKEND: %s\n' "$(yaml_quote "$RUNTIME_BACKEND")"
+    printf 'GOVNAV_MODEL_ARMOR_TEMPLATE: %s\n' "$(yaml_quote "$MODEL_ARMOR_TEMPLATE")"
+    printf 'GOVNAV_MODEL_ARMOR_LOCATION: %s\n' "$(yaml_quote "$MODEL_ARMOR_LOCATION")"
     printf 'GOVNAV_RUNTIME_DIR: %s\n' "'/tmp/govnav-runtime'"
     printf 'GOVNAV_INDEX_DIR: %s\n' "'/tmp/govnav-index'"
     printf 'GOOGLE_CLOUD_PROJECT: %s\n' "$(yaml_quote "$PROJECT_ID")"
@@ -240,6 +253,7 @@ log "Enabling APIs"
 gc services enable \
   run.googleapis.com \
   aiplatform.googleapis.com \
+  modelarmor.googleapis.com \
   artifactregistry.googleapis.com \
   cloudbuild.googleapis.com \
   secretmanager.googleapis.com \
@@ -287,6 +301,28 @@ if [[ "$GEMINI_VERTEX" == "1" ]]; then
   gc projects add-iam-policy-binding "$PROJECT_ID" \
     --member="serviceAccount:${AGENTS_SA}" --role=roles/aiplatform.user --condition=None >/dev/null
   info "${AGENTS_SA_NAME}: roles/aiplatform.user (Gemini on Vertex AI, ${VERTEX_LOCATION})"
+fi
+
+if [[ -n "$MODEL_ARMOR_TEMPLATE" ]]; then
+  # Model Armor screens citizen messages before Gemini sees them (D-036). Sensitive-data
+  # filters stay off: citizens legitimately type NIC numbers and addresses. The malicious
+  # URI filter is not offered in asia-south1.
+  log "Model Armor template ${MODEL_ARMOR_TEMPLATE} (${MODEL_ARMOR_LOCATION})"
+  ma_url="https://modelarmor.${MODEL_ARMOR_LOCATION}.rep.googleapis.com/v1/projects/${PROJECT_ID}/locations/${MODEL_ARMOR_LOCATION}/templates"
+  ma_token="$(gcloud auth print-access-token)"
+  if curl -fsS -o /dev/null -H "Authorization: Bearer ${ma_token}" "${ma_url}/${MODEL_ARMOR_TEMPLATE}" 2>/dev/null; then
+    info "exists"
+  else
+    rai() { printf '{"filterType":"%s","confidenceLevel":"MEDIUM_AND_ABOVE"}' "$1"; }
+    ma_body="{\"filterConfig\":{\"raiSettings\":{\"raiFilters\":[$(rai HATE_SPEECH),$(rai HARASSMENT),$(rai SEXUALLY_EXPLICIT),$(rai DANGEROUS)]},\"piAndJailbreakFilterSettings\":{\"filterEnforcement\":\"ENABLED\",\"confidenceLevel\":\"MEDIUM_AND_ABOVE\"}}}"
+    curl -fsS -o /dev/null -X POST -H "Authorization: Bearer ${ma_token}" -H "content-type: application/json" \
+      "${ma_url}?templateId=${MODEL_ARMOR_TEMPLATE}" -d "$ma_body" || die "could not create the Model Armor template"
+    info "created"
+  fi
+  unset ma_token
+  gc projects add-iam-policy-binding "$PROJECT_ID" \
+    --member="serviceAccount:${AGENTS_SA}" --role=roles/modelarmor.user --condition=None >/dev/null
+  info "${AGENTS_SA_NAME}: roles/modelarmor.user"
 fi
 
 if [[ "$BUILD_WITH" == "cloudbuild" && "$GRANT_BUILD_ROLES" == "1" ]]; then
@@ -404,10 +440,10 @@ fi
 # ---------------------------------------------------------------------------
 log "Smoke test"
 if command -v curl >/dev/null; then
-  if curl -fsS --max-time 60 "${AGENTS_URL}/healthz" >&2; then
+  if curl -fsS --max-time 60 "${AGENTS_URL}/v1/health" >&2; then
     printf '\n' >&2
   else
-    info "agent /healthz failed (see Cloud Run logs)"
+    info "agent /v1/health failed (see Cloud Run logs)"
   fi
   curl -fsS -o /dev/null --max-time 60 -w "    web / -> HTTP %{http_code}\n" "${WEB_URL}/" >&2 || info "web / failed (see Cloud Run logs)"
 fi

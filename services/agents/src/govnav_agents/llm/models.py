@@ -37,6 +37,11 @@ class ModelConfig:
 
     Defaults to the Flash model: the dedicated ``gemini-3.5-transcribe`` model does not
     list Sinhala or Tamil yet, while Flash audio understanding handles all three."""
+    thinking: str
+    """Thinking level for fast, citizen-facing calls (agents, letters, transcription).
+
+    ``low`` takes a Flash answer from ~5 s to ~2 s with the same grounded result (D-037);
+    an empty value keeps each model's own default."""
 
 
 def _env(name: str, default: str) -> str:
@@ -62,4 +67,5 @@ MODELS = ModelConfig(
     live=_env("GOVNAV_MODEL_LIVE", "gemini-3.8-live"),
     tts=_env("GOVNAV_MODEL_TTS", "gemini-3.8-flash-tts"),
     transcribe=_env("GOVNAV_MODEL_TRANSCRIBE", _FLASH),
+    thinking=_env("GOVNAV_GEMINI_THINKING", "low"),
 )

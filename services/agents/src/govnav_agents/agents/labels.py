@@ -40,6 +40,21 @@ DECLINE_TEXT = LocalizedText(
     ),
 )
 
+UNSAFE_TEXT = LocalizedText(
+    en=(
+        "I can't help with that message. GovNavAI only answers questions about Sri Lankan "
+        "government services. For other help, call the Government Information Center on 1919."
+    ),
+    si=(
+        "මට එම පණිවිඩයට උදව් කළ නොහැක. GovNavAI පිළිතුරු දෙන්නේ ශ්‍රී ලංකා රජයේ සේවා පිළිබඳ "
+        "ප්‍රශ්නවලට පමණි. වෙනත් උදව් සඳහා රජයේ තොරතුරු මධ්‍යස්ථානයට 1919 අමතන්න."
+    ),
+    ta=(
+        "அந்தச் செய்திக்கு என்னால் உதவ முடியாது. GovNavAI இலங்கை அரசாங்க சேவைகள் பற்றிய "
+        "கேள்விகளுக்கு மட்டுமே பதிலளிக்கும். வேறு உதவிக்கு அரசாங்க தகவல் நிலையத்தை 1919 இல் அழையுங்கள்."
+    ),
+)
+
 GREETING_TEXT = LocalizedText(
     en="Hello! Tell me what you need from the government, for example an income certificate, and I'll tell you the office, fee, documents and form.",
     si="ආයුබෝවන්! රජයෙන් ඔබට අවශ්‍ය දේ කියන්න. උදාහරණයක් ලෙස ආදායම් සහතිකයක්. මම කාර්යාලය, ගාස්තුව, ලේඛන සහ පෝරමය කියන්නම්.",

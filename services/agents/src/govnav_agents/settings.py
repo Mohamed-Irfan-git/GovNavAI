@@ -34,12 +34,21 @@ class Settings(BaseSettings):
     gemini_vertex: bool = Field(default=False, alias="GOVNAV_GEMINI_VERTEX")
     """Reach Gemini through Vertex AI on GOOGLE_CLOUD_PROJECT (service account or ADC) (D-034)."""
     vertex_location: str = Field(default="global", alias="GOVNAV_VERTEX_LOCATION")
+    vertex_embedding_location: str | None = Field(default=None, alias="GOVNAV_VERTEX_EMBEDDING_LOCATION")
+    model_armor_template: str | None = Field(default=None, alias="GOVNAV_MODEL_ARMOR_TEMPLATE")
+    """Model Armor template id (or full name) that screens citizen messages; unset = off (D-036)."""
+    model_armor_location: str = Field(default="asia-south1", alias="GOVNAV_MODEL_ARMOR_LOCATION")
+    runtime_backend: Literal["local", "firestore"] = Field(default="local", alias="GOVNAV_RUNTIME_BACKEND")
+    """Queue status, drafts and insights events: files under RUNTIME_DIR, or Firestore (D-035)."""
 
     @property
     def gemini_access(self) -> GeminiAccess:
         project = self.google_cloud_project if self.gemini_vertex else None
         return GeminiAccess(
-            api_key=self.gemini_api_key, vertex_project=project, vertex_location=self.vertex_location
+            api_key=self.gemini_api_key,
+            vertex_project=project,
+            vertex_location=self.vertex_location,
+            embedding_location=self.vertex_embedding_location,
         )
 
     @property
