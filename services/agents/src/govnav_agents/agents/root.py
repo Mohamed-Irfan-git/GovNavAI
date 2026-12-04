@@ -68,6 +68,7 @@ from govnav_agents.agents.offline_handlers import (
     offline_office,
     offline_route,
 )
+from govnav_agents.llm.adk import gemini_model, generation_config
 from govnav_agents.llm.models import MODELS
 from govnav_agents.llm.offline import Handler, OfflineLlm, ToolHandler
 from govnav_agents.llm.schema import for_gemini
@@ -113,16 +114,20 @@ S_TRACE = "turn:trace"
 S_META = "turn:meta"
 
 
+def _config(deps: Deps, temperature: float) -> types.GenerateContentConfig:
+    return generation_config(temperature, deps.settings.gemini_timeout_s)
+
+
 def _model(deps: Deps, model_id: str, handler: Handler) -> str | BaseLlm:
     if deps.mode == "gemini":
-        return model_id
+        return gemini_model(model_id)
     return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'handler')}", handler=handler)
 
 
 def _tool_model(deps: Deps, model_id: str, handler: ToolHandler) -> str | BaseLlm:
     """Like :func:`_model`, for an agent with tools (offline: ADK's real tool loop)."""
     if deps.mode == "gemini":
-        return model_id
+        return gemini_model(model_id)
     return OfflineLlm(model=f"offline-{getattr(handler, '__name__', 'tools')}", tool_handler=handler)
 
 
@@ -161,7 +166,7 @@ def build_router_agent(deps: Deps) -> LlmAgent:
         instruction=_router_instruction,
         output_schema=for_gemini(RouteDecision),
         output_key=S_ROUTE,
-        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        generate_content_config=_config(deps, 0.0),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -176,7 +181,7 @@ def build_info_agent(deps: Deps) -> LlmAgent:
         include_contents="none",  # sees only the record + question, never other turns
         output_schema=for_gemini(InfoAnswer),
         output_key=S_INFO,
-        generate_content_config=types.GenerateContentConfig(temperature=0.3),
+        generate_content_config=_config(deps, 0.3),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -191,7 +196,7 @@ def build_checklist_agent(deps: Deps) -> LlmAgent:
         include_contents="none",
         output_schema=for_gemini(ChecklistTips),
         output_key=S_TIPS,
-        generate_content_config=types.GenerateContentConfig(temperature=0.2),
+        generate_content_config=_config(deps, 0.2),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )
@@ -208,7 +213,7 @@ def build_office_agent(deps: Deps) -> LlmAgent:
         before_model_callback=office_call_budget,
         output_schema=for_gemini(OfficeChoice),
         output_key=S_OFFICE_CHOICE,
-        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        generate_content_config=_config(deps, 0.0),
         disallow_transfer_to_parent=True,
         disallow_transfer_to_peers=True,
     )

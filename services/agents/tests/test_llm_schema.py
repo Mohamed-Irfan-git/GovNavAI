@@ -54,3 +54,21 @@ def test_strict_models_still_reject_unknown_fields() -> None:
     assert (
         for_gemini(RouteDecision).model_validate({**ok, "invented": 1}).procedure_id == "income-certificate"
     )
+
+
+def test_gemini_agents_have_a_time_limit_and_one_retry() -> None:
+    import dataclasses
+
+    from google.adk.models.google_llm import Gemini
+
+    from govnav_agents.agents.deps import build_deps
+    from govnav_agents.agents.service import AskService
+    from govnav_agents.settings import Settings
+
+    deps = build_deps(Settings(GOVNAV_LLM_MODE="offline", GOVNAV_GEMINI_TIMEOUT_S=7))
+    root = AskService(dataclasses.replace(deps, mode="gemini")).root
+    for agent in (root.router_agent, root.info_agent):
+        assert isinstance(agent.model, Gemini)
+        assert agent.model.retry_options is not None and agent.model.retry_options.attempts == 2
+        cfg = agent.generate_content_config
+        assert cfg is not None and cfg.http_options is not None and cfg.http_options.timeout == 7000
