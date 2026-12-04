@@ -45,6 +45,11 @@ pnpm --filter @govnav/web dev
 
 **Offline mode vs Gemini.** With no `GEMINI_API_KEY`, the **same ADK agent tree** runs on a deterministic local model (`OfflineLlm`), so the app, tests and evals work without network access. Add a Gemini key and the router and info agents switch to Gemini Flash, and retrieval switches to Gemini embeddings. Model IDs live in one file: `services/agents/src/govnav_agents/llm/models.py`.
 
+Some notes on keys and models:
+- **Overloaded models.** Override a model in `.env`, for example `GOVNAV_MODEL_FLASH=gemini-3.5-flash-lite`. Every model call has a time limit (`GOVNAV_GEMINI_TIMEOUT_S`) and one retry; after that, the rule-based router and the verified template answer take over (D-032).
+- **Web app settings.** Next.js reads env files only from `apps/web/`. Put `NEXT_PUBLIC_AGENT_API_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` and the `NEXT_PUBLIC_FIREBASE_*` values in `apps/web/.env.local`; the root `.env` is for the agent service.
+- **First start with a key.** The first start embeds the knowledge base, which takes a few minutes on a free-tier key because of its per-minute limit. The vectors are cached in `services/agents/.index/`, so later starts take seconds.
+
 ## Knowledge base
 
 `data/` holds the seed: 9 procedures, 12 offices, the Ratnapura → Kuruwita hierarchy (39 GN divisions) and 11 official form PDFs from gov.lk sources. Every fact carries a `SourceRef`. Anything not confirmed for Kuruwita is flagged `demoData` and shown as "Sample data, confirm with office". Validate the seed:
