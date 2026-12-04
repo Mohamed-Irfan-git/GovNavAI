@@ -281,6 +281,7 @@
   "form": {
     "title": "Official form",
     "getForm": "Get the official form",
+    "chooseForm": "This service uses more than one official form. Pick the one to fill:",
     "verified": "Verified {year}",
     "pages": "{count} pages",
     "openBlank": "See the blank official form",

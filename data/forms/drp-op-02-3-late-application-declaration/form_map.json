@@ -1,0 +1,492 @@
+{
+  "id": "drp-op-02-3-late-application-declaration",
+  "code": "D.R.P/OP/02/3",
+  "name": {
+    "en": "Statement that the identity card was not obtained within the relevant time",
+    "si": "නියමිත කාලය තුළ හැඳුනුම්පතක් ලබා නොගැනීම පිළිබඳ ප්‍රකාශය",
+    "ta": "நிர்ணயிக்கப்பட்ட காலத்திற்குள் அடையாள அட்டை பெறாமை தொடர்பான வெளிப்படுத்தல்"
+  },
+  "procedureIds": [
+    "nic-application"
+  ],
+  "pdfPath": "data/forms/drp-op-02-3-late-application-declaration/official.pdf",
+  "pageCount": 3,
+  "pageSizes": [
+    {
+      "width": 612.0,
+      "height": 792.0
+    },
+    {
+      "width": 612.0,
+      "height": 792.0
+    },
+    {
+      "width": 612.0,
+      "height": 792.0
+    }
+  ],
+  "verifiedYear": null,
+  "language": [
+    "en"
+  ],
+  "sources": [
+    {
+      "id": "drp-late-declaration",
+      "title": "D.R.P/OP/02/3: Statement on not obtaining an Identity Card in time - DRP",
+      "url": "https://drp.gov.lk/en/assets/downloads/D.R.POP023.pdf",
+      "kind": "form",
+      "publisher": "Department for Registration of Persons",
+      "retrievedAt": "2026-11-24"
+    }
+  ],
+  "verification": {
+    "status": "approved",
+    "sourceRef": "drp-late-declaration",
+    "verifiedBy": "ByteMe research team (pending Kuruwita DS officer review)",
+    "verifiedAt": "2026-12-04",
+    "demoData": true
+  },
+  "fields": [
+    {
+      "id": "district",
+      "number": null,
+      "label": {
+        "en": "District",
+        "si": "දිස්ත්‍රික්කය",
+        "ta": "மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.19,
+        "y": 0.1305,
+        "w": 0.235,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "district",
+      "maxChars": 30,
+      "fontSize": 10
+    },
+    {
+      "id": "ds-division",
+      "number": null,
+      "label": {
+        "en": "Divisional Secretariat division",
+        "si": "ප්‍රාදේශීය ලේකම් කොට්ඨාසය",
+        "ta": "பிரதேச செயலகப் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.7,
+        "y": 0.1305,
+        "w": 0.148,
+        "h": 0.015
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "dsDivision",
+      "maxChars": 30,
+      "fontSize": 10
+    },
+    {
+      "id": "full-name",
+      "number": "1",
+      "label": {
+        "en": "Full name",
+        "si": "සම්පූර්ණ නම",
+        "ta": "முழுப் பெயர்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.12,
+        "y": 0.1965,
+        "w": 0.76,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "fullName",
+      "maxChars": 100,
+      "fontSize": 10
+    },
+    {
+      "id": "address",
+      "number": "2",
+      "label": {
+        "en": "Address",
+        "si": "ලිපිනය",
+        "ta": "முகவரி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.12,
+        "y": 0.2475,
+        "w": 0.76,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "address",
+      "maxChars": 110,
+      "fontSize": 10
+    },
+    {
+      "id": "date-of-birth",
+      "number": "3",
+      "label": {
+        "en": "Date of birth",
+        "si": "උපන් දිනය",
+        "ta": "பிறந்த திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.12,
+        "y": 0.2985,
+        "w": 0.3,
+        "h": 0.016
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "dateOfBirth",
+      "fontSize": 10
+    },
+    {
+      "id": "reason",
+      "number": "4",
+      "label": {
+        "en": "Why you did not apply in time",
+        "si": "නියමිත කාලයේ ඉල්ලුම් නොකළේ ඇයි",
+        "ta": "ஏன் உரிய காலத்தில் விண்ணப்பிக்கவில்லை"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.098,
+        "y": 0.364,
+        "w": 0.028,
+        "h": 0.07
+      },
+      "type": "choice",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "options": [
+        {
+          "value": "no-birth-proof",
+          "label": {
+            "en": "I had no birth certificate or other proof of my date of birth",
+            "si": "මට උප්පැන්න සහතිකයක් හෝ උපන් දිනය ඔප්පු කිරීමට ලේඛනයක් නොතිබුණි",
+            "ta": "என்னிடம் பிறப்புச் சான்றிதழ் அல்லது பிறந்த திகதிக்கான ஆவணம் இருக்கவில்லை"
+          },
+          "print": {
+            "en": "No birth certificate",
+            "si": "උප්පැන්න සහතිකයක් නැත",
+            "ta": "பிறப்புச் சான்றிதழ் இல்லை"
+          },
+          "bbox": {
+            "x": 0.098,
+            "y": 0.364,
+            "w": 0.028,
+            "h": 0.017
+          }
+        },
+        {
+          "value": "abroad",
+          "label": {
+            "en": "I was living abroad when I turned 16",
+            "si": "වයස 16 වන විට මම විදේශයක ජීවත් වුණෙමි",
+            "ta": "16 வயதாகும்போது நான் வெளிநாட்டில் வசித்தேன்"
+          },
+          "print": {
+            "en": "Living abroad",
+            "si": "විදේශයක",
+            "ta": "வெளிநாட்டில்"
+          },
+          "bbox": {
+            "x": 0.098,
+            "y": 0.382,
+            "w": 0.028,
+            "h": 0.017
+          }
+        },
+        {
+          "value": "citizenship",
+          "label": {
+            "en": "I got Sri Lankan citizenship late",
+            "si": "ශ්‍රී ලාංකික පුරවැසිභාවය ප්‍රමාද වී ලැබුණි",
+            "ta": "இலங்கைப் பிரசாவுரிமை தாமதமாகக் கிடைத்தது"
+          },
+          "print": {
+            "en": "Citizenship late",
+            "si": "පුරවැසිභාවය ප්‍රමාද",
+            "ta": "பிரசாவுரிமை தாமதம்"
+          },
+          "bbox": {
+            "x": 0.098,
+            "y": 0.4,
+            "w": 0.028,
+            "h": 0.017
+          }
+        },
+        {
+          "value": "other",
+          "label": {
+            "en": "Another reason (write it below)",
+            "si": "වෙනත් හේතුවක් (පහත ලියන්න)",
+            "ta": "வேறு காரணம் (கீழே எழுதுங்கள்)"
+          },
+          "print": {
+            "en": "Other",
+            "si": "වෙනත්",
+            "ta": "வேறு"
+          },
+          "bbox": {
+            "x": 0.098,
+            "y": 0.417,
+            "w": 0.028,
+            "h": 0.017
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-reason",
+      "number": "4",
+      "label": {
+        "en": "Your other reason",
+        "si": "වෙනත් හේතුව",
+        "ta": "வேறு காரணம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.157,
+        "y": 0.4335,
+        "w": 0.61,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you chose another reason. Write it in English.",
+        "si": "වෙනත් හේතුවක් තේරුවේ නම් පමණි. ඉංග්‍රීසියෙන් ලියන්න.",
+        "ta": "வேறு காரணத்தைத் தேர்ந்தெடுத்தால் மட்டும். ஆங்கிலத்தில் எழுதுங்கள்."
+      },
+      "maxChars": 90,
+      "fontSize": 10
+    },
+    {
+      "id": "previous-application-no",
+      "number": "6",
+      "label": {
+        "en": "Previous application number",
+        "si": "කලින් ඉල්ලුම් පත්‍රයේ අංකය",
+        "ta": "முந்தைய விண்ணப்ப இலக்கம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.312,
+        "y": 0.5695,
+        "w": 0.565,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you applied before and have not received the card.",
+        "si": "කලින් ඉල්ලුම් කර හැඳුනුම්පත නොලැබුණේ නම් පමණි.",
+        "ta": "முன்பு விண்ணப்பித்து அட்டை கிடைக்கவில்லை என்றால் மட்டும்."
+      },
+      "maxChars": 40,
+      "fontSize": 10
+    },
+    {
+      "id": "previous-ds-division",
+      "number": "6",
+      "label": {
+        "en": "Divisional Secretariat where you applied",
+        "si": "ඉල්ලුම් කළ ප්‍රාදේශීය ලේකම් කොට්ඨාසය",
+        "ta": "விண்ணப்பித்த பிரதேச செயலகப் பிரிவு"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.385,
+        "y": 0.5865,
+        "w": 0.49,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you applied before and have not received the card.",
+        "si": "කලින් ඉල්ලුම් කර හැඳුනුම්පත නොලැබුණේ නම් පමණි.",
+        "ta": "முன்பு விண்ணப்பித்து அட்டை கிடைக்கவில்லை என்றால் மட்டும்."
+      },
+      "maxChars": 40,
+      "fontSize": 10
+    },
+    {
+      "id": "previous-district",
+      "number": "6",
+      "label": {
+        "en": "District where you applied",
+        "si": "ඉල්ලුම් කළ දිස්ත්‍රික්කය",
+        "ta": "விண்ணப்பித்த மாவட்டம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.222,
+        "y": 0.6035,
+        "w": 0.655,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you applied before and have not received the card.",
+        "si": "කලින් ඉල්ලුම් කර හැඳුනුම්පත නොලැබුණේ නම් පමණි.",
+        "ta": "முன்பு விண்ணப்பித்து அட்டை கிடைக்கவில்லை என்றால் மட்டும்."
+      },
+      "maxChars": 40,
+      "fontSize": 10
+    },
+    {
+      "id": "previous-date",
+      "number": "6",
+      "label": {
+        "en": "Date you applied",
+        "si": "ඉල්ලුම් කළ දිනය",
+        "ta": "விண்ணப்பித்த திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.426,
+        "y": 0.6205,
+        "w": 0.45,
+        "h": 0.016
+      },
+      "type": "date",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": true,
+      "hint": {
+        "en": "Only if you applied before and have not received the card.",
+        "si": "කලින් ඉල්ලුම් කර හැඳුනුම්පත නොලැබුණේ නම් පමණි.",
+        "ta": "முன்பு விண்ணப்பித்து அட்டை கிடைக்கவில்லை என்றால் மட்டும்."
+      },
+      "maxChars": 12,
+      "fontSize": 10
+    },
+    {
+      "id": "place",
+      "number": null,
+      "label": {
+        "en": "Where you sign this statement",
+        "si": "මෙම ප්‍රකාශය දෙන ස්ථානය",
+        "ta": "இந்த வெளிப்படுத்தலை வழங்கும் இடம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.338,
+        "y": 0.6675,
+        "w": 0.215,
+        "h": 0.016
+      },
+      "type": "text",
+      "fillMode": "input",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Usually your Grama Niladhari office, for example Ekneligoda.",
+        "si": "සාමාන්‍යයෙන් ඔබේ ග්‍රාම නිලධාරී කාර්යාලය, උදා: එක්නැලිගොඩ.",
+        "ta": "பொதுவாக உங்கள் கிராம உத்தியோகத்தர் அலுவலகம், உதா: எக்னெலிகொட."
+      },
+      "maxChars": 30,
+      "fontSize": 10
+    },
+    {
+      "id": "date",
+      "number": null,
+      "label": {
+        "en": "Date",
+        "si": "දිනය",
+        "ta": "திகதி"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.632,
+        "y": 0.6675,
+        "w": 0.25,
+        "h": 0.016
+      },
+      "type": "date",
+      "fillMode": "auto",
+      "script": "as_profile",
+      "optional": false,
+      "profileKey": "today",
+      "fontSize": 10
+    },
+    {
+      "id": "applicant-signature",
+      "number": null,
+      "label": {
+        "en": "Your signature",
+        "si": "අයදුම්කරුගේ අත්සන",
+        "ta": "விண்ணப்பதாரரின் கையொப்பம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.649,
+        "y": 0.7,
+        "w": 0.236,
+        "h": 0.018
+      },
+      "type": "signature",
+      "fillMode": "manual",
+      "script": "as_profile",
+      "optional": false,
+      "hint": {
+        "en": "Sign in front of your Grama Niladhari, who certifies the statement.",
+        "si": "ප්‍රකාශය සහතික කරන ග්‍රාම නිලධාරී ඉදිරිපිට අත්සන් කරන්න.",
+        "ta": "வெளிப்படுத்தலைச் சான்றுப்படுத்தும் கிராம உத்தியோகத்தர் முன்னிலையில் கையொப்பமிடுங்கள்."
+      }
+    },
+    {
+      "id": "officer-sections",
+      "number": null,
+      "label": {
+        "en": "Grama Niladhari, Divisional Secretary and Commissioner General",
+        "si": "ග්‍රාම නිලධාරී, ප්‍රාදේශීය ලේකම් සහ කොමසාරිස් ජනරාල්",
+        "ta": "கிராம உத்தியோகத்தர், பிரதேச செயலாளர், ஆணையாளர் நாயகம்"
+      },
+      "page": 0,
+      "bbox": {
+        "x": 0.11,
+        "y": 0.736,
+        "w": 0.8,
+        "h": 0.258
+      },
+      "type": "multiline",
+      "fillMode": "officer",
+      "script": "as_profile",
+      "optional": false
+    }
+  ]
+}

@@ -46,7 +46,18 @@ export function filledPct(fields: FillPlanField[], values: Record<string, string
   return Math.round((100 * done) / countable.length);
 }
 
-export function FormView({ procedureId, formIds }: { procedureId: string; formIds: string[] }) {
+type FormChoice = { id: string; code: string; name: FillPlan["name"] };
+
+export function FormView({
+  procedureId,
+  formIds,
+  preferred = null,
+}: {
+  procedureId: string;
+  formIds: string[];
+  /** ?form=<id>: which of the procedure's forms to open (e.g. from a checklist item). */
+  preferred?: string | null;
+}) {
   const { t, lang } = useI18n();
   const uid = useId();
   const [stage, setStage] = useState<Stage>({ kind: "loading" });
@@ -54,6 +65,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [confirmAll, setConfirmAll] = useState(false);
   const [formId, setFormId] = useState<string | null>(null);
+  const [choices, setChoices] = useState<FormChoice[]>([]);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   // Where focus goes after the screen changes (WCAG 2.4.3): the ready screen's heading, or
   // back to the preview button. Set only by the citizen's own actions, never on first load.
@@ -71,17 +83,11 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
       setStage({ kind: "need-profile" });
       return;
     }
-    // The first of the procedure's forms that has a reviewed form map.
-    let chosen: string | null = null;
-    for (const id of formIds) {
-      try {
-        await api.form(id);
-        chosen = id;
-        break;
-      } catch {
-        /* no map yet for this form */
-      }
-    }
+    // The procedure's forms that have a reviewed form map; open the requested one, else the first.
+    const maps = await Promise.all(formIds.map((id) => api.form(id).catch(() => null)));
+    const mapped: FormChoice[] = maps.flatMap((m) => (m ? [{ id: m.id, code: m.code, name: m.name }] : []));
+    const chosen = mapped.find((m) => m.id === preferred)?.id ?? mapped[0]?.id ?? null;
+    setChoices(mapped);
     if (!chosen) {
       setStage({ kind: "no-form" });
       return;
@@ -104,7 +110,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
     } catch {
       setStage({ kind: "error" });
     }
-  }, [formIds, lang, procedureId]);
+  }, [formIds, lang, procedureId, preferred]);
 
   useEffect(() => {
     const target = focusNext.current;
@@ -443,6 +449,27 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   return (
     <div className="mx-auto max-w-2xl px-4 py-5">
       {pageTitle}
+      {choices.length > 1 && (
+        <nav aria-label={t("form.chooseForm")} className="mb-4">
+          <p className="mb-2 text-sm font-semibold text-muted">{t("form.chooseForm")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {choices.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/forms/${procedureId}?form=${encodeURIComponent(c.id)}`}
+                  aria-current={c.id === formId ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-12 items-center rounded-2xl px-3 text-sm font-semibold ring-1",
+                    c.id === formId ? "bg-primary text-white ring-primary" : "bg-surface text-primary ring-line",
+                  )}
+                >
+                  {c.code} · {c.name[lang]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {/* Form locator card */}
       <section className="flex gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line">
         <span className="flex h-20 w-16 shrink-0 flex-col items-center justify-end rounded-lg bg-primary-deep pb-2 text-xs font-bold text-gold">
