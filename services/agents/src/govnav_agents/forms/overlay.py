@@ -12,15 +12,17 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from pathlib import Path
 
 import pymupdf
 
-from govnav_agents.schemas import FieldType, FillMode, FormField, FormMap
+from govnav_agents.schemas import FieldScript, FieldType, FillMode, FormField, FormMap
 
 FONT_DIR = Path(__file__).parent / "fonts"
 _SINHALA = re.compile(r"[඀-෿]")
 _TAMIL = re.compile(r"[஀-௿]")
+_ZWJ = "‍"
 INK = "#0b2a6b"  # ballpoint blue, so printed values read as "filled in"
 
 _CSS = """
@@ -77,6 +79,9 @@ def render_filled_pdf(form: FormMap, pdf_bytes: bytes, values: dict[str, str]) -
             w, h = page.rect.width, page.rect.height
             b = field.bbox
             rect = pymupdf.Rect(b.x * w, b.y * h, (b.x + b.w) * w, (b.y + b.h) * h)
+            if field.cells:
+                _print_in_boxes(page, rect, field, text, css, archive)
+                continue
             size = field.font_size or 11.0
             body = html.escape(text).replace("\n", "<br/>")
             # Multi-line fields use the form's dotted-line spacing (~1.6 x the font size).
@@ -92,6 +97,78 @@ def render_filled_pdf(form: FormMap, pdf_bytes: bytes, values: dict[str, str]) -
         return out
     finally:
         doc.close()
+
+
+def letters(text: str) -> list[str]:
+    """Split text into the letters a citizen writes one per box.
+
+    A Sinhala or Tamil letter is a base character with its vowel signs and virama
+    (combining marks), and a ZWJ joins the next consonant into the same letter
+    (Sinhala rakaransaya, yansaya and touching conjuncts such as ක්‍ෂ).
+    """
+    out: list[str] = []
+    for ch in text:
+        if out and (unicodedata.category(ch).startswith("M") or ch == _ZWJ or out[-1].endswith(_ZWJ)):
+            out[-1] += ch
+        else:
+            out.append(ch)
+    return out
+
+
+def box_rows(field: FormField, text: str) -> list[list[str]]:
+    """Lay a value out over the field's rows of letter boxes, one letter per box.
+
+    Dates keep their digits only (the boxes read YYYYMMDD), NIC and phone numbers
+    drop spaces and dashes, and block-letter fields are upper-cased. Words wrap to
+    the next row whole when they can; a space takes one empty box.
+    """
+    cells = field.cells or 1
+    if field.type is FieldType.DATE:
+        text = re.sub(r"\D", "", text)
+    elif field.type in (FieldType.NIC, FieldType.PHONE):
+        text = re.sub(r"[\s-]", "", text)
+    if field.script is FieldScript.LATIN_CAPS:
+        text = text.upper()
+    words = [letters(word) for word in text.split()]
+    rows: list[list[str]] = [[]]
+    for word in words:
+        row = rows[-1]
+        need = len(word) + (1 if row else 0)
+        if len(row) + need > cells and row:
+            rows.append(row := [])
+        elif row:
+            row.append(" ")
+        for letter in word:
+            if len(row) == cells:
+                rows.append(row := [])
+            row.append(letter)
+    if len(rows) > field.cell_rows:
+        # Whole-word wrapping wasted boxes: fill every box in order instead.
+        flat = letters(" ".join(text.split()))
+        rows = [flat[i : i + cells] for i in range(0, len(flat), cells)] or [[]]
+    if len(rows) > field.cell_rows:
+        raise FormFillError(f"value for {field.id!r} needs more than its {cells * field.cell_rows} boxes")
+    return rows
+
+
+def _print_in_boxes(
+    page: pymupdf.Page, rect: pymupdf.Rect, field: FormField, text: str, css: str, archive: pymupdf.Archive
+) -> None:
+    cells = field.cells or 1
+    cw, ch = rect.width / cells, rect.height / field.cell_rows
+    size = field.font_size or round(min(ch * 0.62, cw * 0.95), 1)
+    for r, row in enumerate(box_rows(field, text)):
+        for c, letter in enumerate(row):
+            if letter == " ":
+                continue
+            cell = pymupdf.Rect(
+                rect.x0 + c * cw, rect.y0 + r * ch, rect.x0 + (c + 1) * cw, rect.y0 + (r + 1) * ch
+            )
+            # Centre the letter in its box; the top pad drops it to the box's middle.
+            pad = max(0.0, (ch - size * 1.25) / 2)
+            style = f"font-size:{size}px;line-height:1.25;text-align:center;padding-top:{pad:.1f}px"
+            fragment = f'<div class="{script_class(letter)}" style="{style}">{html.escape(letter)}</div>'
+            page.insert_htmlbox(cell, fragment, css=css, archive=archive, scale_low=0.5)
 
 
 def render_preview_png(pdf_bytes: bytes, page: int = 0, dpi: int = 110) -> bytes:

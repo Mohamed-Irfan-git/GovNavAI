@@ -14,12 +14,12 @@ from govnav_agents.agents.deps import Deps, build_deps
 from govnav_agents.api.main import create_app
 from govnav_agents.api.officer import ACCESS_CODE_NAME
 from govnav_agents.forms.agent import offline_draft
-from govnav_agents.forms.overlay import FormFillError, render_filled_pdf, script_class
+from govnav_agents.forms.overlay import FormFillError, box_rows, letters, render_filled_pdf, script_class
 from govnav_agents.forms.planner import plan_fill
 from govnav_agents.forms.studio import DetectedField, DetectionResult, to_form_fields
 from govnav_agents.kb.repository import LocalKnowledgeBase
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import FillStatus, FormDraft, FormMap, Lang, Profile
+from govnav_agents.schemas import FillStatus, FormDraft, FormField, FormMap, Lang, Profile
 from govnav_agents.settings import Settings
 
 FORM_ID = "imbulpe-ds-income-certificate-request"
@@ -133,6 +133,60 @@ def test_script_class() -> None:
     assert script_class("කුමාරි") == "si"
     assert script_class("குமாரி") == "ta"
     assert script_class("KUMARI 1974") == "lat"
+
+
+def test_letters_keep_vowel_signs_and_conjuncts_together() -> None:
+    assert letters("රත්නායක") == ["ර", "ත්", "නා", "ය", "ක"]
+    assert letters("ශ්‍රී") == ["ශ්‍රී"]  # rakaransaya joined by ZWJ is one letter
+    assert letters("குமாரி") == ["கு", "மா", "ரி"]
+    assert letters("AB 1") == ["A", "B", " ", "1"]
+
+
+def _boxed(type_: str = "text", cells: int = 6, rows: int = 1, script: str = "as_profile") -> FormField:
+    return FormField.model_validate(
+        {
+            "id": "boxed",
+            "label": {"en": "x", "si": "x", "ta": "x"},
+            "page": 0,
+            "bbox": {"x": 0, "y": 0, "w": 0.5, "h": 0.05},
+            "type": type_,
+            "fillMode": "input",
+            "script": script,
+            "cells": cells,
+            "cellRows": rows,
+        }
+    )
+
+
+def test_box_rows_wrap_whole_words_and_format_dates_and_numbers() -> None:
+    assert box_rows(_boxed("date", cells=8), "2026.12.04") == [list("20261204")]
+    assert box_rows(_boxed("nic", cells=12), "1974 624 01987") == [list("197462401987")]
+    assert box_rows(_boxed(cells=6, rows=2, script="latin_caps"), "ann perera") == [
+        list("ANN"),
+        list("PERERA"),
+    ]
+    # Whole-word wrapping would need three rows here, so every box is used in order instead.
+    assert box_rows(_boxed(cells=5, rows=2), "ab cdef g") == [list("ab cd"), list("ef g")]
+    with pytest.raises(FormFillError):
+        box_rows(_boxed(cells=3), "abcd")
+
+
+def test_boxed_field_prints_one_letter_per_box(form: FormMap, pdf_bytes: bytes) -> None:
+    nic = next(f for f in form.fields if f.id == "applicant-nic")
+    boxed = form.model_copy(update={"fields": [nic.model_copy(update={"cells": 12})]})
+    doc = pymupdf.open(
+        stream=render_filled_pdf(boxed, pdf_bytes, {"applicant-nic": "197462401987"}), filetype="pdf"
+    )
+    page = doc[nic.page]
+    w, h = page.rect.width, page.rect.height
+    b = nic.bbox
+    words = [wd for wd in page.get_text("words") if b.y * h - 2 <= wd[1] <= (b.y + b.h) * h + 2]
+    digits = sorted((wd for wd in words if wd[4].isdigit() and len(wd[4]) == 1), key=lambda wd: wd[0])
+    assert "".join(wd[4] for wd in digits) == "197462401987"
+    # Each digit is centred in its own box.
+    cw = b.w * w / 12
+    for i, wd in enumerate(digits):
+        assert b.x * w + i * cw <= (wd[0] + wd[2]) / 2 <= b.x * w + (i + 1) * cw
 
 
 @pytest.mark.parametrize(
