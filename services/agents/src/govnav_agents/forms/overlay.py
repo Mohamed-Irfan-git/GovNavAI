@@ -24,6 +24,7 @@ _SINHALA = re.compile(r"[඀-෿]")
 _TAMIL = re.compile(r"[஀-௿]")
 _ZWJ = "‍"
 INK = "#0b2a6b"  # ballpoint blue, so printed values read as "filled in"
+_INK_RGB = (0x0B / 255, 0x2A / 255, 0x6B / 255)
 
 _CSS = """
 @font-face { font-family: govsi; src: url(NotoSansSinhala.ttf); }
@@ -79,6 +80,12 @@ def render_filled_pdf(form: FormMap, pdf_bytes: bytes, values: dict[str, str]) -
             w, h = page.rect.width, page.rect.height
             b = field.bbox
             rect = pymupdf.Rect(b.x * w, b.y * h, (b.x + b.w) * w, (b.y + b.h) * h)
+            tick = next((o.bbox for o in field.options or [] if o.bbox and o.value == text), None)
+            if tick is not None:
+                _draw_tick(
+                    page, pymupdf.Rect(tick.x * w, tick.y * h, (tick.x + tick.w) * w, (tick.y + tick.h) * h)
+                )
+                continue
             if field.cells:
                 _print_in_boxes(page, rect, field, text, css, archive)
                 continue
@@ -169,6 +176,17 @@ def _print_in_boxes(
             style = f"font-size:{size}px;line-height:1.25;text-align:center;padding-top:{pad:.1f}px"
             fragment = f'<div class="{script_class(letter)}" style="{style}">{html.escape(letter)}</div>'
             page.insert_htmlbox(cell, fragment, css=css, archive=archive, scale_low=0.5)
+
+
+def _draw_tick(page: pymupdf.Page, box: pymupdf.Rect) -> None:
+    """A hand-style tick inside an answer's box (drawn as a path: no font needed)."""
+    w, h = box.width, box.height
+    points = [
+        pymupdf.Point(box.x0 + 0.22 * w, box.y0 + 0.55 * h),
+        pymupdf.Point(box.x0 + 0.42 * w, box.y0 + 0.78 * h),
+        pymupdf.Point(box.x0 + 0.80 * w, box.y0 + 0.22 * h),
+    ]
+    page.draw_polyline(points, color=_INK_RGB, width=max(1.2, min(w, h) * 0.1), lineCap=1, lineJoin=1)
 
 
 def render_preview_png(pdf_bytes: bytes, page: int = 0, dpi: int = 110) -> bytes:

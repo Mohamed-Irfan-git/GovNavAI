@@ -17,9 +17,10 @@ from govnav_agents.forms.agent import offline_draft
 from govnav_agents.forms.overlay import FormFillError, box_rows, letters, render_filled_pdf, script_class
 from govnav_agents.forms.planner import plan_fill
 from govnav_agents.forms.studio import DetectedField, DetectionResult, to_form_fields
+from govnav_agents.forms.values import printed_values
 from govnav_agents.kb.repository import LocalKnowledgeBase
 from govnav_agents.paths import REPO_ROOT
-from govnav_agents.schemas import FillStatus, FormDraft, FormField, FormMap, Lang, Profile
+from govnav_agents.schemas import BBox, FillStatus, FormDraft, FormField, FormMap, Lang, Profile
 from govnav_agents.settings import Settings
 
 FORM_ID = "imbulpe-ds-income-certificate-request"
@@ -169,6 +170,36 @@ def test_box_rows_wrap_whole_words_and_format_dates_and_numbers() -> None:
     assert box_rows(_boxed(cells=5, rows=2), "ab cdef g") == [list("ab cd"), list("ef g")]
     with pytest.raises(FormFillError):
         box_rows(_boxed(cells=3), "abcd")
+
+
+def test_tick_box_choice_ticks_the_chosen_answer(form: FormMap, pdf_bytes: bytes) -> None:
+    period = next(f for f in form.fields if f.id == "income-period")
+    boxes = [{"x": 0.1, "y": 0.1, "w": 0.03, "h": 0.02}, {"x": 0.3, "y": 0.1, "w": 0.03, "h": 0.02}]
+    options = [
+        o.model_copy(update={"bbox": BBox.model_validate(b)})
+        for o, b in zip(period.options or [], boxes, strict=True)
+    ]
+    ticked = form.model_copy(update={"fields": [period.model_copy(update={"options": options})]})
+    printed = printed_values(ticked, {"income-period": "yearly"}, Lang.EN)
+    assert printed == {"income-period": "yearly"}  # passed on by value, not as words
+    doc = pymupdf.open(stream=render_filled_pdf(ticked, pdf_bytes, printed), filetype="pdf")
+    page = doc[period.page]
+    w, h = page.rect.width, page.rect.height
+    strokes = [d["rect"] for d in page.get_drawings() if d.get("color") and d["rect"].y0 >= 0.1 * h - 1]
+    second = pymupdf.Rect(0.3 * w, 0.1 * h, 0.33 * w, 0.12 * h)
+    assert any(second.contains(r) for r in strokes)
+    assert not any(pymupdf.Rect(0.1 * w, 0.1 * h, 0.13 * w, 0.12 * h).contains(r) for r in strokes)
+    with pytest.raises(ValueError, match="every answer a tick box"):
+        FormMap.model_validate(
+            {
+                **form.model_dump(by_alias=True, mode="json"),
+                "fields": [
+                    period.model_copy(
+                        update={"options": options[:1] + (period.options or [])[1:]}
+                    ).model_dump(by_alias=True, mode="json")
+                ],
+            }
+        )
 
 
 def test_boxed_field_prints_one_letter_per_box(form: FormMap, pdf_bytes: bytes) -> None:
@@ -392,7 +423,6 @@ def test_publish_form_writes_map_and_links_procedure(tmp_path, pdf_bytes: bytes,
 
 
 def test_printed_values_recompute_totals_and_print_the_period(form: FormMap) -> None:
-    from govnav_agents.forms.values import printed_values
 
     out = printed_values(
         form,
