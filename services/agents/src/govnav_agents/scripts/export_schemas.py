@@ -40,6 +40,8 @@ EXPORTED: tuple[type[BaseModel], ...] = (
     schemas.TtsRequest,
     schemas.LiveTokenResponse,
     schemas.VoiceCapabilities,
+    schemas.LetterRequest,
+    schemas.Letter,
 )
 
 

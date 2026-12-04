@@ -30,6 +30,7 @@ from govnav_agents.forms.agent import FormFillAgent
 from govnav_agents.forms.api import router as forms_router
 from govnav_agents.forms.studio import gemini_detector
 from govnav_agents.insights import api as insights_api
+from govnav_agents.letters import api as letters_api
 from govnav_agents.llm.models import MODELS
 from govnav_agents.offices import api as offices_api
 from govnav_agents.profile.extract import (
@@ -50,7 +51,7 @@ from govnav_agents.schemas import (
 from govnav_agents.settings import get_settings
 from govnav_agents.voice import api as voice_api
 
-FEATURES = (offices_api, editor_api, insights_api, voice_api)
+FEATURES = (offices_api, editor_api, insights_api, voice_api, letters_api)
 
 log = logging.getLogger("govnav.api")
 

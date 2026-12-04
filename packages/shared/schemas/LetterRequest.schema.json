@@ -1,0 +1,325 @@
+{
+  "$defs": {
+    "Address": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "En"
+        },
+        "si": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Si"
+        },
+        "ta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ta"
+        }
+      },
+      "title": "Address",
+      "type": "object"
+    },
+    "Gender": {
+      "enum": [
+        "female",
+        "male"
+      ],
+      "title": "Gender",
+      "type": "string"
+    },
+    "Lang": {
+      "description": "UI / answer language.",
+      "enum": [
+        "si",
+        "ta",
+        "en"
+      ],
+      "title": "Lang",
+      "type": "string"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "fullNameEn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fullnameen"
+        },
+        "fullNameSi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fullnamesi"
+        },
+        "fullNameTa": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fullnameta"
+        },
+        "nameWithInitials": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Namewithinitials"
+        },
+        "nic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nic"
+        },
+        "dateOfBirth": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dateofbirth"
+        },
+        "gender": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gender"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "address": {
+          "$ref": "#/$defs/Address"
+        },
+        "gnDivisionCode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gndivisioncode"
+        },
+        "gnDivisionName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gndivisionname"
+        },
+        "dsDivision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dsdivision"
+        },
+        "district": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "District"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "occupation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occupation"
+        },
+        "civilStatus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Civilstatus"
+        },
+        "preferredLanguage": {
+          "$ref": "#/$defs/Lang",
+          "default": "si"
+        },
+        "confirmedKeys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Confirmedkeys",
+          "type": "array"
+        },
+        "consentAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the citizen accepted the privacy notice.",
+          "title": "Consentat"
+        }
+      },
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What the citizen wants the letter to say. Processed in memory, never stored.",
+  "properties": {
+    "procedureId": {
+      "maxLength": 80,
+      "title": "Procedureid",
+      "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/Lang",
+      "default": "si"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "purpose": {
+      "description": "Why they need it, in their own words",
+      "maxLength": 400,
+      "minLength": 3,
+      "title": "Purpose",
+      "type": "string"
+    },
+    "details": {
+      "anyOf": [
+        {
+          "maxLength": 600,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Anything else to mention",
+      "title": "Details"
+    },
+    "officeId": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Officeid"
+    }
+  },
+  "required": [
+    "procedureId",
+    "profile",
+    "purpose"
+  ],
+  "title": "LetterRequest",
+  "type": "object"
+}

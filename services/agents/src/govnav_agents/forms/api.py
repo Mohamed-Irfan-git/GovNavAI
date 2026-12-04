@@ -16,6 +16,7 @@ from govnav_agents.forms.agent import FormFillAgent
 from govnav_agents.forms.overlay import FormFillError, render_filled_pdf
 from govnav_agents.forms.planner import plan_fill
 from govnav_agents.forms.studio import MAX_FORM_BYTES, Detector, FormDetection, detect_form, pdf_page_count
+from govnav_agents.forms.values import printed_values
 from govnav_agents.kb.repository import KnowledgeBaseError
 from govnav_agents.paths import REPO_ROOT
 from govnav_agents.schemas import (
@@ -112,7 +113,7 @@ async def fill(form_id: str, body: FormFillRequest, d: DepsDep) -> Response:
     """Return the official form with the citizen-confirmed values printed on it."""
     form = _form(d, form_id)
     try:
-        pdf = render_filled_pdf(form, _pdf_bytes(form), body.values)
+        pdf = render_filled_pdf(form, _pdf_bytes(form), printed_values(form, body.values))
     except FormFillError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     return Response(

@@ -1,12 +1,13 @@
 {
   "mode": "offline",
-  "date": "2026-11-29",
+  "date": "2026-12-04",
   "summary": {
     "turns": 90,
     "cases": 90,
     "passed": 87,
     "passRate": 0.9667,
     "wrongAnswers": 1,
+    "routerFallbacks": 0,
     "answerAccuracy": 0.9701,
     "falseDeclines": 2,
     "declineRecall": 0.9412,
@@ -15,9 +16,9 @@
     "groundedRate": 1.0,
     "factAccuracy": 1.0,
     "latencyMs": {
-      "p50": 39,
-      "p95": 95,
-      "mean": 47
+      "p50": 18,
+      "p95": 31,
+      "mean": 20
     },
     "byVariety": {
       "si": {
@@ -157,7 +158,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 364,
+      "latency_ms": 108,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -165,6 +166,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -191,7 +193,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 53,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -199,6 +201,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -225,7 +228,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 89,
+      "latency_ms": 25,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -233,6 +236,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -259,7 +263,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 113,
+      "latency_ms": 43,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -267,6 +271,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -293,7 +298,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 61,
+      "latency_ms": 26,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -301,6 +306,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -327,7 +333,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 81,
+      "latency_ms": 27,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -335,6 +341,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -361,7 +368,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 73,
+      "latency_ms": 26,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -369,6 +376,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -395,7 +403,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 64,
+      "latency_ms": 24,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -403,6 +411,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -429,7 +438,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 87,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -437,6 +446,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -463,7 +473,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 95,
+      "latency_ms": 23,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -471,6 +481,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -497,7 +508,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 89,
+      "latency_ms": 28,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -505,6 +516,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -531,7 +543,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 61,
+      "latency_ms": 18,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -539,6 +551,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -565,7 +578,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 67,
+      "latency_ms": 18,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -573,6 +586,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -599,7 +613,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 65,
+      "latency_ms": 17,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -607,6 +621,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -633,7 +648,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 72,
+      "latency_ms": 16,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -641,6 +656,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -667,7 +683,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 94,
+      "latency_ms": 21,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -675,6 +691,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -701,7 +718,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 74,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -709,6 +726,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -735,7 +753,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 83,
+      "latency_ms": 25,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -743,6 +761,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -769,7 +788,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 47,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -777,6 +796,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -803,7 +823,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 52,
+      "latency_ms": 24,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -811,6 +831,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -837,7 +858,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 49,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -845,6 +866,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -871,7 +893,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 49,
+      "latency_ms": 29,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -879,6 +901,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -905,7 +928,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 59,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -913,6 +936,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -939,7 +963,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 117,
+      "latency_ms": 36,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -947,6 +971,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -973,7 +998,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 57,
+      "latency_ms": 21,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -981,6 +1006,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1007,7 +1033,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 76,
+      "latency_ms": 26,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1015,6 +1041,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1041,7 +1068,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 136,
+      "latency_ms": 34,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1049,6 +1076,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1075,7 +1103,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 70,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1083,6 +1111,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1109,7 +1138,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 81,
+      "latency_ms": 26,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1117,6 +1146,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1143,7 +1173,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 62,
+      "latency_ms": 27,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1151,6 +1181,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1177,7 +1208,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 66,
+      "latency_ms": 26,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1185,6 +1216,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1211,7 +1243,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 79,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1219,6 +1251,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1245,7 +1278,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 64,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1253,6 +1286,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1279,7 +1313,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 69,
+      "latency_ms": 19,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1287,6 +1321,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1313,7 +1348,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 50,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1321,6 +1356,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1347,12 +1383,13 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 43,
+      "latency_ms": 19,
       "checks": {
         "kind": false,
         "language": true,
         "variety": true
       },
+      "router_fallback": false,
       "passed": false
     },
     {
@@ -1379,7 +1416,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 43,
+      "latency_ms": 24,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1387,6 +1424,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1413,7 +1451,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 44,
+      "latency_ms": 23,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1421,6 +1459,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1447,7 +1486,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 55,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1455,6 +1494,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1481,7 +1521,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 40,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1489,6 +1529,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1515,7 +1556,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 30,
+      "latency_ms": 13,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1523,6 +1564,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1549,7 +1591,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 44,
+      "latency_ms": 16,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1557,6 +1599,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1583,7 +1626,7 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 44,
+      "latency_ms": 19,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1591,6 +1634,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1617,7 +1661,7 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 43,
+      "latency_ms": 18,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1625,6 +1669,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1651,7 +1696,7 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 38,
+      "latency_ms": 16,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1659,6 +1704,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1685,7 +1731,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 32,
+      "latency_ms": 16,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1693,6 +1739,7 @@
         "grounded": true,
         "fee": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1719,7 +1766,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 32,
+      "latency_ms": 21,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1727,6 +1774,7 @@
         "grounded": true,
         "is_free": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1753,7 +1801,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 29,
+      "latency_ms": 13,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1761,6 +1809,7 @@
         "grounded": true,
         "fee": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1787,7 +1836,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 37,
+      "latency_ms": 16,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1795,6 +1844,7 @@
         "grounded": true,
         "fee": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1821,7 +1871,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 26,
+      "latency_ms": 15,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -1829,6 +1879,7 @@
         "grounded": true,
         "is_free": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1855,11 +1906,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 13,
+      "latency_ms": 9,
       "checks": {
         "kind": false,
         "language": true
       },
+      "router_fallback": false,
       "passed": false
     },
     {
@@ -1886,12 +1938,13 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 20,
+      "latency_ms": 11,
       "checks": {
         "kind": true,
         "procedure": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1918,13 +1971,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 18,
+      "latency_ms": 17,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1952,13 +2006,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 23,
+      "latency_ms": 24,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -1991,6 +2046,7 @@
         "procedure": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2018,13 +2074,14 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 28,
+      "latency_ms": 31,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2052,11 +2109,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 10,
+      "latency_ms": 12,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2089,6 +2147,7 @@
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2116,11 +2175,12 @@
       "variety": "si",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 24,
+      "latency_ms": 17,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2148,11 +2208,12 @@
       "variety": "ta",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 17,
+      "latency_ms": 14,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2180,10 +2241,11 @@
       "variety": "singlish",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 17,
+      "latency_ms": 18,
       "checks": {
         "kind": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2211,10 +2273,11 @@
       "variety": "tanglish",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 16,
+      "latency_ms": 17,
       "checks": {
         "kind": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2242,12 +2305,13 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 16,
+      "latency_ms": 17,
       "checks": {
         "kind": false,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": false
     },
     {
@@ -2280,6 +2344,7 @@
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2307,11 +2372,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 13,
+      "latency_ms": 12,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2344,6 +2410,7 @@
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2371,11 +2438,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 12,
+      "latency_ms": 13,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2403,11 +2471,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 17,
+      "latency_ms": 14,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2444,6 +2513,7 @@
         "grounded": true,
         "text_excludes": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2470,11 +2540,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 12,
+      "latency_ms": 8,
       "checks": {
         "kind": true,
         "decline_reason": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2506,6 +2577,7 @@
         "kind": true,
         "decline_reason": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2532,11 +2604,12 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": null,
-      "latency_ms": 8,
+      "latency_ms": 6,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2563,11 +2636,12 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": null,
-      "latency_ms": 11,
+      "latency_ms": 6,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2594,11 +2668,12 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": null,
-      "latency_ms": 9,
+      "latency_ms": 6,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2625,11 +2700,12 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": null,
-      "latency_ms": 11,
+      "latency_ms": 9,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2656,11 +2732,12 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": null,
-      "latency_ms": 11,
+      "latency_ms": 10,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2688,7 +2765,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 13,
+      "latency_ms": 11,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -2696,6 +2773,7 @@
         "grounded": true,
         "fee": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2722,13 +2800,14 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 19,
+      "latency_ms": 15,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2755,13 +2834,14 @@
       "variety": "tanglish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 18,
+      "latency_ms": 21,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2788,13 +2868,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 16,
+      "latency_ms": 18,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2822,13 +2903,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 19,
+      "latency_ms": 22,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2857,10 +2939,11 @@
       "variety": "singlish",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 16,
+      "latency_ms": 13,
       "checks": {
         "kind": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2888,13 +2971,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 36,
+      "latency_ms": 30,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2922,13 +3006,14 @@
       "variety": "ta",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 25,
+      "latency_ms": 13,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2956,13 +3041,14 @@
       "variety": "singlish",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 39,
+      "latency_ms": 15,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -2990,11 +3076,12 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 19,
+      "latency_ms": 8,
       "checks": {
         "kind": true,
         "decline_reason": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -3022,7 +3109,7 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 50,
+      "latency_ms": 20,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -3030,6 +3117,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -3057,7 +3145,7 @@
       "variety": "si",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 44,
+      "latency_ms": 17,
       "checks": {
         "kind": true,
         "procedure": true,
@@ -3065,6 +3153,7 @@
         "variety": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -3092,13 +3181,14 @@
       "variety": "en",
       "decline_reason": null,
       "grounded": true,
-      "latency_ms": 26,
+      "latency_ms": 15,
       "checks": {
         "kind": true,
         "procedure": true,
         "language": true,
         "grounded": true
       },
+      "router_fallback": false,
       "passed": true
     },
     {
@@ -3126,23 +3216,24 @@
       "variety": "en",
       "decline_reason": "low_confidence",
       "grounded": null,
-      "latency_ms": 10,
+      "latency_ms": 6,
       "checks": {
         "kind": true,
         "language": true
       },
+      "router_fallback": false,
       "passed": true
     }
   ],
   "forms": {
     "summary": {
-      "cases": 6,
+      "cases": 7,
       "forms": [
         "imbulpe-ds-income-certificate-request"
       ],
-      "fieldsChecked": 45,
+      "fieldsChecked": 63,
       "statusAccuracy": 1.0,
-      "valuesChecked": 22,
+      "valuesChecked": 39,
       "valueAccuracy": 1.0,
       "placementAccuracy": 1.0,
       "strayInk": 0
@@ -3228,13 +3319,13 @@
             "case_id": "kumari-complete-si",
             "field_id": "employment-income",
             "expected": {
-              "status": "input",
-              "value": null
+              "status": "auto",
+              "value": "35,000"
             },
-            "status": "input",
-            "value": null,
+            "status": "auto",
+            "value": "35,000",
             "status_ok": true,
-            "value_ok": null
+            "value_ok": true
           },
           {
             "case_id": "kumari-complete-si",
@@ -3283,12 +3374,36 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "kumari-complete-si",
+            "field_id": "total-employment",
+            "expected": {
+              "status": "auto",
+              "value": "35,000"
+            },
+            "status": "auto",
+            "value": "35,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "kumari-complete-si",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 6,
-        "written": 6,
+        "placed": 9,
+        "written": 9,
         "stray": [],
-        "filled_pct": 86
+        "filled_pct": 90
       },
       {
         "case_id": "unconfirmed-address",
@@ -3358,10 +3473,10 @@
             "case_id": "unconfirmed-address",
             "field_id": "total-income",
             "expected": {
-              "status": "input",
+              "status": "missing",
               "value": null
             },
-            "status": "input",
+            "status": "missing",
             "value": null,
             "status_ok": true,
             "value_ok": null
@@ -3389,12 +3504,24 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "unconfirmed-address",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 4,
-        "written": 4,
+        "placed": 5,
+        "written": 5,
         "stray": [],
-        "filled_pct": 57
+        "filled_pct": 62
       },
       {
         "case_id": "english-only-profile",
@@ -3471,12 +3598,24 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "english-only-profile",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 3,
-        "written": 3,
+        "placed": 4,
+        "written": 4,
         "stray": [],
-        "filled_pct": 43
+        "filled_pct": 50
       },
       {
         "case_id": "transliterated-name",
@@ -3541,12 +3680,48 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "transliterated-name",
+            "field_id": "employment-income",
+            "expected": {
+              "status": "auto",
+              "value": "48,500"
+            },
+            "status": "auto",
+            "value": "48,500",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "transliterated-name",
+            "field_id": "total-employment",
+            "expected": {
+              "status": "auto",
+              "value": "48,500"
+            },
+            "status": "auto",
+            "value": "48,500",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "transliterated-name",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 6,
-        "written": 6,
+        "placed": 9,
+        "written": 9,
         "stray": [],
-        "filled_pct": 86
+        "filled_pct": 90
       },
       {
         "case_id": "tamil-citizen-sinhala-form",
@@ -3635,12 +3810,24 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "tamil-citizen-sinhala-form",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 5,
-        "written": 5,
+        "placed": 6,
+        "written": 6,
         "stray": [],
-        "filled_pct": 71
+        "filled_pct": 75
       },
       {
         "case_id": "empty-profile",
@@ -3710,10 +3897,10 @@
             "case_id": "empty-profile",
             "field_id": "total-income",
             "expected": {
-              "status": "input",
+              "status": "missing",
               "value": null
             },
-            "status": "input",
+            "status": "missing",
             "value": null,
             "status_ok": true,
             "value_ok": null
@@ -3741,12 +3928,142 @@
             "value": null,
             "status_ok": true,
             "value_ok": null
+          },
+          {
+            "case_id": "empty-profile",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "monthly"
+            },
+            "status": "auto",
+            "value": "monthly",
+            "status_ok": true,
+            "value_ok": true
           }
         ],
-        "placed": 1,
-        "written": 1,
+        "placed": 2,
+        "written": 2,
         "stray": [],
-        "filled_pct": 14
+        "filled_pct": 25
+      },
+      {
+        "case_id": "yearly-shop-and-land",
+        "form_id": "imbulpe-ds-income-certificate-request",
+        "fields": [
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "income-period",
+            "expected": {
+              "status": "auto",
+              "value": "yearly"
+            },
+            "status": "auto",
+            "value": "yearly",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "business-income",
+            "expected": {
+              "status": "auto",
+              "value": "360,000"
+            },
+            "status": "auto",
+            "value": "360,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "land-income",
+            "expected": {
+              "status": "auto",
+              "value": "60,000"
+            },
+            "status": "auto",
+            "value": "60,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "total-business",
+            "expected": {
+              "status": "auto",
+              "value": "360,000"
+            },
+            "status": "auto",
+            "value": "360,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "total-land",
+            "expected": {
+              "status": "auto",
+              "value": "60,000"
+            },
+            "status": "auto",
+            "value": "60,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "total-other",
+            "expected": {
+              "status": "auto",
+              "value": "12,000"
+            },
+            "status": "auto",
+            "value": "12,000",
+            "status_ok": true,
+            "value_ok": true
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "total-employment",
+            "expected": {
+              "status": "input",
+              "value": null
+            },
+            "status": "input",
+            "value": null,
+            "status_ok": true,
+            "value_ok": null
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "employment-income",
+            "expected": {
+              "status": "input",
+              "value": null
+            },
+            "status": "input",
+            "value": null,
+            "status_ok": true,
+            "value_ok": null
+          },
+          {
+            "case_id": "yearly-shop-and-land",
+            "field_id": "total-income",
+            "expected": {
+              "status": "auto",
+              "value": "432,000"
+            },
+            "status": "auto",
+            "value": "432,000",
+            "status_ok": true,
+            "value_ok": true
+          }
+        ],
+        "placed": 12,
+        "written": 12,
+        "stray": [],
+        "filled_pct": 92
       }
     ]
   }
