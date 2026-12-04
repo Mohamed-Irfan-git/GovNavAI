@@ -26,6 +26,8 @@
 #   GOVNAV_GEMINI_VERTEX       1 = Gemini through Vertex AI as the service account,
 #                              billed to the project; 0 = Gemini API key only   [1]
 #   GOVNAV_VERTEX_LOCATION     Vertex AI location for Gemini models             [global]
+#   GOVNAV_RUNTIME_BACKEND     firestore | local: where queue status, drafts and
+#                              insights events are kept                      [firestore]
 #   GOVNAV_OFFICER_EMAILS      comma-separated Google accounts allowed in /officer
 #   FIREBASE_PROJECT_ID        Firebase project for officer sign-in          [PROJECT_ID]
 #   NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_APP_ID,
@@ -65,6 +67,7 @@ WEB_MAX_INSTANCES="${WEB_MAX_INSTANCES:-3}"
 LLM_MODE="${GOVNAV_LLM_MODE:-auto}"
 GEMINI_VERTEX="${GOVNAV_GEMINI_VERTEX:-1}"
 VERTEX_LOCATION="${GOVNAV_VERTEX_LOCATION:-global}"
+RUNTIME_BACKEND="${GOVNAV_RUNTIME_BACKEND:-firestore}"
 OFFICER_EMAILS="${GOVNAV_OFFICER_EMAILS:-}"
 FIREBASE_PROJECT="${FIREBASE_PROJECT_ID:-$PROJECT_ID}"
 FIREBASE_API_KEY="${NEXT_PUBLIC_FIREBASE_API_KEY:-}"
@@ -212,6 +215,7 @@ write_agents_env() {
     printf 'GOVNAV_VERTEX_LOCATION: %s\n' "$(yaml_quote "$VERTEX_LOCATION")"
     printf 'GOVNAV_KB_BACKEND: %s\n' "'local'"
     printf 'GOVNAV_CORS_ORIGINS: %s\n' "$(yaml_quote "$cors")"
+    printf 'GOVNAV_RUNTIME_BACKEND: %s\n' "$(yaml_quote "$RUNTIME_BACKEND")"
     printf 'GOVNAV_RUNTIME_DIR: %s\n' "'/tmp/govnav-runtime'"
     printf 'GOVNAV_INDEX_DIR: %s\n' "'/tmp/govnav-index'"
     printf 'GOOGLE_CLOUD_PROJECT: %s\n' "$(yaml_quote "$PROJECT_ID")"
