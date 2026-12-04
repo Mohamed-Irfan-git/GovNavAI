@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     firebase_project_id: str | None = Field(default=None, alias="FIREBASE_PROJECT_ID")
     google_maps_api_key: str | None = Field(default=None, alias="GOOGLE_MAPS_API_KEY")
     port: int = Field(default=8080, alias="PORT")
+    gemini_timeout_s: float = Field(default=12.0, gt=0, alias="GOVNAV_GEMINI_TIMEOUT_S")
+    """Per-call limit for agent model calls; on timeout the deterministic fallbacks answer."""
 
     @property
     def effective_llm_mode(self) -> Literal["gemini", "offline"]:

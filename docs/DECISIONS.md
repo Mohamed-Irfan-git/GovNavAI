@@ -4,6 +4,14 @@ The brief says: when something is unclear, choose the option that helps a Sri La
 
 ---
 
+### D-032 · Gemini outages degrade, they don't decline everything (2026-12-04)
+Found on the first live runs with a free-tier key: Gemini Flash returned 503 (high demand), 504 (deadline) and 30+ s waits, while structured output was rejected outright because our strict schemas carry `additionalProperties` (400). Changes:
+- The schemas sent to Gemini are lenient copies (`llm.schema.for_gemini`); replies are still validated against the strict models.
+- Every agent model call has a per-call limit (`GOVNAV_GEMINI_TIMEOUT_S`, default 12 s) and one quick retry on 429/500/503 (`llm.adk`).
+- If the router still fails, the deterministic router picks from the same candidates, marked FALLBACK in the trace. The gate, the grounding guard and the verified template answer still apply.
+- Start-up waits out embedding rate limits and caches each batch. If embeddings still fail, the service starts on the n-gram embedder.
+- Model IDs can be switched in `.env` (`GOVNAV_MODEL_FLASH`) when a model is overloaded.
+
 ### D-031 · Offline and 3G: a hand-written service worker, one language per page (2026-11-29)
 The brief asks for fast loading on 3G and a checklist and Visit pack that open offline.
 - **One language per page.** Client code imports `i18n/config` (no data). The root layout sends the current language's citizen messages; the officer layout adds its four namespaces with `I18nExtend`; switching language fetches `/i18n/<lang>?v=<hash>` (static, precached). This took ~41 KB gzip of three-language dictionaries out of every route's first-load JS. jsQR, the QR encoder and the voice recorders load on first use. Home streams the procedure cards, so the hero never waits on the agent service.
