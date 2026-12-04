@@ -515,6 +515,73 @@ export interface DailyRow {
   declines: number;
 }
 
+// ---- Letter.schema.json ----
+/**
+ * UI / answer language.
+ */
+export interface Letter {
+  language: Lang;
+  procedureId: string;
+  officeId?: string | null;
+  /**
+   * @maxItems 6
+   */
+  sender:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string];
+  date: string;
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  recipient:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string];
+  salutation: string;
+  subject: string;
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  body:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string];
+  closing: string;
+  signatureName: string;
+  source?: "ai" | "template";
+}
+
+// ---- LetterRequest.schema.json ----
+/**
+ * UI / answer language.
+ */
+export interface LetterRequest {
+  procedureId: string;
+  language?: Lang;
+  profile: Profile;
+  /**
+   * Why they need it, in their own words
+   */
+  purpose: string;
+  /**
+   * Anything else to mention
+   */
+  details?: string | null;
+  officeId?: string | null;
+}
+
 // ---- LiveTokenResponse.schema.json ----
 /**
  * UI / answer language.
