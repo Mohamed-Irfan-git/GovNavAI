@@ -107,13 +107,13 @@ export const api = {
   planForm: (id: string, body: FillPlanRequest) =>
     request<FillPlan>(`/v1/forms/${encodeURIComponent(id)}/plan`, { method: "POST", body: JSON.stringify(body), timeoutMs: 45_000 }),
   /** Returns the official PDF with the confirmed values printed on it. */
-  fillForm: async (id: string, values: Record<string, string>): Promise<Blob> => {
+  fillForm: async (id: string, values: Record<string, string>, language?: Lang): Promise<Blob> => {
     let res: Response;
     try {
       res = await fetch(`${baseUrl()}/v1/forms/${encodeURIComponent(id)}/fill`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ values }),
+        body: JSON.stringify({ values, language }),
       });
     } catch {
       throw new ApiError(0, "network");

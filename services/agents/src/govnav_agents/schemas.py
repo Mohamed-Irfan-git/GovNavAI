@@ -512,6 +512,7 @@ class FormFillRequest(StrictModel):
     """The citizen-confirmed values to print. Processed in memory, never stored."""
 
     values: dict[str, Annotated[str, Field(max_length=400)]] = Field(max_length=80)
+    language: Lang | None = Field(default=None, description="Wording of choices on multilingual forms")
 
 
 # ---------------------------------------------------------------------------

@@ -143,7 +143,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
         .map((f) => [f.id, shown[f.id]!.trim()]),
     );
     try {
-      const pdf = await api.fillForm(formId, printable);
+      const pdf = await api.fillForm(formId, printable, lang);
       const inputs = Object.fromEntries(fields.filter((f) => f.status === "input" || f.source === "citizen").map((f) => [f.id, values[f.id] ?? ""]));
       await touchRequest(procedureId, lang, {
         formId,

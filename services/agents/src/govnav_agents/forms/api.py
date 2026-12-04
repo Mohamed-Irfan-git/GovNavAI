@@ -113,7 +113,7 @@ async def fill(form_id: str, body: FormFillRequest, d: DepsDep) -> Response:
     """Return the official form with the citizen-confirmed values printed on it."""
     form = _form(d, form_id)
     try:
-        pdf = render_filled_pdf(form, _pdf_bytes(form), printed_values(form, body.values))
+        pdf = render_filled_pdf(form, _pdf_bytes(form), printed_values(form, body.values, body.language))
     except FormFillError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     return Response(
