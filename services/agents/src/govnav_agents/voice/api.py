@@ -46,19 +46,21 @@ router = APIRouter(prefix="/v1/voice", tags=["voice"])
 
 
 def build_service(deps: Deps) -> VoiceService:
-    key = deps.settings.gemini_api_key
-    if deps.mode != "gemini" or not key:
+    access = deps.gemini
+    if deps.mode != "gemini" or not access.available:
         return VoiceService(
             mode="offline", live_model=MODELS.live, transcribe_model=MODELS.transcribe, tts_model=MODELS.tts
         )
+    key = access.api_key
     return VoiceService(
         mode="gemini",
         live_model=MODELS.live,
         transcribe_model=MODELS.transcribe,
         tts_model=MODELS.tts,
-        transcriber=gemini_transcriber(key, MODELS.transcribe),
-        token_minter=gemini_token_minter(key),
-        synthesizer=gemini_synthesizer(key, MODELS.tts),
+        transcriber=gemini_transcriber(access, MODELS.transcribe),
+        # Live streaming needs an API key (no Vertex AI tokens); without one, clips are transcribed.
+        token_minter=gemini_token_minter(key) if key else None,
+        synthesizer=gemini_synthesizer(access, MODELS.tts),
     )
 
 

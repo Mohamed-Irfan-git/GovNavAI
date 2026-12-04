@@ -49,9 +49,7 @@ PREFIX = "/v1/officer/procedures"
 def setup(state: Any, deps: Deps) -> None:
     """Called once at start-up to attach this feature's services to ``app.state``."""
     drafter = (
-        gemini_drafter(deps.settings.gemini_api_key, MODELS.pro)
-        if deps.mode == "gemini" and deps.settings.gemini_api_key
-        else None
+        gemini_drafter(deps.gemini, MODELS.pro) if deps.mode == "gemini" and deps.gemini.available else None
     )
     state.editor = EditorService(deps, paths.RUNTIME_DIR, drafter)
     state.editor_limiter = RateLimiter(rate_per_min=6, burst=3)
