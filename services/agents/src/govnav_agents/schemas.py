@@ -376,6 +376,9 @@ class FieldOption(StrictModel):
     annual_factor: int | None = Field(
         default=None, alias="annualFactor", gt=0, description="Money per this period x factor = per year"
     )
+    bbox: BBox | None = Field(
+        default=None, description="This answer's tick box on the form; a tick is drawn there instead of text"
+    )
 
 
 class FormField(StrictModel):
@@ -439,6 +442,8 @@ class FormMap(StrictModel):
                 raise ValueError(f"field {f.id} on page {f.page} but form has {self.page_count} pages")
             if f.type is FieldType.CHOICE and not f.options:
                 raise ValueError(f"choice field {f.id} needs options")
+            if len({o.bbox is None for o in f.options or []}) > 1:
+                raise ValueError(f"choice field {f.id}: give every answer a tick box, or none")
             if f.cells and f.type in (FieldType.MULTILINE, FieldType.SIGNATURE, FieldType.CHECKBOX):
                 raise ValueError(f"field {f.id}: letter boxes only suit single values, not {f.type.value}")
             for src in ([f.copy_of] if f.copy_of else []) + (f.sum_of or []):

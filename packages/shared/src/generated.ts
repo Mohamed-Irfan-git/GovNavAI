@@ -291,6 +291,10 @@ export interface FieldOption {
    * Money per this period x factor = per year
    */
   annualFactor?: number | null;
+  /**
+   * This answer's tick box on the form; a tick is drawn there instead of text
+   */
+  bbox?: BBox | null;
 }
 /**
  * A user-facing string in all three official languages.
