@@ -22,6 +22,7 @@ import { PdfPreview } from "@/components/form/pdf-preview";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { annualFactor, deriveValues, formatMoney, parseMoney, selectedOption } from "@/lib/form-values";
 import { getOpenRequestFor, getProfile, touchRequest } from "@/lib/store";
 
 type Stage =
@@ -32,6 +33,8 @@ type Stage =
   | { kind: "edit"; plan: FillPlan }
   | { kind: "preparing"; plan: FillPlan }
   | { kind: "ready"; plan: FillPlan; pdf: Blob; pct: number };
+
+const RUPEES = { en: "Rs", si: "රු.", ta: "ரூ." } as const;
 
 const FILLABLE = new Set(["auto", "confirm", "input", "missing"]);
 
@@ -118,8 +121,10 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
 
   const plan = stage.kind === "edit" || stage.kind === "preparing" || stage.kind === "ready" ? stage.plan : null;
   const fields = useMemo(() => plan?.fields ?? [], [plan]);
-  const pct = filledPct(fields, values);
-  const needsCheck = fields.filter((f) => f.status === "confirm" && values[f.id]?.trim() && !checked.has(f.id));
+  // What the form will show: the citizen's values, with copies and totals worked out.
+  const shown = useMemo(() => deriveValues(fields, values), [fields, values]);
+  const pct = filledPct(fields, shown);
+  const needsCheck = fields.filter((f) => f.status === "confirm" && shown[f.id]?.trim() && !checked.has(f.id));
   const autoCount = fields.filter((f) => f.status === "auto" && f.source !== "citizen").length;
   const citizenCount = fields.filter((f) => f.status !== "officer" && f.status !== "manual").length;
   const officerCount = fields.filter((f) => f.status === "officer").length;
@@ -134,8 +139,8 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
     setStage({ kind: "preparing", plan });
     const printable = Object.fromEntries(
       fields
-        .filter((f) => FILLABLE.has(f.status) && values[f.id]?.trim())
-        .map((f) => [f.id, values[f.id]!.trim()]),
+        .filter((f) => FILLABLE.has(f.status) && shown[f.id]?.trim())
+        .map((f) => [f.id, shown[f.id]!.trim()]),
     );
     try {
       const pdf = await api.fillForm(formId, printable);
@@ -269,9 +274,73 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
   }
 
   // ---- Edit / confirm ------------------------------------------------------------
+  const fieldLabel = (f: FillPlanField) => (
+    <>
+      {f.number && <span className="mr-1 text-primary">{f.number}.</span>}
+      {f.label[lang]}
+    </>
+  );
+
+  const renderChoice = (f: FillPlanField, id: string) => {
+    const current = selectedOption(f, values[f.id])?.value;
+    return (
+      <li key={f.id} className="rounded-2xl bg-surface p-3 ring-1 ring-line">
+        <fieldset aria-describedby={f.hint ? `${id}-hint` : undefined}>
+          <legend className="text-xs font-bold tracking-wide text-muted uppercase">{fieldLabel(f)}</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(f.options ?? []).map((o) => (
+              <label
+                key={o.value}
+                className={cn(
+                  "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 font-bold ring-1",
+                  current === o.value ? "bg-primary-deep text-white ring-primary-deep" : "bg-white/70 ring-line",
+                )}
+              >
+                <input
+                  type="radio"
+                  name={id}
+                  value={o.value}
+                  checked={current === o.value}
+                  onChange={() => setValue(f.id, o.value)}
+                  className="sr-only"
+                />
+                {o.label[lang]}
+              </label>
+            ))}
+          </div>
+          {f.hint && (
+            <p id={`${id}-hint`} className="mt-2 text-xs text-muted">
+              {f.hint[lang]}
+            </p>
+          )}
+        </fieldset>
+      </li>
+    );
+  };
+
+  const renderDerived = (f: FillPlanField, id: string, v: string) => {
+    const factor = annualFactor(fields, values);
+    const amount = parseMoney(v);
+    return (
+      <li key={f.id} className={cn("rounded-2xl p-3", v ? "bg-green/6 ring-1 ring-green/40" : "bg-surface ring-1 ring-line")}>
+        <p className="text-xs font-bold tracking-wide text-muted uppercase">{fieldLabel(f)}</p>
+        <output id={id} aria-live="polite" className="mt-1 block min-h-8 text-lg font-bold">
+          {v ? `${RUPEES[lang]} ${v}` : "—"}
+        </output>
+        <p className="mt-1 text-xs text-muted">
+          {t("form.derived")}
+          {f.sumOf && amount !== null && factor !== 1 && <> · {t("form.perYear", { amount: formatMoney(amount * factor) })}</>}
+        </p>
+        {f.hint && <p className="mt-1 text-xs text-muted">{f.hint[lang]}</p>}
+      </li>
+    );
+  };
+
   const renderField = (f: FillPlanField) => {
     const id = `${uid}-${f.id}`;
-    const v = values[f.id] ?? "";
+    const v = shown[f.id] ?? "";
+    if (f.type === "choice") return renderChoice(f, id);
+    if (f.copyOf || f.sumOf) return renderDerived(f, id, v);
     const isChecked = checked.has(f.id);
     const tone =
       f.status === "manual"
@@ -316,7 +385,7 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
                 value={v}
                 maxLength={f.maxChars ?? 400}
                 placeholder={t("form.typeHere")}
-                inputMode={f.type === "nic" ? "text" : f.id.includes("income") || f.id.startsWith("total") ? "decimal" : undefined}
+                inputMode={f.type === "money" ? "numeric" : f.type === "nic" ? "text" : undefined}
                 onChange={(e) => setValue(f.id, e.target.value)}
                 aria-describedby={`${id}-status`}
                 className={cn(
@@ -368,9 +437,9 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
     );
   };
 
+  // One list in the paper form's own order. Fields never move while the citizen types:
+  // moving them re-created the input and lost focus after the first character.
   const visible = p.fields.filter((f) => f.status !== "officer");
-  const mainFields = visible.filter((f) => !f.optional || values[f.id]?.trim());
-  const optionalFields = visible.filter((f) => f.optional && !values[f.id]?.trim());
   return (
     <div className="mx-auto max-w-2xl px-4 py-5">
       {pageTitle}
@@ -411,16 +480,8 @@ export function FormView({ procedureId, formIds }: { procedureId: string; formId
       </div>
 
       <ul className="space-y-2.5">
-        {mainFields.map((f) => renderField(f))}
+        {visible.map((f) => renderField(f))}
       </ul>
-      {optionalFields.length > 0 && (
-        <details className="mt-3 rounded-2xl bg-surface-2 p-3">
-          <summary className="min-h-12 cursor-pointer py-2 font-semibold">
-            {t("form.optional")} ({optionalFields.length})
-          </summary>
-          <ul className="mt-2 space-y-2.5">{optionalFields.map((f) => renderField(f))}</ul>
-        </details>
-      )}
 
       {officerCount > 0 && (
         <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-surface-2 p-3 text-sm text-muted">

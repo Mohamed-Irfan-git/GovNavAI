@@ -308,7 +308,9 @@
     "error": "Could not prepare the form. Please try again.",
     "noForm": "There is no official form for this procedure yet. Ask at the office.",
     "previewFallback": "Preview is not available on this phone. Use Download to open the PDF.",
-    "previewAlt": "Preview of your filled form, page 1"
+    "previewAlt": "Preview of your filled form, page 1",
+    "derived": "Filled in for you from your answers above",
+    "perYear": "about Rs {amount} a year"
   },
   "studio": {
     "title": "Form Studio",
