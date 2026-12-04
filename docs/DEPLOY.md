@@ -41,6 +41,13 @@ the key later.
 4. Store it (see [§3, adding the Gemini key later](#adding-the-gemini-key-later)). Never put it in `.env` on a shared
    machine or in a chat.
 
+**Vertex AI (default on Cloud Run, D-034).** The deployed agent service calls Gemini through
+Vertex AI as its service account (`roles/aiplatform.user`, location `global`), billed to the
+project with no key and none of the Gemini API free-tier limits. The script grants the role
+and sets `GOVNAV_GEMINI_VERTEX=1`. The API key is still worth storing: Gemini Live
+streaming voice needs it (Vertex AI has no ephemeral tokens), and without it voice falls back
+to recorded clips. Pass `GOVNAV_GEMINI_VERTEX=0` to use the key for everything.
+
 ### 1.3 Google Maps keys (optional)
 Without keys the app shows a static fallback map and the curated office data only.
 

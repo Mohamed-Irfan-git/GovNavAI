@@ -23,6 +23,9 @@
 #   AGENTS_MEMORY / AGENTS_CPU                                                  [2Gi / 1]
 #   WEB_MIN_INSTANCES / WEB_MAX_INSTANCES                                       [0 / 3]
 #   GOVNAV_LLM_MODE            auto | gemini | offline                          [auto]
+#   GOVNAV_GEMINI_VERTEX       1 = Gemini through Vertex AI as the service account,
+#                              billed to the project; 0 = Gemini API key only   [1]
+#   GOVNAV_VERTEX_LOCATION     Vertex AI location for Gemini models             [global]
 #   GOVNAV_OFFICER_EMAILS      comma-separated Google accounts allowed in /officer
 #   FIREBASE_PROJECT_ID        Firebase project for officer sign-in          [PROJECT_ID]
 #   NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_APP_ID,
@@ -60,6 +63,8 @@ AGENTS_CPU="${AGENTS_CPU:-1}"
 WEB_MIN_INSTANCES="${WEB_MIN_INSTANCES:-0}"
 WEB_MAX_INSTANCES="${WEB_MAX_INSTANCES:-3}"
 LLM_MODE="${GOVNAV_LLM_MODE:-auto}"
+GEMINI_VERTEX="${GOVNAV_GEMINI_VERTEX:-1}"
+VERTEX_LOCATION="${GOVNAV_VERTEX_LOCATION:-global}"
 OFFICER_EMAILS="${GOVNAV_OFFICER_EMAILS:-}"
 FIREBASE_PROJECT="${FIREBASE_PROJECT_ID:-$PROJECT_ID}"
 FIREBASE_API_KEY="${NEXT_PUBLIC_FIREBASE_API_KEY:-}"
@@ -203,6 +208,8 @@ write_agents_env() {
   local file="$1" cors="$2"
   {
     printf 'GOVNAV_LLM_MODE: %s\n' "$(yaml_quote "$LLM_MODE")"
+    printf 'GOVNAV_GEMINI_VERTEX: %s\n' "$(yaml_quote "$GEMINI_VERTEX")"
+    printf 'GOVNAV_VERTEX_LOCATION: %s\n' "$(yaml_quote "$VERTEX_LOCATION")"
     printf 'GOVNAV_KB_BACKEND: %s\n' "'local'"
     printf 'GOVNAV_CORS_ORIGINS: %s\n' "$(yaml_quote "$cors")"
     printf 'GOVNAV_RUNTIME_DIR: %s\n' "'/tmp/govnav-runtime'"
@@ -232,6 +239,7 @@ info "account $account, project $PROJECT_ID ($PROJECT_NUMBER), region $REGION, t
 log "Enabling APIs"
 gc services enable \
   run.googleapis.com \
+  aiplatform.googleapis.com \
   artifactregistry.googleapis.com \
   cloudbuild.googleapis.com \
   secretmanager.googleapis.com \
@@ -274,6 +282,12 @@ ensure_sa "$WEB_SA_NAME" "GovNavAI web app (Cloud Run)"
 gc projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${AGENTS_SA}" --role=roles/datastore.user --condition=None >/dev/null
 info "${AGENTS_SA_NAME}: roles/datastore.user"
+if [[ "$GEMINI_VERTEX" == "1" ]]; then
+  # Gemini through Vertex AI as this service account: no key in the service (D-034).
+  gc projects add-iam-policy-binding "$PROJECT_ID" \
+    --member="serviceAccount:${AGENTS_SA}" --role=roles/aiplatform.user --condition=None >/dev/null
+  info "${AGENTS_SA_NAME}: roles/aiplatform.user (Gemini on Vertex AI, ${VERTEX_LOCATION})"
+fi
 
 if [[ "$BUILD_WITH" == "cloudbuild" && "$GRANT_BUILD_ROLES" == "1" ]]; then
   # New projects run Cloud Build as the Compute Engine default service account,
