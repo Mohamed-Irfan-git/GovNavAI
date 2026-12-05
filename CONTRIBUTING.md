@@ -36,6 +36,8 @@ Write the body for a reviewer: what changed and why, and how you checked it. Com
 ## Definition of done
 
 - **Agent service:** `uv run ruff check src tests`, `uv run ruff format --check src tests`, `uv run mypy src` and `uv run pytest` pass.
+- **Integration:** `pnpm test:integration` passes. A new official form, procedure or API route is covered there automatically or gets its own case.
+- **Before a deploy is announced:** `pnpm test:system` passes against the deployed URLs.
 - **Web:** `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. Check the screen at 375 px and 1280 px, in සිං, த and En, with the keyboard. User-facing flows keep `pnpm e2e` green (use `PLAYWRIGHT_CHANNEL=chrome` for an installed Chrome).
 - **Schemas:** after editing `schemas.py`, run `pnpm schemas` and commit the regenerated JSON Schemas and TypeScript types with it.
 - **Answers:** changes to routing, retrieval or answers keep `pnpm evals --mode offline` at its current level, with no new wrong answers.

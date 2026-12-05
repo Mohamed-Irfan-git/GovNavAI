@@ -63,7 +63,7 @@
     "source": "Source",
     "verifiedOn": "Verified {date}",
     "verifiedBy": "by {name}",
-    "sampleData": "Sample data, confirm with office",
+    "sampleData": "Not yet confirmed by the office",
     "openSource": "Open source document",
     "seeChecklist": "See my document checklist",
     "documents": "{count} documents to bring",
@@ -111,6 +111,7 @@
   "offices": {
     "title": "Offices near you",
     "subtitle": "Grama Niladhari, Divisional Secretariat and other government offices for the Kuruwita area.",
+    "unconfirmed": "Office details come from public sources and are still being confirmed with each office. Call before you travel.",
     "distanceFromTown": "Distances from Kuruwita town",
     "distanceFromYou": "Distances from where you are now",
     "useLocation": "Use my location",
