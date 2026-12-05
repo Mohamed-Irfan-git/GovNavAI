@@ -1,4 +1,4 @@
-"""HTTP routes for the Procedure editor (officer console, BUILD_PROMPT item 9).
+"""HTTP routes for the Procedure editor (officer console).
 
 Every route needs a signed-in officer (:data:`OfficerDep`). Nothing a drafter writes is
 live until a named officer approves it here.

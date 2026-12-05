@@ -5,7 +5,7 @@ import { waitForOfflineCopy } from "./helpers";
 import { t } from "./i18n";
 
 /**
- * Kumari's journey from BUILD_PROMPT.md: a mother in Kuruwita needs an income certificate
+ * Kumari's journey: a mother in Kuruwita needs an income certificate
  * for her daughter's scholarship. Every step finds things by role and accessible name, in
  * the citizen's own language, so the test also proves those names exist.
  *
