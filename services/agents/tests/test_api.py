@@ -23,6 +23,7 @@ def test_health(client: TestClient) -> None:
     assert body["procedures"] == 2
     assert r.headers["x-content-type-options"] == "nosniff"
     assert body["gemini"] == "none"
+    assert body["modelArmor"] is False
     assert client.get("/v1/health").json() == body  # the path Cloud Run does not reserve
 
 

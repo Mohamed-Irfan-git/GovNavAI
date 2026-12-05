@@ -1,4 +1,4 @@
-<p align="center"><img src="resources/Sri%20Lankan%20Navigation%20Tech%20Logo.png" alt="GovNavAI" width="380"></p>
+<p align="center"><img src="apps/web/public/brand/wordmark.webp" alt="GovNavAI" width="380"></p>
 
 <h1 align="center">GovNavAI</h1>
 
@@ -9,9 +9,8 @@
 
 <p align="center">
   <a href="https://govnav-web-wr2lfcwmgq-el.a.run.app"><b>Open the live app</b></a> ·
-  <a href="docs/SUBMISSION.md">Submission</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="docs/DEMO_SCRIPT.md">Demo script</a> ·
+  <a href="docs/DEPLOY.md">Deploy</a> ·
   <a href="evals/gemini/REPORT.md">Evaluation</a>
 </p>
 
@@ -123,7 +122,7 @@ Every answer shows how it was made:
 - **Model Armor and the gates** stop prompt injection and harmful requests; uploaded circulars are data, never instructions.
 - **Fairness across languages**: the evaluation reports Sinhala, Tamil, English, Singlish and Tanglish separately.
 
-See [`docs/SUBMISSION.md`](docs/SUBMISSION.md) for limits and next steps, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for every design decision (D-001 to D-037).
+Every design decision, with its reasons and limits, is in [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-001 to D-037).
 
 ## Evaluation
 
@@ -184,15 +183,23 @@ Next.js reads env files only from `apps/web/`; the root `.env` is for the agent 
 
 ## Tests
 
+GovNavAI is tested at five levels:
+
+| Level | Command | What it covers |
+|---|---|---|
+| **Unit** | `pnpm test` | 312 agent tests (pytest) and 194 web tests (Vitest): retrieval, gates, grounding, form overlay, letters, Sinhala/Tamil text, NIC parsing, navigation and more |
+| **Integration** | `pnpm test:integration` | The real knowledge base through the HTTP API, offline: every official form planned, filled and checked for box overlaps; every procedure found from Sinhala, Tamil, English, Singlish and Tanglish questions; offices, letters, follow-ups, declines, and officer routes closed to citizens (49 tests) |
+| **End to end** | `pnpm e2e` | Playwright in a real browser: Kumari's whole journey (a Singlish question, checklist, profile from her NIC, filled form, Visit pack that opens offline, Tamil, an honest decline) with axe WCAG 2.1 AA checks on every screen (48 tests) |
+| **System** | `pnpm test:system` | Black-box checks of a running deployment: health, every page loads, security headers, CORS, real Gemini answers in five varieties within the time budget, Model Armor stopping prompt injection, every form and a letter printed, officer routes closed (13 tests) |
+| **Evaluation** | `pnpm evals` | 90 multilingual cases scored for routing, declines, language, grounding and facts, plus form-fill accuracy |
+
+The system tests need the URLs of the system under test, for example the local servers:
+
 ```bash
-pnpm test                     # web unit tests (Vitest) and agent tests (pytest)
-pnpm lint && pnpm typecheck
-cd services/agents && uv run ruff check src tests && uv run mypy src
-pnpm e2e                      # Playwright: builds the web app and runs it with an offline agent service
-pnpm evals                    # the multilingual evaluation
+GOVNAV_SYSTEM_API=http://localhost:8787 GOVNAV_SYSTEM_WEB=http://localhost:3000 pnpm test:system
 ```
 
-Today: 312 agent tests, 194 web unit tests and 48 end-to-end tests. The end-to-end suite follows Kumari's whole journey (a Singlish question, checklist, profile from her NIC, filled form, Visit pack that opens offline, Tamil, an honest decline) with axe WCAG 2.1 AA checks on every screen. Use `PLAYWRIGHT_CHANNEL=chrome` to run it in an installed Chrome.
+Lint and types: `pnpm lint && pnpm typecheck`, and `cd services/agents && uv run ruff check src tests && uv run mypy src`. Use `PLAYWRIGHT_CHANNEL=chrome` to run the browser tests in an installed Chrome.
 
 After changing `services/agents/src/govnav_agents/schemas.py`, run `pnpm schemas` to regenerate the JSON Schemas and TypeScript types.
 
