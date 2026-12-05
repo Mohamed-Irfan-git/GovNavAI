@@ -13,6 +13,8 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test && cd services/agents && uv run pytest",
+    "test:integration": "cd services/agents && uv run pytest tests/integration",
+    "test:system": "cd services/agents && uv run pytest tests/system -rs",
     "schemas": "cd services/agents && uv run python -m govnav_agents.scripts.export_schemas && cd ../.. && pnpm --filter @govnav/shared gen",
     "evals": "cd services/agents && uv run python -m govnav_agents.scripts.run_evals",
     "e2e": "pnpm --filter @govnav/web test:e2e"

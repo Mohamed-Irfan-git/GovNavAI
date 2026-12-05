@@ -141,7 +141,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     # and in Docker; /v1/health is the same check on a run.app URL.
     @app.get("/healthz")
     @app.get("/v1/health")
-    async def healthz(d: DepsDep) -> dict[str, Any]:
+    async def healthz(d: DepsDep, request: Request) -> dict[str, Any]:
         return {
             "ok": True,
             "version": __version__,
@@ -150,6 +150,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             "offices": len(d.kb.offices()),
             "embedder": d.retriever.embedder.model_id,
             "gemini": d.gemini.label,
+            "modelArmor": request.app.state.shield is not None,
         }
 
     @app.post("/v1/ask", response_model=AskResponse, response_model_by_alias=True)
