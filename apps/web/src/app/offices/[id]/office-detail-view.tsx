@@ -129,11 +129,8 @@ export function OfficeDetailView({
       <BackLink fallback="/offices" className="-ml-2" />
 
       <header className="mt-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TypeBadge type={office.type} />
-          {office.verification.demoData && <DemoLabel />}
-        </div>
-        <h1 className="mt-2 text-2xl leading-tight font-extrabold">{office.name[lang]}</h1>
+        <TypeBadge type={office.type} />
+        <h1 className="mt-1 text-2xl leading-tight font-extrabold">{office.name[lang]}</h1>
         <p className="mt-1 flex items-start gap-1 text-muted">
           <MapPin aria-hidden className="mt-1 size-4 shrink-0" />
           <span>{office.address[lang]}</span>
@@ -143,6 +140,11 @@ export function OfficeDetailView({
           <BusyPill office={office} />
         </div>
         {office.queueStatus === "busy" && <p className="mt-2 text-sm text-saffron-ink">{t("offices.busyNote")}</p>}
+        {office.verification.demoData && (
+          <p className="mt-2">
+            <DemoLabel />
+          </p>
+        )}
       </header>
 
       <div className="mt-4 flex flex-wrap gap-2">

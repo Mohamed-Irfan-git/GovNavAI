@@ -7,7 +7,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { directionsUrl, formatKm, mapsSearchUrl, telHref } from "@/lib/offices";
-import { BusyPill, DemoLabel, OpenStatus, TypeBadge } from "./office-bits";
+import { BusyPill, OpenStatus, TypeBadge } from "./office-bits";
 
 type L10n = Record<Lang, string>;
 
@@ -43,11 +43,8 @@ export function OfficeCard({
         selected ? "ring-2 ring-primary" : "ring-line",
       )}
     >
-      <div className="flex flex-wrap items-center gap-1.5">
-        <TypeBadge type={office.type} />
-        {office.verification.demoData && <DemoLabel />}
-      </div>
-      <h2 id={titleId} className="mt-1.5 text-lg leading-snug font-extrabold">
+      <TypeBadge type={office.type} />
+      <h2 id={titleId} className="mt-1 text-lg leading-snug font-extrabold">
         <Link href={`/offices/${office.id}`} className="hover:underline">
           {office.name[lang]}
         </Link>
@@ -64,18 +61,17 @@ export function OfficeCard({
       </div>
 
       {handles.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
-          <span className="text-xs font-bold text-muted">{t("offices.handles")}</span>
-          {handles.map((id) => (
-            <Link
-              key={id}
-              href={`/procedures/${id}`}
-              className="inline-flex min-h-12 items-center rounded-full bg-surface-2 px-3.5 font-semibold ring-1 ring-line hover:ring-primary/40"
-            >
-              {procedureNames.get(id)?.[lang]}
-            </Link>
+        <p className="mt-3 text-sm leading-7">
+          <span className="text-muted">{t("offices.handles")} </span>
+          {handles.map((id, i) => (
+            <span key={id}>
+              {i > 0 && <span className="text-muted">, </span>}
+              <Link href={`/procedures/${id}`} className="font-semibold text-primary underline-offset-4 hover:underline">
+                {procedureNames.get(id)?.[lang]}
+              </Link>
+            </span>
           ))}
-        </div>
+        </p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">

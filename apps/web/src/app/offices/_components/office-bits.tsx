@@ -1,7 +1,6 @@
 "use client";
 
 import type { Office, OpeningHours } from "@govnav/shared";
-import { CircleAlert, Clock, Users } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/cn";
 import { openState, slTime, type OpenState } from "@/lib/hours";
@@ -24,12 +23,7 @@ export function nextChangeText(state: OpenState, t: T): string {
 export function TypeBadge({ type, className }: { type: Office["type"]; className?: string }) {
   const { t } = useI18n();
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full bg-primary/8 px-2 py-0.5 text-xs font-bold text-primary",
-        className,
-      )}
-    >
+    <span className={cn("text-xs font-bold tracking-wide text-primary uppercase", className)}>
       {t(`offices.type.${type}`)}
     </span>
   );
@@ -45,17 +39,12 @@ export function OpenStatus({ hours, now }: { hours: OpeningHours[]; now: Date | 
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-sm">
       {state.kind !== "unknown" && (
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold",
-            open ? "bg-green text-white" : "bg-surface-2 text-ink ring-1 ring-line",
-          )}
-        >
-          <Clock aria-hidden className="size-3" />
+        <span className={cn("inline-flex items-center gap-1.5 font-semibold", open ? "text-green" : "text-ink")}>
+          <span aria-hidden className={cn("size-2 rounded-full", open ? "bg-green" : "bg-muted/60")} />
           {open ? t("common.open") : t("common.closed")}
         </span>
       )}
-      <span className="text-muted">{nextChangeText(state, t)}</span>
+      <span className="text-muted">{state.kind !== "unknown" && "· "}{nextChangeText(state, t)}</span>
     </span>
   );
 }
@@ -66,20 +55,16 @@ export function BusyPill({ office }: { office: Pick<Office, "queueStatus" | "que
   if (office.queueStatus !== "busy") return null;
   const time = office.queueUpdatedAt ? slTime(office.queueUpdatedAt) : null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-saffron/15 px-2 py-0.5 text-xs font-bold text-saffron-ink ring-1 ring-saffron/30">
-      <Users aria-hidden className="size-3" />
+    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-saffron-ink">
+      <span aria-hidden className="size-2 rounded-full bg-saffron" />
       {t("common.busy")}
-      {time && <span className="font-semibold">· {t("offices.busyUpdated", { time })}</span>}
+      {time && <span className="font-normal">· {t("offices.busyUpdated", { time })}</span>}
     </span>
   );
 }
 
+/** A quiet note for records an officer at the office has not confirmed yet. */
 export function DemoLabel() {
   const { t } = useI18n();
-  return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-saffron/12 px-1.5 py-0.5 text-xs font-semibold text-saffron-ink">
-      <CircleAlert aria-hidden className="size-3" />
-      {t("chat.sampleData")}
-    </span>
-  );
+  return <span className="text-xs text-muted">{t("chat.sampleData")}</span>;
 }
