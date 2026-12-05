@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://govnav-web-wr2lfcwmgq-el.a.run.app"><b>Open the live app</b></a> ·
+  <a href="https://govnav-web-c2mih2zoqq-el.a.run.app"><b>Open the live app</b></a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/DEPLOY.md">Deploy</a> ·
   <a href="evals/gemini/REPORT.md">Evaluation</a>

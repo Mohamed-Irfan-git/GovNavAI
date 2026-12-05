@@ -16,7 +16,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: process.env.SCREENS_BASE_URL ?? "https://govnav-web-wr2lfcwmgq-el.a.run.app",
+    baseURL: process.env.SCREENS_BASE_URL ?? "https://govnav-web-c2mih2zoqq-el.a.run.app",
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     locale: "en-GB",
     timezoneId: "Asia/Colombo",
