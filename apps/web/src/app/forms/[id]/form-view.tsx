@@ -526,7 +526,7 @@ export function FormView({
               </span>
             )}
             <span className="rounded-full bg-surface-2 px-2 py-0.5">{t("form.pages", { count: p.pageCount })}</span>
-            {p.demoData && <span className="rounded-full bg-saffron/15 px-2 py-0.5 text-saffron-ink">{t("chat.sampleData")}</span>}
+            {p.demoData && <span className="py-0.5 font-normal text-muted">{t("chat.sampleData")}</span>}
           </div>
           {formId && (
             <a href={api.blankFormUrl(formId)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-primary underline">

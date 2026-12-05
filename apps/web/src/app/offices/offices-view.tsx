@@ -117,6 +117,9 @@ export function OfficesView({
     <div className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="text-2xl font-extrabold">{t("offices.title")}</h1>
       <p className="mt-1 text-muted">{t("offices.subtitle")}</p>
+      {items?.some((o) => o.verification.demoData) && (
+        <p className="mt-2 max-w-3xl text-sm text-muted">{t("offices.unconfirmed")}</p>
+      )}
 
       {procedureId && (
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-gold/15 p-3 ring-1 ring-gold/40">

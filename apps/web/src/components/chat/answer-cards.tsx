@@ -65,12 +65,7 @@ export function SourceChip({ source }: { source: AnswerCardT["source"] }) {
           </a>
         )}
       </div>
-      {source.demoData && (
-        <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-saffron/12 px-2 py-1 text-xs font-semibold text-saffron-ink">
-          <CircleAlert aria-hidden className="size-3.5" />
-          {t("chat.sampleData")}
-        </p>
-      )}
+      {source.demoData && <p className="mt-1.5 pl-6 text-xs text-muted">{t("chat.sampleData")}</p>}
     </div>
   );
 }
