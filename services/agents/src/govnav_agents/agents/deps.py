@@ -39,7 +39,7 @@ def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None =
         # ADK builds its own Gemini client from the process environment.
         gemini.export_for_adk()
     embedder: Embedder
-    if mode == "gemini" and gemini.available:
+    if mode == "gemini" and gemini.available and settings.embeddings == "gemini":
         embedder = CachedEmbedder(
             GeminiEmbedder(gemini.for_embeddings(), MODELS.embedding, MODELS.embedding_dim), INDEX_DIR
         )

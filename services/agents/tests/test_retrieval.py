@@ -210,3 +210,11 @@ def test_search_survives_query_embedding_failure(seed: Deps) -> None:
     result = retriever.search("How do I get an income certificate?")
     assert result.hits[0].procedure_id == "income-certificate"
     assert "dense: n-gram fallback" in result.notes
+
+
+def test_ngram_embeddings_setting_keeps_gemini_for_answers() -> None:
+    deps = build_deps(
+        Settings(GOVNAV_LLM_MODE="gemini", GEMINI_API_KEY="test-key", GOVNAV_EMBEDDINGS="ngram")
+    )
+    assert deps.mode == "gemini"
+    assert deps.retriever.embedder.model_id.startswith("ngram")
