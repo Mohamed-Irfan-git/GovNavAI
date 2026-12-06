@@ -26,6 +26,7 @@
 #   GOVNAV_GEMINI_VERTEX       1 = Gemini through Vertex AI as the service account,
 #                              billed to the project; 0 = Gemini API key only   [1]
 #   GOVNAV_VERTEX_LOCATION     Vertex AI location for Gemini models             [global]
+#   GOVNAV_MODEL_FLASH         override the Flash model id (default in llm/models.py)
 #   GOVNAV_RUNTIME_BACKEND     firestore | local: where queue status, drafts and
 #                              insights events are kept                      [firestore]
 #   GOVNAV_MODEL_ARMOR_TEMPLATE  Model Armor template screening citizen messages;
@@ -220,6 +221,10 @@ write_agents_env() {
     printf 'GOVNAV_VERTEX_LOCATION: %s\n' "$(yaml_quote "$VERTEX_LOCATION")"
     # Embeddings are regional: next to Cloud Run they answer ~4x faster (D-037).
     printf 'GOVNAV_VERTEX_EMBEDDING_LOCATION: %s\n' "$(yaml_quote "$REGION")"
+    # A model override (e.g. a faster Flash) must survive redeploys: --env-vars-file replaces all.
+    if [[ -n "${GOVNAV_MODEL_FLASH:-}" ]]; then
+      printf 'GOVNAV_MODEL_FLASH: %s\n' "$(yaml_quote "$GOVNAV_MODEL_FLASH")"
+    fi
     printf 'GOVNAV_KB_BACKEND: %s\n' "'local'"
     printf 'GOVNAV_CORS_ORIGINS: %s\n' "$(yaml_quote "$cors")"
     printf 'GOVNAV_RUNTIME_BACKEND: %s\n' "$(yaml_quote "$RUNTIME_BACKEND")"
