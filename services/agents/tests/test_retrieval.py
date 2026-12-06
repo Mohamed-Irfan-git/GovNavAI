@@ -181,3 +181,32 @@ def test_gemini_mode_hands_the_settings_key_to_adk(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(embeddings.GeminiEmbedder, "embed", lambda *a: (_ for _ in ()).throw(RuntimeError()))
     build_deps(Settings(GOVNAV_LLM_MODE="gemini", GEMINI_API_KEY="key-from-dotenv"))
     assert os.environ["GEMINI_API_KEY"] == "key-from-dotenv"
+
+
+class _FailingAfterIndex:
+    """Gemini-shaped embedder that indexes fine, then fails like spent credits do."""
+
+    model_id = "gemini-embedding-test"
+    dim = 2048
+
+    def __init__(self) -> None:
+        from govnav_agents.retrieval.embeddings import NgramEmbedder
+
+        self._inner = NgramEmbedder(self.dim)
+        self.down = False
+
+    def embed(self, texts: list[str], task: str):  # type: ignore[no-untyped-def]
+        if self.down:
+            raise RuntimeError("403 billing disabled")
+        return self._inner.embed(texts, task)  # type: ignore[arg-type]
+
+
+def test_search_survives_query_embedding_failure(seed: Deps) -> None:
+    from govnav_agents.retrieval.hybrid import HybridRetriever
+
+    embedder = _FailingAfterIndex()
+    retriever = HybridRetriever(seed.kb.procedures(), embedder)
+    embedder.down = True
+    result = retriever.search("How do I get an income certificate?")
+    assert result.hits[0].procedure_id == "income-certificate"
+    assert "dense: n-gram fallback" in result.notes

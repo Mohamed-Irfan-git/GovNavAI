@@ -188,6 +188,27 @@ class HybridRetriever:
             (time.perf_counter() - t0) * 1000,
         )
         self._procedure_ids = sorted({v.procedure_id for v in self.views})
+        self._ngram: tuple[NgramEmbedder, np.ndarray] | None = None
+
+    def _query_vector(self, query: str, notes: list[str]) -> tuple[np.ndarray, np.ndarray, str]:
+        """The query vector, the matrix it is scored against and the calibration to use.
+
+        When Gemini embeddings fail at query time (quota, credits, network), the dense half
+        falls back to the n-gram embedder over the same views, so the citizen still gets an
+        answer instead of an error.
+        """
+        try:
+            return self.embedder.embed([query], "RETRIEVAL_QUERY")[0], self._matrix, "main"
+        except Exception as exc:
+            if isinstance(self.embedder, NgramEmbedder):
+                raise
+            log.warning("query embedding failed (%s); dense search uses the n-gram fallback", type(exc).__name__)
+            notes.append("dense: n-gram fallback")
+            if self._ngram is None:
+                ngram = NgramEmbedder()
+                self._ngram = (ngram, ngram.embed([v.text for v in self.views], "RETRIEVAL_DOCUMENT"))
+            ngram, matrix = self._ngram
+            return ngram.embed([query], "RETRIEVAL_QUERY")[0], matrix, "ngram"
 
     def _per_procedure_max(self, scores: np.ndarray) -> dict[str, tuple[float, int]]:
         best: dict[str, tuple[float, int]] = {}
@@ -238,8 +259,9 @@ class HybridRetriever:
         q_tokens = tokens(query)
         notes: list[str] = []
 
-        qv = self.embedder.embed([query], "RETRIEVAL_QUERY")[0]
-        dense_best = self._per_procedure_max(self._matrix @ qv)
+        qv, matrix, used = self._query_vector(query, notes)
+        calibration = self.calibration if used == "main" else CALIBRATIONS["ngram"]
+        dense_best = self._per_procedure_max(matrix @ qv)
         bm25_best = self._per_procedure_max(np.asarray(self._bm25.get_scores(q_tokens)))
         coverage = self._coverage(q_tokens)
         anchors, unknown = self.anchors(query)
@@ -256,7 +278,7 @@ class HybridRetriever:
         hits: list[Hit] = []
         for pid in self._procedure_ids:
             d_sim, d_idx = dense_best[pid]
-            d_conf = self.calibration(d_sim)
+            d_conf = calibration(d_sim)
             l_conf = coverage.get(pid, 0.0) if bm25_best[pid][0] > 0 else 0.0
             conf = self.dense_weight * d_conf + (1 - self.dense_weight) * l_conf
             hits.append(
