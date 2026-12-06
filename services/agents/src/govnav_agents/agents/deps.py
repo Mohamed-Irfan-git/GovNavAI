@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Literal
@@ -28,6 +29,19 @@ class Deps:
     vision: Extractor | None = None
     gemini: GeminiAccess = field(default_factory=GeminiAccess)
     """Where Gemini calls go: Vertex AI or the API key (D-034)."""
+    index_upgrade: threading.Thread | None = None
+    """With GOVNAV_EMBEDDINGS=background: the thread building the Gemini index."""
+
+
+def _upgrade_index(deps: Deps, embedder: Embedder) -> None:
+    """Build the Gemini index while the n-gram index serves, then swap it in."""
+    try:
+        HybridRetriever(deps.kb.procedures(), embedder)  # slow part: fills the cache, waits out 429s
+        # Rebuild from the current records (an officer may have published one meanwhile): cached, fast.
+        deps.retriever = HybridRetriever(deps.kb.procedures(), embedder)
+        log.info("search index upgraded to %s", embedder.model_id)
+    except Exception as exc:  # the n-gram index keeps serving
+        log.warning("Gemini index not built (%s); the n-gram index stays", type(exc).__name__)
 
 
 def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None = None) -> Deps:
@@ -39,7 +53,29 @@ def build_deps(settings: Settings | None = None, kb: LocalKnowledgeBase | None =
         # ADK builds its own Gemini client from the process environment.
         gemini.export_for_adk()
     embedder: Embedder
-    if mode == "gemini" and gemini.available:
+    gemini_embeddings = mode == "gemini" and gemini.available and settings.embeddings != "ngram"
+    if gemini_embeddings and settings.embeddings == "background":
+        deps = Deps(
+            settings=settings,
+            kb=kb,
+            retriever=HybridRetriever(kb.procedures(), NgramEmbedder()),
+            mode=mode,
+            vision=gemini_extractor(gemini, MODELS.flash),
+            gemini=gemini,
+        )
+        slow = CachedEmbedder(
+            GeminiEmbedder(gemini.for_embeddings(), MODELS.embedding, MODELS.embedding_dim, max_wait_s=900),
+            INDEX_DIR,
+        )
+        deps.index_upgrade = threading.Thread(
+            target=_upgrade_index, args=(deps, slow), name="index-upgrade", daemon=True
+        )
+        deps.index_upgrade.start()
+        log.info(
+            "deps ready: mode=%s gemini=%s; n-gram index now, Gemini index in background", mode, gemini.label
+        )
+        return deps
+    if gemini_embeddings:
         embedder = CachedEmbedder(
             GeminiEmbedder(gemini.for_embeddings(), MODELS.embedding, MODELS.embedding_dim), INDEX_DIR
         )
