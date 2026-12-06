@@ -232,5 +232,6 @@ PROJECT_ID=your-project GOVNAV_OFFICER_EMAILS=officer@example.com ./scripts/depl
 | **Mohamed Sharfan** ([@MohamedSharfan](https://github.com/MohamedSharfan)) | Lead: agent service, retrieval, knowledge base, schemas, deployment, evaluation, docs |
 | **[@Mohamed-Irfan-git](https://github.com/Mohamed-Irfan-git)** | Citizen web app and officer console UI, accessibility, i18n |
 | **[@razim2003](https://github.com/razim2003)** | Form pipeline: Form Studio, form maps, PDF overlay, the form screen |
+| **OpenAI Codex** (AI assistant) | Assisted with the profile-save confirmation and its English, Sinhala and Tamil translations |
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) to work on the project.
