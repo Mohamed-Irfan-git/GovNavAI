@@ -218,3 +218,26 @@ def test_ngram_embeddings_setting_keeps_gemini_for_answers() -> None:
     )
     assert deps.mode == "gemini"
     assert deps.retriever.embedder.model_id.startswith("ngram")
+
+
+def test_background_embeddings_serve_at_once_then_upgrade(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import govnav_agents.agents.deps as deps_module
+
+    class FakeGemini(_FailingAfterIndex):
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            super().__init__()
+
+    monkeypatch.setattr(deps_module, "GeminiEmbedder", FakeGemini)
+    monkeypatch.setattr(deps_module, "INDEX_DIR", tmp_path)
+    deps = build_deps(
+        Settings(GOVNAV_LLM_MODE="gemini", GEMINI_API_KEY="test-key", GOVNAV_EMBEDDINGS="background")
+    )
+    assert deps.mode == "gemini" and deps.index_upgrade is not None
+    deps.index_upgrade.join(timeout=60)
+    assert deps.retriever.embedder.model_id == "gemini-embedding-test"
+    assert (
+        deps.retriever.search("How do I get an income certificate?").hits[0].procedure_id
+        == "income-certificate"
+    )

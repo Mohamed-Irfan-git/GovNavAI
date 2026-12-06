@@ -38,9 +38,10 @@ class Settings(BaseSettings):
     model_armor_template: str | None = Field(default=None, alias="GOVNAV_MODEL_ARMOR_TEMPLATE")
     """Model Armor template id (or full name) that screens citizen messages; unset = off (D-036)."""
     model_armor_location: str = Field(default="asia-south1", alias="GOVNAV_MODEL_ARMOR_LOCATION")
-    embeddings: Literal["gemini", "ngram"] = Field(default="gemini", alias="GOVNAV_EMBEDDINGS")
-    """Search index embeddings. "ngram" keeps the built-in index while Gemini still answers:
-    for the Gemini API free tier, whose embedding limit stalls a cold start re-indexing."""
+    embeddings: Literal["gemini", "background", "ngram"] = Field(default="gemini", alias="GOVNAV_EMBEDDINGS")
+    """Search index embeddings. "background" serves with the built-in n-gram index at once and
+    swaps in the Gemini index when it is built: for the Gemini API free tier, whose embedding
+    limit makes indexing take minutes. "ngram" never calls Gemini for embeddings."""
     runtime_backend: Literal["local", "firestore"] = Field(default="local", alias="GOVNAV_RUNTIME_BACKEND")
     """Queue status, drafts and insights events: files under RUNTIME_DIR, or Firestore (D-035)."""
 
