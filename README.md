@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://govnav-web-c2mih2zoqq-el.a.run.app"><b>Open the live app</b></a> ·
+  <a href="https://govnavai-18a01.web.app"><b>Open the live app</b></a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/DEPLOY.md">Deploy</a> ·
   <a href="evals/gemini/REPORT.md">Evaluation</a>
@@ -145,7 +145,7 @@ Form filling on the income certificate form (synthetic citizens, measured from t
 | `evals/` | Multilingual evaluation cases and reports |
 | `scripts/deploy` | One idempotent Cloud Run + Firebase deploy script |
 | `infra/` | Cloud Build and Firebase Hosting config |
-| `docs/` | Plan, decisions, architecture, deploy runbook, submission, demo script, screenshots |
+| `docs/` | Architecture, decisions, deploy runbook, screenshots |
 
 ## Run it locally
 
@@ -212,6 +212,8 @@ Both services run on Cloud Run in `asia-south1`. One idempotent script enables t
 ```bash
 PROJECT_ID=your-project GOVNAV_OFFICER_EMAILS=officer@example.com ./scripts/deploy/deploy.sh
 ```
+
+The live link is served by Firebase Hosting. It opens the Cloud Run deployment and, while the event's cloud credits are unavailable, a free-tier copy on Vercel that runs the same code with the Gemini API free tier (Gemini Flash-Lite; no Model Armor, Firestore or embedded map there).
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) covers the one-time setup (billing, Gemini, Maps keys, Firebase), what persists, costs and rollback. CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, the Playwright end-to-end suite, the offline evaluation and both Docker builds on every pull request.
 
