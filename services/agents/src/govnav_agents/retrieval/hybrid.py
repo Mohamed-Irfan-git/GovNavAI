@@ -202,7 +202,9 @@ class HybridRetriever:
         except Exception as exc:
             if isinstance(self.embedder, NgramEmbedder):
                 raise
-            log.warning("query embedding failed (%s); dense search uses the n-gram fallback", type(exc).__name__)
+            log.warning(
+                "query embedding failed (%s); dense search uses the n-gram fallback", type(exc).__name__
+            )
             notes.append("dense: n-gram fallback")
             if self._ngram is None:
                 ngram = NgramEmbedder()
