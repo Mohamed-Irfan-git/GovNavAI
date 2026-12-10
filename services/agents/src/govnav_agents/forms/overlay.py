@@ -187,13 +187,3 @@ def _draw_tick(page: pymupdf.Page, box: pymupdf.Rect) -> None:
         pymupdf.Point(box.x0 + 0.80 * w, box.y0 + 0.22 * h),
     ]
     page.draw_polyline(points, color=_INK_RGB, width=max(1.2, min(w, h) * 0.1), lineCap=1, lineJoin=1)
-
-
-def render_preview_png(pdf_bytes: bytes, page: int = 0, dpi: int = 110) -> bytes:
-    """PNG of one page (used by tests and the review loop; the web app uses PDF.js)."""
-    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
-    try:
-        png: bytes = doc[page].get_pixmap(dpi=dpi).tobytes("png")
-        return png
-    finally:
-        doc.close()

@@ -720,13 +720,6 @@ class InfoAnswer(StrictModel):
     follow_up: str | None = Field(default=None, alias="followUp", max_length=200)
 
 
-class PurposeText(StrictModel):
-    """Output of the purpose-of-request writer (form fill)."""
-
-    text: str = Field(min_length=1, max_length=160)
-    language: Lang
-
-
 # ---------------------------------------------------------------------------
 # API contracts
 # ---------------------------------------------------------------------------

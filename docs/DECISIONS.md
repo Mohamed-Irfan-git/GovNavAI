@@ -107,8 +107,8 @@ Unweighted coverage let generic words ("certificate", "venum") outvote the disti
 Windows reserves 8080 on the dev machine. Local dev uses `PORT=8787`, and Cloud Run injects its own `PORT`.
 
 
-### D-010 · Two-person team; Member 2 owns the form pipeline (2026-11-24)
-The team is two developers, not three. Member 2 owns Form Studio, form maps, the PDF overlay, `form_fill_agent` and preview/download. Member 1 owns everything else. Schemas are a shared contract. See `CONTRIBUTING.md`.
+### D-010 · Initial two-person team ownership split (2026-11-24)
+At the time of this decision, the team had two developers. Member 2 owned Form Studio, form maps, the PDF overlay, `form_fill_agent` and preview/download; Member 1 owned the rest. Schemas are a shared contract. See `CONTRIBUTING.md` for the current team and ownership.
 
 ### D-009 · Git flow: `main` ← `develop` ← `feat/*`, one PR per milestone (2026-11-24)
 This lets the judges see milestone PRs into `main` with reviewable diffs, while feature branches keep each piece of work attributable.

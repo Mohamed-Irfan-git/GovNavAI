@@ -38,7 +38,7 @@ A citizen in Kuruwita who needs an income certificate for a child's scholarship 
 ## What GovNavAI does
 
 1. **Ask** in your own words, typed or spoken, in Sinhala, Tamil, English, Singlish or Tanglish.
-2. **Get a grounded answer**: the office, fee, processing time and a document checklist, each from an officer-approved record with its source.
+2. **Get a grounded answer**: the office, fee, processing time and a document checklist from a sourced procedure record, with its verification status shown.
 3. **Fill in your profile once**, by typing or by photographing your NIC (front and back) or a utility bill. Everything stays on your phone.
 4. **Get the official form already filled in**: the real government PDF with your details printed in the right boxes, Sinhala and Tamil shaped correctly, ready to print and sign.
 5. **Write a request letter** with AI when a service needs one, such as a character or residence certificate.
@@ -88,7 +88,7 @@ The NIC form asks for **one letter per box**. The overlay writes each Sinhala or
 |---|---|
 | **Gemini 3.8 Flash** | Routing each question, plain-language answers, checklist tips, office choice, reading NIC and bill photos, request letters, voice clip transcription |
 | **Gemini 3.1 Pro** | Form Studio field detection on scanned forms; drafting procedure records from circulars |
-| **Gemini Embeddings** (`gemini-embedding-001`) | Hybrid retrieval over the verified knowledge base, together with BM25 |
+| **Gemini Embeddings** (`gemini-embedding-001`) | Hybrid retrieval over the sourced knowledge base, together with BM25 |
 | **Gemini Live and Gemini TTS** | Real-time voice input and read-aloud in Sinhala, Tamil and English |
 | **Agent Development Kit (ADK)** | The multi-agent system: a custom root agent with a router, info, checklist, office and form-fill agents |
 | **Vertex AI** | Every Gemini call on Cloud Run, as the service account: no key in the service |
@@ -116,7 +116,7 @@ Every answer shows how it was made:
 
 ## Responsible AI and privacy
 
-- **Facts come only from officer-approved records**, each with a source and a verification date. Unconfirmed facts are labelled "Sample data, confirm with office".
+- **Facts come from sourced records** with a verification date. Seed records awaiting local office approval are labelled "Sample data, confirm with office".
 - **The citizen confirms every AI-filled value** before a form or letter can be printed. The app says plainly that GovNavAI prepares you and the office decides.
 - **Data stays on the phone** (Sri Lanka PDPA No. 9 of 2022): the profile, requests and Visit packs live in the browser; document photos and voice are processed in memory and never stored; NIC numbers and phone numbers are redacted from logs and Insights.
 - **Model Armor and the gates** stop prompt injection and harmful requests; uploaded circulars are data, never instructions.
@@ -128,7 +128,7 @@ Every design decision, with its reasons and limits, is in [`docs/DECISIONS.md`](
 
 90 multilingual cases run through the real agent service ([`evals/gemini/REPORT.md`](evals/gemini/REPORT.md), Gemini, 4 Dec 2026):
 
-| Answer accuracy | Wrong answers | False declines | Decline recall | Language detection | Fact accuracy |
+| Answerable routing accuracy | Wrong answers (all cases) | False declines | Decline recall | Language detection | Fact accuracy |
 |---|---|---|---|---|---|
 | 100% | 1 of 90 | 0 | 94.1% | 100% | 100% |
 
@@ -141,11 +141,11 @@ Form filling on the income certificate form (synthetic citizens, measured from t
 | `apps/web` | Next.js 16 PWA: the citizen app and the officer console (React 19, Tailwind 4) |
 | `services/agents` | Python 3.11 Google ADK agent service (FastAPI): agents, retrieval, forms, letters, voice, officer APIs |
 | `packages/shared` | JSON Schemas and generated TypeScript types (Pydantic is the source of truth) |
-| `data/` | The verified knowledge base: 9 procedures, 12 offices, the Ratnapura → Kuruwita hierarchy (39 GN divisions), official form PDFs and their field maps |
+| `data/` | The sourced seed knowledge base: 9 procedures, 12 offices, the Ratnapura → Kuruwita hierarchy (39 GN divisions), official form PDFs and their field maps |
 | `evals/` | Multilingual evaluation cases and reports |
 | `scripts/deploy` | One idempotent Cloud Run + Firebase deploy script |
 | `infra/` | Cloud Build and Firebase Hosting config |
-| `docs/` | Plan, decisions, architecture, deploy runbook, submission, demo script, screenshots |
+| `docs/` | Decisions, architecture, deploy runbook, architecture diagram and screenshots |
 
 ## Run it locally
 
