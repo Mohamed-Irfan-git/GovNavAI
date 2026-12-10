@@ -8,7 +8,7 @@ Setup, running and testing are in the [README](README.md#run-it-locally).
 
 | Member | Owns |
 |---|---|
-| **Mohamed Sharfan** ([@MohamedSharfan](https://github.com/MohamedSharfan)) | Monorepo and tooling, shared schemas, knowledge base and seed data, the ADK agent service (router, info, checklist, office agents, gates, grounding), retrieval, profile from documents, request letters, voice, officer APIs, evaluation, deployment (Cloud Run, Vertex AI, Firestore, Model Armor), docs, merges |
+| **Mohamed Sharfan** ([@MohamedSharfan](https://github.com/MohamedSharfan)) | Monorepo and tooling, shared schemas, knowledge base and seed data, the ADK agent service (router, info, checklist, office agents, gates, grounding), retrieval, profile from documents, request letters, voice, officer APIs, evaluation, deployment (Cloud Run, Vertex AI, Firestore, Model Armor, Firebase Hosting and the free-tier Vercel copy), docs, merges |
 | **[@Mohamed-Irfan-git](https://github.com/Mohamed-Irfan-git)** | Citizen web app and officer console UI: screens, navigation, accessibility, i18n strings, end-to-end tests |
 | **[@razim2003](https://github.com/razim2003)** | Form pipeline: Form Studio, `form_map.json` files, the PDF overlay (letter boxes, tick boxes, Noto Sans Sinhala/Tamil), `form_fill_agent`, the form screen, preview and download, the counter view UI |
 
@@ -38,6 +38,7 @@ Write the body for a reviewer: what changed and why, and how you checked it. Com
 - **Agent service:** `uv run ruff check src tests`, `uv run ruff format --check src tests`, `uv run mypy src` and `uv run pytest` pass.
 - **Integration:** `pnpm test:integration` passes. A new official form, procedure or API route is covered there automatically or gets its own case.
 - **Before a deploy is announced:** `pnpm test:system` passes against the deployed URLs.
+- **Free tier and offline:** the live link runs on the Gemini API free tier (`GOVNAV_MODEL_FLASH=gemini-3.5-flash-lite`, `GOVNAV_MODEL_PRO=gemini-3.8-flash`, no Model Armor or Firestore). A change must keep working there and in offline mode, and a failed Gemini call must fall back to the verified records, never to an error page.
 - **Web:** `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. Check the screen at 375 px and 1280 px, in සිං, த and En, with the keyboard. User-facing flows keep `pnpm e2e` green (use `PLAYWRIGHT_CHANNEL=chrome` for an installed Chrome).
 - **Schemas:** after editing `schemas.py`, run `pnpm schemas` and commit the regenerated JSON Schemas and TypeScript types with it.
 - **Answers:** changes to routing, retrieval or answers keep `pnpm evals --mode offline` at its current level, with no new wrong answers.
