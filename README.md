@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://govnavai-18a01.web.app"><b>Open the live app</b></a> ·
+  <a href="https://govnavai.vercel.app"><b>Open the live app</b></a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/DEPLOY.md">Deploy</a> ·
   <a href="evals/gemini/REPORT.md">Evaluation</a>
@@ -173,7 +173,8 @@ pnpm dev:web                  # web app on http://localhost:3000
 |---|---|---|
 | `GEMINI_API_KEY` | `.env` | Google AI Studio key; empty = offline mode |
 | `GOVNAV_GEMINI_VERTEX`, `GOOGLE_CLOUD_PROJECT` | `.env` | Gemini through Vertex AI instead of the key |
-| `GOVNAV_MODEL_FLASH`, `GOVNAV_GEMINI_THINKING` | `.env` | Swap the Flash model; thinking level (default `low`) |
+| `GOVNAV_MODEL_FLASH`, `GOVNAV_MODEL_PRO`, `GOVNAV_GEMINI_THINKING` | `.env` | Swap the Flash or Pro model; thinking level (default `low`) |
+| `GOVNAV_EMBEDDINGS` | `.env` | `gemini` (default), `background` (start at once on the n-gram index and switch to Gemini embeddings when they are built) or `ngram` (no embedding calls, for tight free-tier limits) |
 | `GOOGLE_MAPS_API_KEY` | `.env` | Places API (New) server key (optional) |
 | `GOVNAV_OFFICER_EMAILS`, `FIREBASE_PROJECT_ID` | `.env` | Who may use the officer console |
 | `NEXT_PUBLIC_AGENT_API_URL` | `apps/web/.env.local` | Where the web app finds the agent service |
@@ -187,7 +188,7 @@ GovNavAI is tested at five levels:
 
 | Level | Command | What it covers |
 |---|---|---|
-| **Unit** | `pnpm test` | 312 agent tests (pytest) and 194 web tests (Vitest): retrieval, gates, grounding, form overlay, letters, Sinhala/Tamil text, NIC parsing, navigation and more |
+| **Unit** | `pnpm test` | 315 agent tests (pytest) and 194 web tests (Vitest): retrieval, gates, grounding, form overlay, letters, Sinhala/Tamil text, NIC parsing, navigation and more |
 | **Integration** | `pnpm test:integration` | The real knowledge base through the HTTP API, offline: every official form planned, filled and checked for box overlaps; every procedure found from Sinhala, Tamil, English, Singlish and Tanglish questions; offices, letters, follow-ups, declines, and officer routes closed to citizens (49 tests) |
 | **End to end** | `pnpm e2e` | Playwright in a real browser: Kumari's whole journey (a Singlish question, checklist, profile from her NIC, filled form, Visit pack that opens offline, Tamil, an honest decline) with axe WCAG 2.1 AA checks on every screen (48 tests) |
 | **System** | `pnpm test:system` | Black-box checks of a running deployment: health, every page loads, security headers, CORS, real Gemini answers in five varieties within the time budget, Model Armor stopping prompt injection, every form and a letter printed, officer routes closed (13 tests) |
@@ -213,7 +214,7 @@ Both services run on Cloud Run in `asia-south1`. One idempotent script enables t
 PROJECT_ID=your-project GOVNAV_OFFICER_EMAILS=officer@example.com ./scripts/deploy/deploy.sh
 ```
 
-The live link is served by Firebase Hosting. It opens the Cloud Run deployment and, while the event's cloud credits are unavailable, a free-tier copy on Vercel that runs the same code with the Gemini API free tier (Gemini Flash-Lite; no Model Armor, Firestore or embedded map there).
+The event's cloud credits have ended, so the live link, [govnavai.vercel.app](https://govnavai.vercel.app), is a free-tier copy on Vercel. It runs the same code with the Gemini API free tier: `GOVNAV_MODEL_FLASH=gemini-3.5-flash-lite`, `GOVNAV_MODEL_PRO=gemini-3.8-flash` and a prebuilt Gemini embedding index. Model Armor, Firestore and the embedded map need Google Cloud, so they are off there. [govnavai-18a01.web.app](https://govnavai-18a01.web.app) on Firebase Hosting opens the Cloud Run deployment when it is running, and the Vercel copy otherwise. If Gemini cannot be reached, the agents fall back to the verified records and n-gram retrieval rather than failing.
 
 [`docs/DEPLOY.md`](docs/DEPLOY.md) covers the one-time setup (billing, Gemini, Maps keys, Firebase), what persists, costs and rollback. CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, the Playwright end-to-end suite, the offline evaluation and both Docker builds on every pull request.
 
@@ -225,7 +226,7 @@ The live link is served by Firebase Hosting. It opens the Cloud Run deployment a
 | **M2 Core promise**: checklist, Form Studio, profile from NIC or bill, auto-fill, PDF, Visit pack | ✅ |
 | **M3 Adoption and reach**: offices and Maps, counter view, procedure editor, Insights, voice | ✅ |
 | **M4 Proof**: evaluation, accessibility and performance, Cloud Run + Firebase deploy, Vertex AI, Model Armor, every official form, request letters | ✅ |
-| **M5 Submission**: demo video and final write-up | ⏳ |
+| **M5 Submission**: demo video, final write-up and a free-tier live link | ✅ |
 
 ## Team ByteMe
 
